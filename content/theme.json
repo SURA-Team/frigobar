@@ -1,10 +1,10 @@
 {
   "cores": {
-    "principal": "#252525",
-    "secundaria": "#C8A96A",
+    "principal": "#007C70",
+    "secundaria": "#D5BDA1",
     "fundo": "#FFFFFF",
     "texto": "#1A1A1A",
-    "destaque": "#C8A96A"
+    "destaque": "#D5BDA1"
   },
   "fontes": {
     "titulos": {
