@@ -7,31 +7,286 @@
       "itens": [
         {
           "visivel": true,
-          "nome": "Água mineral sem gás (Copo)",
-          "preco": 3,
-          "descricao": "Para deixar seu dia mais hidratado!",
-          "etiquetas": null,
-          "foto": "uploads/generated-image-2-.jpg"
+          "nome": "Água mineral sem gás 200ml",
+          "descricao": "Copo",
+          "preco": 0,
+          "foto": "uploads/agua-mineral-copo-200ml.png"
+        }
+      ]
+    },
+    {
+      "nome": "Bebidas não Alcoólicas",
+      "icone": "cup-soda",
+      "visivel": true,
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Água com gás 500ml",
+          "preco": 0,
+          "foto": "uploads/agua-com-gas-500ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Água sem gás 500ml",
+          "preco": 0,
+          "foto": "uploads/agua-sem-gas-500ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Água sem gás 1,5l",
+          "preco": 0,
+          "foto": "uploads/agua-sem-gas-1-5l.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Bebida Whey 250ml",
+          "preco": 0,
+          "foto": "uploads/bebida-whey-250ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Chá Matte Leão Natural 300ml",
+          "descricao": "Apenas nas unidades do Rio de Janeiro",
+          "preco": 0,
+          "foto": "uploads/cha-matte-leao-natural-300ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Coca-Cola original 350ml",
+          "preco": 0,
+          "foto": "uploads/coca-cola-original-350ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Cola-Cola zero 350ml",
+          "preco": 0,
+          "foto": "uploads/coca-cola-zero-350ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Energético 250/473ml",
+          "preco": 0,
+          "foto": "uploads/energetico.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Fanta Laranja 350ml",
+          "preco": 0,
+          "foto": "uploads/fanta-laranja-350ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Guaraná Antarctica 350ml",
+          "preco": 0,
+          "foto": "uploads/guarana-antarctica-350ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Isotônico 500ml",
+          "preco": 0,
+          "foto": "uploads/isotonico-500ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Suco de uva 290ml",
+          "preco": 0,
+          "foto": "uploads/suco-de-uva-290ml.png"
+        }
+      ]
+    },
+    {
+      "icone": "package",
+      "visivel": true,
+      "nome": "Bebidas Alcoólicas",
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Cervejas",
+          "preco": 0,
+          "etiquetas": [
+            "alcoolico"
+          ],
+          "foto": "uploads/cervejas.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Vodka Smirnoff Ice 269ml",
+          "preco": 0,
+          "etiquetas": [
+            "alcoolico"
+          ],
+          "foto": "uploads/smirnoff-ice-269ml.png"
+        }
+      ]
+    },
+    {
+      "nome": "Bomboniere",
+      "icone": "candy",
+      "visivel": true,
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Chocolate em barra 80g",
+          "preco": 0,
+          "foto": "uploads/chocolate-barra-80g.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Tablete de chocolate 20g",
+          "preco": 0,
+          "foto": "uploads/chocolate-tablete-20g.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Chicletes",
+          "preco": 0,
+          "foto": "uploads/chicletes.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Barra de cereal",
+          "preco": 0,
+          "foto": "uploads/barra-de-cereal.png"
         }
       ]
     },
     {
       "nome": "Snacks",
       "icone": "popcorn",
-      "visivel": false,
-      "itens": []
-    },
-    {
-      "nome": "Chocolates",
-      "icone": "candy",
-      "visivel": false,
-      "itens": []
-    },
-    {
-      "nome": "Bebidas",
-      "icone": "cup-soda",
       "visivel": true,
-      "itens": []
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Biscoitos",
+          "preco": 0,
+          "foto": "uploads/biscoitos.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Biscoito Globo ",
+          "descricao": "Apenas nas unidades do Rio de Janeiro",
+          "preco": 0,
+          "foto": "uploads/biscoito-globo.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Doritos",
+          "preco": 0,
+          "foto": "uploads/doritos.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Pringles",
+          "preco": 0,
+          "foto": "uploads/pringles.png"
+        }
+      ]
+    },
+    {
+      "icone": "popcorn",
+      "visivel": true,
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Cup noodles",
+          "preco": 0,
+          "foto": "uploads/cup-noodles.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Pipoca micro-ondas",
+          "preco": 0,
+          "foto": "uploads/pipoca-micro-ondas.png"
+        }
+      ],
+      "nome": "Mercearia"
+    },
+    {
+      "icone": "pill",
+      "visivel": true,
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Absorvente",
+          "preco": 0,
+          "foto": "uploads/absorvente.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Shampoo",
+          "preco": 0,
+          "foto": "uploads/shampoo.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Condicionador",
+          "preco": 0,
+          "foto": "uploads/condicionador.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Creme dental",
+          "preco": 0,
+          "foto": "uploads/creme-dental.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Desodorante",
+          "preco": 0,
+          "foto": "uploads/desodorante.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Escova dental",
+          "preco": 0,
+          "foto": "uploads/escova-dental.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Fio dental",
+          "preco": 0,
+          "foto": "uploads/fio-dental.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Protetor solar",
+          "descricao": "Apenas em algumas unidades.",
+          "preco": 0,
+          "foto": "uploads/protetor-solar.png"
+        }
+      ],
+      "nome": "Higiene"
+    },
+    {
+      "icone": "package",
+      "visivel": true,
+      "nome": "Diversos",
+      "itens": [
+        {
+          "visivel": true,
+          "nome": "Adaptador de tomada universal",
+          "preco": 0,
+          "foto": "uploads/adaptador-tomada-universal.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Carregador Tipo C",
+          "preco": 0,
+          "foto": "uploads/carregador-tipo-c.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Chinelo Havaianas",
+          "preco": 0,
+          "foto": "uploads/chinelo-havaianas.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Fone de ouvido",
+          "preco": 0,
+          "foto": "uploads/fone-de-ouvido.png"
+        }
+      ]
     }
   ]
 }
