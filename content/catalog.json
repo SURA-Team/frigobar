@@ -95,7 +95,7 @@
       ]
     },
     {
-      "icone": "package",
+      "icone": "beer",
       "visivel": true,
       "nome": "Bebidas Alcoólicas",
       "itens": [
@@ -183,7 +183,7 @@
       ]
     },
     {
-      "icone": "popcorn",
+      "icone": "shopping-basket",
       "visivel": true,
       "itens": [
         {
