@@ -1,17 +1,17 @@
 {
   "categorias": [
     {
-      "nome": "Bebidas",
       "icone": "glass-water",
       "visivel": true,
+      "nome": "Frigobar",
       "itens": [
         {
+          "visivel": true,
           "nome": "Água mineral sem gás (Copo)",
-          "descricao": "",
           "preco": 3,
-          "foto": "uploads/generated-image-2-.jpg",
-          "etiquetas": [],
-          "visivel": true
+          "descricao": "Para deixar seu dia mais hidratado!",
+          "etiquetas": null,
+          "foto": "uploads/generated-image-2-.jpg"
         }
       ]
     },
@@ -25,6 +25,12 @@
       "nome": "Chocolates",
       "icone": "candy",
       "visivel": false,
+      "itens": []
+    },
+    {
+      "nome": "Bebidas",
+      "icone": "cup-soda",
+      "visivel": true,
       "itens": []
     }
   ]
