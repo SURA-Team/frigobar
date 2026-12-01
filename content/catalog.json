@@ -8,9 +8,8 @@
         {
           "visivel": true,
           "nome": "Água mineral sem gás 200ml",
-          "preco": 0,
           "descricao": "Copo",
-          "etiquetas": null,
+          "preco": 0,
           "foto": "uploads/agua-mineral-copo-200ml.png"
         }
       ]
