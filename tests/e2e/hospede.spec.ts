@@ -123,3 +123,80 @@ test('link para item inexistente mostra a página normal', async ({ page }) => {
   await expect(dialogo(page)).toBeHidden();
   await expect(page.locator('main section h2')).toHaveCount(3);
 });
+
+// ---------- Selos (feature 002, história 1) ----------
+
+test('cada item mostra só o seu selo no card; selo removido não aparece', async ({ page }) => {
+  const agua = page.getByRole('button', { name: /Água mineral sem gás/ });
+  await expect(agua.getByRole('img', { name: 'mix24' })).toBeVisible();
+
+  const castanhas = page.getByRole('button', { name: /Mix de castanhas/ });
+  await expect(castanhas.getByRole('img', { name: 'Parceiro Dois' })).toBeVisible();
+  await expect(castanhas.getByRole('img', { name: 'mix24' })).toHaveCount(0);
+
+  const batata = page.getByRole('button', { name: /Batata chips/ });
+  await expect(batata.locator('.selo')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Bombom/ }).locator('.selo')).toHaveCount(0);
+});
+
+test('selos com a mesma altura e sem rolagem horizontal em 360px (FR-007, SC-003)', async ({
+  page,
+}) => {
+  const selos = page.locator('main .selo');
+  await expect(selos.first()).toBeVisible();
+  const alturas = await selos.evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().height)),
+  );
+  expect(alturas.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(alturas)).toEqual(new Set([24]));
+  const larguras = await selos.evaluateAll((els) => els.map((el) => el.clientWidth));
+  expect(Math.max(...larguras)).toBeLessThanOrEqual(96);
+  const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(larguraPagina).toBeLessThanOrEqual(360);
+});
+
+test('o selo não muda a posição do preço no card (história 1, cenário 1)', async ({ page }) => {
+  const agua = page.getByRole('button', { name: /Água mineral sem gás/ });
+  const nome = (await agua.locator('.card__nome').boundingBox())!;
+  const preco = (await agua.locator('.preco').boundingBox())!;
+  const selo = (await agua.getByRole('img', { name: 'mix24' }).boundingBox())!;
+  // Preço na primeira linha do nome, à direita dele, e acima do selo.
+  expect(preco.y).toBeLessThan(nome.y + 30);
+  expect(preco.x).toBeGreaterThan(nome.x);
+  expect(preco.y + preco.height).toBeLessThanOrEqual(selo.y + 1);
+});
+
+test('detalhe: etiqueta à esquerda, selo à direita e aviso legal (FR-006)', async ({ page }) => {
+  await page.getByRole('button', { name: /Cerveja long neck/ }).click();
+  const detalhe = dialogo(page);
+  await expect(detalhe).toBeVisible();
+  const etiqueta = (await detalhe.getByText('Alcoólico').boundingBox())!;
+  const selo = (await detalhe.getByRole('img', { name: 'mix24' }).boundingBox())!;
+  expect(selo.x).toBeGreaterThan(etiqueta.x + etiqueta.width);
+  const corpo = (await detalhe.locator('.detalhe__corpo').boundingBox())!;
+  // Encostado à direita do corpo (padding de 16px).
+  expect(corpo.x + corpo.width - (selo.x + selo.width)).toBeLessThanOrEqual(17);
+  await expect(detalhe.getByRole('note')).toBeVisible();
+});
+
+// ---------- Etiquetas novas (feature 002, história 3) ----------
+
+test('etiquetas novas no card e no detalhe, sem aviso legal extra', async ({ page }) => {
+  const refrigerante = page.getByRole('button', { name: /Refrigerante lata/ });
+  await expect(refrigerante).toContainText('Zero açúcar');
+  await expect(refrigerante).toContainText('Contém cafeína');
+  await expect(page.getByRole('button', { name: /Água com gás/ })).toContainText('Com gás');
+  const whey = page.getByRole('button', { name: /Bebida Whey/ });
+  await expect(whey).toContainText('Proteico');
+  await expect(whey).toContainText('Só em algumas unidades');
+
+  // Bebidas continua com um único aviso legal (só pela cerveja).
+  await expect(secao(page, 'bebidas').getByRole('note')).toHaveCount(1);
+
+  await refrigerante.click();
+  const detalhe = dialogo(page);
+  await expect(detalhe).toBeVisible();
+  await expect(detalhe.getByText('Zero açúcar')).toBeVisible();
+  await expect(detalhe.getByText('Contém cafeína')).toBeVisible();
+  await expect(detalhe.getByRole('note')).toHaveCount(0);
+});

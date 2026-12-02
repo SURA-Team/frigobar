@@ -11,7 +11,9 @@ import { PagePreview } from './preview/PagePreview';
 import estiloPreview from './preview/preview.css?inline';
 import { FontControl } from './widgets/FontWidget';
 import { IconControl } from './widgets/IconWidget';
+import { IdentificadorControl } from './widgets/IdentificadorWidget';
 import { PaletteControl } from './widgets/PaletteWidget';
+import { SeloControl } from './widgets/SeloWidget';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const urlAuth = import.meta.env.VITE_CMS_AUTH_URL?.trim() || undefined;
@@ -39,6 +41,8 @@ if (!local && !urlAuth) {
   CMS.registerWidget('paleta', comoWidget(PaletteControl));
   CMS.registerWidget('fonte', comoWidget(FontControl));
   CMS.registerWidget('icone', comoWidget(IconControl));
+  CMS.registerWidget('identificador', comoWidget(IdentificadorControl));
+  CMS.registerWidget('selo', comoWidget(SeloControl));
   for (const arquivo of ['catalogo', 'identidade-visual', 'textos-contatos']) {
     CMS.registerPreviewTemplate(arquivo, PagePreview);
   }

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// O conteúdo de teste tem selos (feature 002): as duas varreduras cobrem card e detalhe com selo.
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 test('página inicial sem violações de acessibilidade', async ({ page }) => {

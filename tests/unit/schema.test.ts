@@ -146,11 +146,125 @@ describe('schema do conteúdo', () => {
     expect(comTitulo({ origem: 'padrao', padrao: 'comic-sans' }).success).toBe(false);
   });
 
+  it('aceita catálogo sem selos (conteúdo anterior à feature 002) e assume lista vazia', () => {
+    const resultado = catalogoSchema.parse(catalogoComItem(itemValido));
+    expect(resultado.selos).toEqual([]);
+    expect(resultado.categorias[0]!.itens[0]!.selo).toBeUndefined();
+  });
+
   it('aplica padrões de visibilidade e etiquetas', () => {
     const resultado = catalogoSchema.parse({
       categorias: [{ nome: 'Bebidas', icone: 'cup-soda', itens: [{ nome: 'Água', preco: 6 }] }],
     });
     expect(resultado.categorias[0]!.visivel).toBe(true);
     expect(resultado.categorias[0]!.itens[0]).toMatchObject({ visivel: true, etiquetas: [] });
+  });
+});
+
+describe('etiquetas novas (feature 002)', () => {
+  const novas = ['zero-acucar', 'com-gas', 'cafeina', 'proteico', 'algumas-unidades'];
+
+  it('aceita as 5 etiquetas novas juntas e com as antigas', () => {
+    const resultado = catalogoSchema.safeParse(
+      catalogoComItem({ ...itemValido, etiquetas: [...novas, 'alcoolico'] }),
+    );
+    expect(resultado.success).toBe(true);
+  });
+
+  it('continua recusando etiqueta repetida', () => {
+    const msgs = mensagens(
+      catalogoSchema.safeParse(
+        catalogoComItem({ ...itemValido, etiquetas: ['com-gas', 'com-gas'] }),
+      ),
+    );
+    expect(msgs).toContain('Cada etiqueta só pode ser usada uma vez no item.');
+  });
+});
+
+describe('schema dos selos (feature 002)', () => {
+  const selo = (dados: Json = {}): Json => ({
+    id: 'mix24abc',
+    nome: 'mix24',
+    imagem: 'uploads/selo.png',
+    ...dados,
+  });
+  const comSelos = (selos: Json[], item: Json = itemValido): Json => ({
+    selos,
+    ...catalogoComItem(item),
+  });
+
+  it('aceita selos válidos e imagem SVG', () => {
+    const resultado = catalogoSchema.safeParse(
+      comSelos([selo(), selo({ id: 'outro1', nome: 'Outro', imagem: 'uploads/outro.svg' })]),
+    );
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.selos).toHaveLength(2);
+  });
+
+  it.each([
+    ['nome vazio', selo({ nome: '  ' }), 'Informe o nome do selo.'],
+    ['nome com 41 caracteres', selo({ nome: 'a'.repeat(41) }), 'O nome do selo deve ter até 40'],
+    ['imagem .gif', selo({ imagem: 'uploads/selo.gif' }), 'Use logotipo JPEG, PNG, WebP ou SVG.'],
+    ['id fora do padrão', selo({ id: 'Mix-24!' }), 'Identificador do selo inválido'],
+    ['sem imagem', selo({ imagem: '' }), 'Envie um arquivo.'],
+    ['imagem ainda não enviada (undefined)', selo({ imagem: undefined }), 'Envie um arquivo.'],
+  ])('rejeita selo com %s', (_caso, dados, esperado) => {
+    const msgs = mensagens(catalogoSchema.safeParse(comSelos([dados])));
+    expect(msgs.some((m) => m.startsWith(esperado))).toBe(true);
+  });
+
+  it('rejeita campo desconhecido no selo', () => {
+    expect(catalogoSchema.safeParse(comSelos([selo({ cor: '#000000' })])).success).toBe(false);
+  });
+
+  it('aceita até 10 selos e rejeita o 11º', () => {
+    const lista = (n: number) =>
+      Array.from({ length: n }, (_, i) => selo({ id: `selo${i}`, nome: `Selo ${i}` }));
+    expect(catalogoSchema.safeParse(comSelos(lista(10))).success).toBe(true);
+    expect(mensagens(catalogoSchema.safeParse(comSelos(lista(11))))).toContain(
+      'O catálogo pode ter até 10 selos.',
+    );
+  });
+
+  it('rejeita nome repetido sem diferenciar maiúsculas e acentos', () => {
+    const resultado = catalogoSchema.safeParse(
+      comSelos([
+        selo({ id: 'a1', nome: 'mix24' }),
+        selo({ id: 'a2', nome: 'Mix24' }),
+        selo({ id: 'a3', nome: 'Pão' }),
+        selo({ id: 'a4', nome: 'pao' }),
+      ]),
+    );
+    expect(resultado.success).toBe(false);
+    const caminhos = resultado.error!.issues.map((i) => i.path.join('.'));
+    expect(caminhos).toEqual(['selos.1.nome', 'selos.3.nome']);
+    expect(resultado.error!.issues[0]!.message).toBe(
+      'Já existe um selo chamado "mix24". Use outro nome.',
+    );
+  });
+
+  it('rejeita id repetido', () => {
+    const resultado = catalogoSchema.safeParse(
+      comSelos([selo({ nome: 'Um' }), selo({ nome: 'Dois' })]),
+    );
+    expect(resultado.success).toBe(false);
+    expect(resultado.error!.issues[0]!.path.join('.')).toBe('selos.1.id');
+    expect(resultado.error!.issues[0]!.message).toBe(
+      'Dois selos com o mesmo identificador; remova um deles e cadastre de novo.',
+    );
+  });
+
+  it('aceita item sem selo, com selo vazio, com selo existente e com selo removido', () => {
+    const semSelo: Json = { ...itemValido };
+    for (const [item, esperado] of [
+      [semSelo, undefined],
+      [{ ...itemValido, selo: '' }, undefined],
+      [{ ...itemValido, selo: 'mix24abc' }, 'mix24abc'],
+      [{ ...itemValido, selo: 'removido1' }, 'removido1'],
+    ] as const) {
+      const resultado = catalogoSchema.safeParse(comSelos([selo()], item));
+      expect(resultado.success).toBe(true);
+      expect(resultado.data?.categorias[0]?.itens[0]?.selo).toBe(esperado);
+    }
   });
 });

@@ -52,6 +52,9 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
 
 ```json
 {
+  "selos": [
+    { "id": "k3f9a2qp", "nome": "mix24", "imagem": "uploads/selo-mix24.png" }
+  ],
   "categorias": [
     {
       "nome": "Bebidas",
@@ -64,6 +67,7 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
           "preco": 6,
           "foto": "uploads/agua.jpg",
           "etiquetas": [],
+          "selo": "k3f9a2qp",
           "visivel": true
         },
         {
@@ -71,6 +75,7 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
           "descricao": "Cerveja pilsen 355 ml.",
           "preco": 14.5,
           "etiquetas": ["alcoolico"],
+          "selo": "",
           "visivel": true
         },
         {
@@ -87,6 +92,20 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
 `preco` é opcional: ausente ou `""` (como o painel grava um número apagado) oculta o valor;
 `0` aparece como "Cortesia".
 
+### Selos e etiquetas (feature 002)
+
+- `selos` é opcional (padrão `[]`), com até 10 selos. Cada selo tem:
+  - `id`: gerado pelo painel, `^[a-z0-9]{1,40}$`, único;
+  - `nome`: 1–40 caracteres, único sem diferenciar maiúsculas nem acentos; é o texto alternativo
+    da imagem;
+  - `imagem`: `uploads/...` em JPEG, PNG, WebP ou SVG, até 10 MB.
+- `selo` no item é opcional e guarda o `id` de um selo. Como `preco`, ausente ou `""` significa
+  "não preenchido" (sem selo). Um item tem no máximo um selo.
+- Etiquetas aceitas: `alcoolico`, `sem-gluten`, `sem-lactose`, `vegano`, `novo`, `zero-acucar`,
+  `com-gas`, `cafeina`, `proteico`, `algumas-unidades`. Só `alcoolico` gera aviso legal.
+
+Detalhes e decisões: [../../002-selo-etiquetas-itens/contracts/content-files.md](../../002-selo-etiquetas-itens/contracts/content-files.md).
+
 ## Garantias do contrato
 
 1. Conteúdo que não passa no schema **nunca** é publicado: o build falha e o GitHub Pages
@@ -94,3 +113,8 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
 2. A ordem das listas é a ordem de exibição.
 3. Campos desconhecidos fazem a validação falhar (schema estrito), evitando erros de digitação
    silenciosos.
+4. **Compatibilidade**: um `catalog.json` sem `selos` e sem `selo` nos itens continua válido.
+5. **Referência estável**: renomear um selo ou trocar a imagem dele não muda o `id`; os itens
+   continuam ligados ao selo.
+6. **Remoção segura**: um `selo` que aponta para um selo removido é aceito e ignorado na exibição;
+   o build não falha.

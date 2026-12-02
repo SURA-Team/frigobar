@@ -39,6 +39,15 @@ const hex = (v: unknown, padrao: string) =>
 
 function normalizarCatalogo(dados: Bruto): Catalogo {
   return {
+    // Selo ainda incompleto (sem id, nome ou imagem) não aparece; o erro é mostrado à parte.
+    selos: lista(dados.selos)
+      .filter(ehObjeto)
+      .flatMap((selo) => {
+        const id = texto(selo.id);
+        const nome = texto(selo.nome);
+        const imagem = texto(selo.imagem);
+        return id && nome && imagem ? [{ id, nome: nome.trim(), imagem }] : [];
+      }),
     categorias: lista(dados.categorias)
       .filter(ehObjeto)
       .map((categoria) => ({
@@ -65,6 +74,7 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
                   ),
                 ),
               ],
+              selo: texto(item.selo),
               visivel: item.visivel !== false,
             };
           }),
@@ -145,6 +155,10 @@ export function mesclarConteudo(
 }
 
 const ROTULOS_CAMPO: Record<string, string> = {
+  selos: 'Selo',
+  id: 'identificador',
+  imagem: 'imagem',
+  selo: 'selo',
   categorias: 'Categoria',
   itens: 'item',
   nome: 'nome',

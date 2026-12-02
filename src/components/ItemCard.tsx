@@ -3,6 +3,7 @@ import { formatarPreco } from '../content/format';
 import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { IconeCategoria } from './IconeCategoria';
+import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
 
 export interface ItemCardProps {
@@ -11,7 +12,10 @@ export interface ItemCardProps {
   onAbrir: (slug: string, origem: HTMLElement) => void;
 }
 
-/** Card compacto: foto pequena, nome, preço, etiquetas e descrição em até 2 linhas (FR-004). */
+/**
+ * Card compacto: foto pequena, nome, preço, etiquetas, selo e descrição em até 2 linhas
+ * (FR-004 da 001; selo: FR-005 da 002).
+ */
 export function ItemCard({ item, iconeCategoria, onAbrir }: ItemCardProps) {
   const idDescricao = `desc-${item.slug}`;
   return (
@@ -36,7 +40,13 @@ export function ItemCard({ item, iconeCategoria, onAbrir }: ItemCardProps) {
           <span className="card__nome">{item.nome}</span>
           {item.preco !== undefined && <span className="preco">{formatarPreco(item.preco)}</span>}
         </span>
-        <TagList etiquetas={item.etiquetas} inline />
+        {(item.etiquetas.length > 0 || item.seloExibido) && (
+          // Etiquetas e, depois delas, o selo (FR-005). Sem nenhum dos dois, a linha não existe.
+          <span className="card__marcas">
+            <TagList etiquetas={item.etiquetas} inline />
+            {item.seloExibido && <SeloItem selo={item.seloExibido} />}
+          </span>
+        )}
         {item.descricao && (
           <span id={idDescricao} className="card__descricao">
             {item.descricao}

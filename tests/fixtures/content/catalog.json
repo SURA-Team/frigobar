@@ -1,4 +1,16 @@
 {
+  "selos": [
+    {
+      "id": "mix24abc",
+      "nome": "mix24",
+      "imagem": "uploads/selo-largo.png"
+    },
+    {
+      "id": "parceiro2",
+      "nome": "Parceiro Dois",
+      "imagem": "uploads/selo-quadrado.svg"
+    }
+  ],
   "categorias": [
     {
       "nome": "Bebidas",
@@ -11,13 +23,35 @@
           "preco": 6,
           "foto": "uploads/agua.jpg",
           "etiquetas": [],
+          "selo": "mix24abc",
           "visivel": true
         },
         {
           "nome": "Refrigerante lata 350 ml",
           "descricao": "Sabores conforme disponibilidade.",
           "preco": 8,
-          "etiquetas": [],
+          "etiquetas": [
+            "zero-acucar",
+            "cafeina"
+          ],
+          "visivel": true
+        },
+        {
+          "nome": "Água com gás 500 ml",
+          "preco": 6,
+          "etiquetas": [
+            "com-gas",
+            "zero-acucar"
+          ],
+          "visivel": true
+        },
+        {
+          "nome": "Bebida Whey 250 ml",
+          "preco": 18,
+          "etiquetas": [
+            "proteico",
+            "algumas-unidades"
+          ],
           "visivel": true
         },
         {
@@ -25,14 +59,19 @@
           "descricao": "Cerveja pilsen 355 ml.",
           "preco": 14.5,
           "foto": "uploads/cerveja.jpg",
-          "etiquetas": ["alcoolico"],
+          "etiquetas": [
+            "alcoolico"
+          ],
+          "selo": "mix24abc",
           "visivel": true
         },
         {
           "nome": "Suco de uva integral",
           "descricao": "Garrafa de 300 ml.",
           "preco": 9.5,
-          "etiquetas": ["vegano"],
+          "etiquetas": [
+            "vegano"
+          ],
           "visivel": false
         }
       ]
@@ -47,13 +86,20 @@
           "descricao": "Batata ondulada com sal.",
           "preco": 12,
           "foto": "uploads/chips.jpg",
-          "etiquetas": ["sem-gluten"],
+          "etiquetas": [
+            "sem-gluten"
+          ],
+          "selo": "removido1",
           "visivel": true
         },
         {
           "nome": "Mix de castanhas 50 g",
           "descricao": "Castanha-de-caju, castanha-do-pará, amêndoas e uvas-passas.",
-          "etiquetas": ["vegano", "sem-lactose"],
+          "etiquetas": [
+            "vegano",
+            "sem-lactose"
+          ],
+          "selo": "parceiro2",
           "visivel": true
         }
       ]
@@ -75,14 +121,19 @@
           "nome": "Bombom de boas-vindas",
           "descricao": "Um mimo do hotel para você.",
           "preco": 0,
-          "etiquetas": ["novo"],
+          "etiquetas": [
+            "novo"
+          ],
           "visivel": true
         },
         {
           "nome": "Chocolate 70% cacau 80 g",
           "descricao": "Chocolate amargo com 70% de cacau, produzido com amêndoas de cacau selecionadas.\nSem adição de leite.\nIngredientes: massa de cacau, açúcar, manteiga de cacau e lecitina de girassol.\nPode conter traços de castanhas.\nConservar em local fresco e seco.",
           "preco": 15,
-          "etiquetas": ["vegano", "sem-lactose"],
+          "etiquetas": [
+            "vegano",
+            "sem-lactose"
+          ],
           "visivel": true
         }
       ]
