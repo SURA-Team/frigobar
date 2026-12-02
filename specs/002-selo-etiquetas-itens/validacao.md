@@ -37,9 +37,23 @@ Rodado contra o `cms:local` com Playwright, bloqueando qualquer escrita no `deca
 | Selo sem imagem aparece como erro na pré-visualização | ✅. A mensagem era "esperava um texto, recebeu undefined" e foi corrigida para "Envie um arquivo." (vale também para o logotipo) |
 | "Selos" acima de "Categorias", com dica e limite | ✅ |
 
-**Pendente (manual, por uma pessoa)**: os passos 1–10 do quickstart com upload real de imagem e
-salvamento, inclusive o cronômetro do SC-001 (cadastrar um selo e aplicar a 5 itens em até
-5 minutos), a troca de imagem (SC-005 já coberto por teste unitário), renomear e remover.
+### Painel (T039) — validação manual, 2026-12-02
+
+Feita por uma pessoa no `cms:local`, com upload real do logotipo da mix24 e publicação.
+
+| Passo | Resultado |
+|-------|-----------|
+| 1. Cadastrar selo (identificador gerado sozinho, nome, imagem) | ✅ |
+| 2. Nome repetido ("MIX24") acusado na pré-visualização | ✅ |
+| 3. Aplicar o selo a 5 itens, cronometrado (SC-001: meta ≤ 5 min) | ✅ **menos de 1 minuto** |
+| 4. Card com selo abaixo do nome e preço no lugar; detalhe da Cerveja com etiqueta à esquerda, selo à direita e aviso de álcool | ✅ |
+| 5. Trocar a imagem (vale para todos os itens, SC-005) e renomear (itens continuam com o selo) | ✅ |
+| 6. Remover o selo (itens sem selo; campo mostra "Selo removido") | ✅ |
+| 7. Etiquetas "Zero açúcar" e "Contém cafeína" no card e no detalhe | ✅ |
+| 8. Publicar e conferir a página do hóspede | ✅ |
+
+O `content/catalog.json` gravado pelo painel passou em `npm run validate`. Isso confirma que o
+formato escrito pelo Decap é aceito pelo schema do build.
 
 ### Página (T040) — Lighthouse local (celular 360 px, 4G simulado)
 
@@ -59,7 +73,7 @@ comparada com a mesma página sem nenhum selo, na mesma máquina:
 
 ### Pendências
 
-- [ ] Validação manual completa no painel (quickstart, passos 1–10, com cronômetro do SC-001).
+- [x] Validação manual completa no painel (quickstart, passos 1–10, com cronômetro do SC-001).
 - [ ] Leitor de tela real (TalkBack/VoiceOver): o card com selo anuncia o nome do selo; o detalhe
   anuncia o selo como imagem (FR-008). O axe e os testes de nome acessível passam.
 - [ ] Lighthouse na página publicada (GitHub Pages) depois do merge.

@@ -366,7 +366,7 @@ Phase 2, por causa dos fixtures.
 - [X] T038 Rodar `npm run lint`, `npm run typecheck`, `npm run validate` (com `content/` real, sem
   editá-lo: SC-006), `npm test`, `npm run build`, `npm run size` (≤ 100 KB gzip) e
   `npm run test:e2e`. Registrar os resultados em `specs/002-selo-etiquetas-itens/validacao.md`.
-- [ ] T039 Executar a "Validação manual no painel" de `specs/002-selo-etiquetas-itens/quickstart.md`
+- [X] T039 Executar a "Validação manual no painel" de `specs/002-selo-etiquetas-itens/quickstart.md`
   (passos 1–10, inclusive o cronômetro do SC-001) com `npm run cms:local`. No passo 1, crie
   também um selo, recolha o item da lista antes de salvar e confira no `content/catalog.json`
   salvo que o selo tem `id`. Registrar os resultados
