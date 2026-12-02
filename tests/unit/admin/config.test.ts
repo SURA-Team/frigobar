@@ -52,8 +52,8 @@ describe('configuração do CMS', () => {
     expect(icone.options.map((o: Json) => o.value)).toEqual([...ICONE_IDS]);
     const etiquetas = campo(itens.fields, 'etiquetas');
     expect(etiquetas.options.map((o: Json) => o.value)).toEqual([...ETIQUETA_IDS]);
-    // Feature 002: 10 etiquetas, com os rótulos do registro.
-    expect(etiquetas.options).toHaveLength(10);
+    // Feature 002: 11 etiquetas, com os rótulos do registro.
+    expect(etiquetas.options).toHaveLength(11);
     expect(etiquetas.options.map((o: Json) => o.label)).toEqual(
       ETIQUETA_IDS.map((id) => ETIQUETAS[id].rotulo),
     );

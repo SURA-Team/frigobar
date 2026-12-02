@@ -107,8 +107,13 @@ describe('selo do item (feature 002)', () => {
     expect(filhos[1]).toHaveAttribute('alt', 'Parceiro Dois');
   });
 
+  // Nenhum item do fixture fica sem selo e sem etiquetas: a variante é montada aqui.
+  const semMarcas = () => ({ ...item('Chocolate ao leite'), etiquetas: [] });
+
   it('card sem selo e sem etiquetas não cria linha vazia', () => {
-    const { container } = card('Chocolate ao leite');
+    const { container } = render(
+      <ItemCard item={semMarcas()} iconeCategoria="candy" onAbrir={() => {}} />,
+    );
     expect(container.querySelector('.card__marcas')).toBeNull();
   });
 
@@ -130,7 +135,7 @@ describe('selo do item (feature 002)', () => {
 
   it('detalhe sem selo e sem etiquetas não cria a linha', () => {
     const { container } = render(
-      <ItemDetail item={item('Chocolate ao leite')} iconeCategoria="candy" onFechar={() => {}} />,
+      <ItemDetail item={semMarcas()} iconeCategoria="candy" onFechar={() => {}} />,
     );
     expect(container.querySelector('.detalhe__marcas')).toBeNull();
   });
@@ -162,6 +167,17 @@ describe('etiquetas novas (feature 002)', () => {
     const etiqueta = container.querySelector('.etiqueta')!;
     expect(etiqueta).toHaveTextContent(rotulo);
     expect(etiqueta.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('festivo mostra "Festivo"; Novo e Festivo usam a cor principal, as demais o destaque', () => {
+    const classes = (id: Parameters<typeof TagBadge>[0]['etiqueta']) =>
+      render(<TagBadge etiqueta={id} />).container.querySelector('.etiqueta')!;
+    const festivo = classes('festivo');
+    expect(festivo).toHaveTextContent('Festivo');
+    expect(festivo).toHaveClass('etiqueta--principal');
+    expect(classes('novo')).toHaveClass('etiqueta--principal');
+    expect(classes('vegano')).not.toHaveClass('etiqueta--principal');
+    expect(classes('zero-acucar')).not.toHaveClass('etiqueta--principal');
   });
 
   it('etiquetas novas não geram aviso legal', () => {

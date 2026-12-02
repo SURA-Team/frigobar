@@ -5,6 +5,7 @@ import {
   Dumbbell,
   MapPin,
   MilkOff,
+  PartyPopper,
   Sparkles,
   Vegan,
   WheatOff,
@@ -27,6 +28,7 @@ export const ETIQUETA_IDS = [
   'cafeina',
   'proteico',
   'algumas-unidades',
+  'festivo',
 ] as const;
 
 export type EtiquetaId = (typeof ETIQUETA_IDS)[number];
@@ -34,6 +36,11 @@ export type EtiquetaId = (typeof ETIQUETA_IDS)[number];
 export interface DefinicaoEtiqueta {
   rotulo: string;
   icone: LucideIcon;
+  /**
+   * Cor de fundo, tirada do tema (FR-010a da 002). Ausente = `destaque`. O texto é preto ou
+   * branco conforme o contraste (`--cor-sobre-principal` / `--cor-sobre-destaque`).
+   */
+  cor?: 'principal' | 'destaque';
 }
 
 export const ETIQUETAS: Record<EtiquetaId, DefinicaoEtiqueta> = {
@@ -41,12 +48,13 @@ export const ETIQUETAS: Record<EtiquetaId, DefinicaoEtiqueta> = {
   'sem-gluten': { rotulo: 'Sem glúten', icone: WheatOff },
   'sem-lactose': { rotulo: 'Sem lactose', icone: MilkOff },
   vegano: { rotulo: 'Vegano', icone: Vegan },
-  novo: { rotulo: 'Novo', icone: Sparkles },
+  novo: { rotulo: 'Novo', icone: Sparkles, cor: 'principal' },
   'zero-acucar': { rotulo: 'Zero açúcar', icone: CandyOff },
   'com-gas': { rotulo: 'Com gás', icone: Bubbles },
   cafeina: { rotulo: 'Contém cafeína', icone: Coffee },
   proteico: { rotulo: 'Proteico', icone: Dumbbell },
   'algumas-unidades': { rotulo: 'Só em algumas unidades', icone: MapPin },
+  festivo: { rotulo: 'Festivo', icone: PartyPopper, cor: 'principal' },
 };
 
 /** Aviso legal fixo exibido para itens alcoólicos (não editável). Só `alcoolico` gera aviso. */

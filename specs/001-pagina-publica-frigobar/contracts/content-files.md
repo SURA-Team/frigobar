@@ -102,7 +102,8 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
 - `selo` no item é opcional e guarda o `id` de um selo. Como `preco`, ausente ou `""` significa
   "não preenchido" (sem selo). Um item tem no máximo um selo.
 - Etiquetas aceitas: `alcoolico`, `sem-gluten`, `sem-lactose`, `vegano`, `novo`, `zero-acucar`,
-  `com-gas`, `cafeina`, `proteico`, `algumas-unidades`. Só `alcoolico` gera aviso legal.
+  `com-gas`, `cafeina`, `proteico`, `algumas-unidades`, `festivo`. Só `alcoolico` gera aviso
+  legal.
 
 Detalhes e decisões: [../../002-selo-etiquetas-itens/contracts/content-files.md](../../002-selo-etiquetas-itens/contracts/content-files.md).
 

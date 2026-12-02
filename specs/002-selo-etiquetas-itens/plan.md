@@ -17,8 +17,10 @@ Na página, o componente `SeloItem` mostra a imagem com altura fixa de 24 px:
 - no detalhe, à direita da linha de etiquetas.
 
 A imagem é otimizada no build em WebP de 160/320 px. Um selo removido deixa os itens sem selo,
-sem falhar a publicação. O registro fixo de etiquetas ganha 5 entradas (Zero açúcar, Com gás,
-Contém cafeína, Proteico, Só em algumas unidades). Painel, schema e página já leem esse registro.
+sem falhar a publicação. O registro fixo de etiquetas ganha 6 entradas (Zero açúcar, Com gás,
+Contém cafeína, Proteico, Só em algumas unidades, Festivo). Painel, schema e página já leem esse
+registro. "Novo" e "Festivo" passam a usar a cor principal do tema, com os tokens e a regra de
+contraste que os botões já usam.
 Nenhuma dependência nova; o conteúdo atual continua válido.
 
 ## Contexto técnico
@@ -46,7 +48,7 @@ Imagem de selo de ~2–8 KB por variante.
 **Restrições**: custo zero; schema estrito; conteúdo existente válido sem edição (FR-013);
 a mesma regra de formato para painel, preview e build (`PADROES`/`MENSAGENS` sem duplicar regex).
 
-**Escala/escopo**: até 10 selos; até 30 categorias × 80 itens (limites da 001); 10 etiquetas
+**Escala/escopo**: até 10 selos; até 30 categorias × 80 itens (limites da 001); 11 etiquetas
 fixas.
 
 ## Verificação da constituição
@@ -94,7 +96,7 @@ src/
 │   ├── derive.ts            # resolve o selo de cada item junto com os slugs
 │   └── media.ts             # TipoMidia 'selo' + imagens de catalogo.selos
 ├── icons/
-│   └── tags.ts              # +5 etiquetas (R7)
+│   └── tags.ts              # +6 etiquetas e cor por etiqueta (R7)
 ├── components/
 │   ├── SeloItem.tsx         # novo: <Picture> com alt = nome, altura fixa, sizes pela proporção
 │   ├── ItemCard.tsx         # linha .card__marcas (etiquetas + selo)

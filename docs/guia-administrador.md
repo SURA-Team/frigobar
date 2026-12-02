@@ -46,6 +46,10 @@ preciso saber programar.
        "Venda proibida para menores de 18 anos".
      - *Sem glúten*, *Sem lactose*, *Vegano*: restrições alimentares.
      - *Novo*: item que acabou de entrar no frigobar.
+     - *Festivo*: produtos de temporada ou de datas comemorativas (Natal, Páscoa, Réveillon).
+
+     *Novo* e *Festivo* aparecem na **cor principal** (a mesma dos botões); as demais etiquetas
+     usam a **cor de destaque**. As duas cores são escolhidas em **Identidade visual**.
      - *Zero açúcar*: bebidas e alimentos sem açúcar (ex.: Coca-Cola zero).
      - *Com gás*: bebidas gaseificadas (ex.: água com gás).
      - *Contém cafeína*: refrigerantes de cola, energéticos, chá mate.

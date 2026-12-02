@@ -29,6 +29,10 @@ item, etiquetas fixas (FR-004a), painel de edição e validação do conteúdo.
 - P: Quais etiquetas novas acrescentar? → R: Lista fixa proposta: "Zero açúcar", "Com gás",
   "Contém cafeína", "Proteico" e "Só em algumas unidades". Etiquetas criadas pelo administrador
   continuam fora do escopo.
+- P (ampliação, PR #21): é preciso uma etiqueta para festividades, e alguma etiqueta deve mudar de
+  cor? → R: Sim. Nova etiqueta **"Festivo"** (produtos de temporada: Natal, Páscoa, Réveillon), e
+  as etiquetas **"Novo"** e **"Festivo"** passam a usar a **cor principal** do tema; as demais
+  continuam na cor de destaque.
 - P: A carga do catálogo real faz parte desta feature? → R: Não. A feature entrega selos e
   etiquetas; o hotel cadastra o catálogo pelo painel. A lista serve de referência para validar
   que as etiquetas e o selo atendem aos itens reais.
@@ -121,7 +125,7 @@ o rótulo e o ícone no card e no detalhe.
 **Cenários de aceitação**:
 
 1. **Dado** o painel de edição de um item, **quando** o administrador abre a lista de etiquetas,
-   **então** encontra as cinco etiquetas atuais e as cinco novas (FR-010), cada uma com rótulo em
+   **então** encontra as cinco etiquetas atuais e as seis novas (FR-010), cada uma com rótulo em
    português.
 2. **Dado** a "Coca-Cola zero 350 ml" com as etiquetas "Zero açúcar" e "Contém cafeína",
    **quando** o hóspede vê a lista e o detalhe, **então** as duas etiquetas aparecem com o mesmo
@@ -130,6 +134,9 @@ o rótulo e o ícone no card e no detalhe.
    o hóspede vê o item, **então** entende que o item pode não estar no frigobar do seu quarto.
 4. **Dado** um item com várias etiquetas e um selo, **quando** a página é exibida em 360 px,
    **então** as etiquetas quebram de linha sem rolagem horizontal e o selo continua visível.
+5. **Dado** um item com as etiquetas "Festivo" e "Vegano", **quando** o hóspede vê o card,
+   **então** "Festivo" aparece na cor principal do tema e "Vegano" na cor de destaque, ambas
+   com texto legível.
 
 ---
 
@@ -188,14 +195,19 @@ o rótulo e o ícone no card e no detalhe.
 
 **Etiquetas**
 
-- **FR-010**: A lista fixa de etiquetas MUST ganhar cinco opções novas, cada uma com rótulo e
+- **FR-010**: A lista fixa de etiquetas MUST ganhar seis opções novas, cada uma com rótulo e
   ícone:
+  - **Festivo** — produtos de temporada ou de datas comemorativas (Natal, Páscoa, Réveillon);
   - **Zero açúcar** — bebidas e alimentos sem açúcar (ex.: Coca-Cola zero);
   - **Com gás** — bebidas gaseificadas (ex.: Água com gás);
   - **Contém cafeína** — refrigerantes de cola, energéticos, chá mate;
   - **Proteico** — itens ricos em proteína (ex.: Bebida Whey);
   - **Só em algumas unidades** — itens que não estão em todos os hotéis da rede (ex.: Chá Matte
     Leão e Biscoito Globo, só no Rio; Protetor solar).
+- **FR-010a**: As etiquetas **"Novo"** e **"Festivo"** MUST usar a **cor principal** do tema como
+  fundo, com o texto em preto ou branco escolhido automaticamente pelo contraste (a mesma regra
+  já conferida para botões). As demais etiquetas continuam na cor de destaque. Trocar a cor
+  principal no painel MUST refletir nessas etiquetas sem outra edição.
 - **FR-011**: As etiquetas novas MUST seguir o padrão visual e de acessibilidade das existentes
   (rótulo em português, ícone, contraste conforme o tema) e MUST poder ser combinadas entre si,
   com as existentes e com o selo no mesmo item.
@@ -227,8 +239,9 @@ pelo painel.
   além da própria imagem.
 - **Item** (alterado): ganha a escolha de selo — um dos selos cadastrados ou nenhum. Continua com
   nome, descrição, preço opcional, foto opcional, etiquetas e visibilidade.
-- **Etiqueta** (alterada): a lista fixa definida pelo sistema passa de 5 para 10 opções (FR-010).
-  Cada etiqueta tem rótulo e ícone.
+- **Etiqueta** (alterada): a lista fixa definida pelo sistema passa de 5 para 11 opções (FR-010).
+  Cada etiqueta tem rótulo, ícone e cor (principal para "Novo" e "Festivo", destaque para as
+  demais — FR-010a).
 
 ## Critérios de sucesso *(obrigatório)*
 
