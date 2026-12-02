@@ -339,7 +339,7 @@ a {
   width: 100%;
   min-height: 44px;
   margin: 0;
-  padding: 8px 44px 8px 40px;
+  padding: 8px 16px 8px 40px;
   border: 1px solid var(--borda);
   border-radius: 999px;
   background: var(--cor-fundo);
@@ -347,6 +347,13 @@ a {
   font: inherit;
   /* 16px ou mais: o Safari do iOS não dá zoom ao focar (research R10). */
   font-size: max(16px, 1rem);
+  text-overflow: ellipsis;
+}
+
+/* Espaço do botão "Limpar busca" só quando ele existe (há texto); sem texto, a dica usa a
+   largura toda. */
+.busca__campo:not(:placeholder-shown) {
+  padding-right: 44px;
 }
 
 .busca__campo::placeholder {
@@ -438,7 +445,7 @@ a {
 
 @container pagina (min-width: 720px) {
   .busca {
-    flex: 0 0 18rem;
+    flex: 0 0 20rem;
   }
 }
 
