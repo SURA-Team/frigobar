@@ -367,6 +367,12 @@ a {
   font-weight: 600;
 }
 
+/* "Novo" e "Festivo" usam a cor principal (FR-010a da 002); contraste já validado no tema. */
+.etiqueta--principal {
+  background: var(--cor-principal);
+  color: var(--cor-sobre-principal);
+}
+
 /* ---------- Detalhe do item ---------- */
 
 .detalhe {

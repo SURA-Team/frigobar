@@ -102,6 +102,7 @@ export class PaletteControl extends Component<PropsWidget> {
               [
                 ['Texto sobre o fundo', validas.fundo, validas.texto],
                 ['Botão', validas.principal, melhorTextoSobre(validas.principal)],
+                ['Novo / Festivo', validas.principal, melhorTextoSobre(validas.principal)],
                 ['Etiqueta', validas.destaque, melhorTextoSobre(validas.destaque)],
               ] as const
             ).map(([rotulo, fundo, texto]) => (

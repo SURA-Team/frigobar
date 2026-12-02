@@ -128,6 +128,13 @@ a página (`TagBadge`). Acrescentar entradas não exige mudar esses pontos (Prin
 duplicação). As etiquetas usam a cor de destaque já validada por contraste. Custo no bundle:
 cerca de 1–2 KB gzip, pelos 5 ícones.
 
+**Ampliação (PR #19)**: etiqueta `festivo` ("Festivo", ícone `PartyPopper`). Cada definição de
+etiqueta ganha `cor: 'principal' | 'destaque'`, com padrão `destaque`. `novo` e `festivo` usam
+`principal` (FR-010a). O `TagBadge` aplica a classe `etiqueta--principal`, que usa
+`--cor-principal` e `--cor-sobre-principal`. São os mesmos tokens dos botões, e o contraste deles
+já é bloqueado pela regra `sobre-principal` de `validarContrasteTema`. Nenhum token nem regra de
+contraste novos.
+
 Nenhuma das novas gera aviso automático. `AVISO_ALCOOL` continua exclusivo de `alcoolico`
 (FR-012).
 

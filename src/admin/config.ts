@@ -174,7 +174,7 @@ export function camposIdentidadeVisual(): CmsField[] {
       name: 'cores',
       label: 'Cores',
       widget: 'paleta',
-      hint: 'Principal: títulos e botões. Destaque: etiquetas. O sistema confere o contraste.',
+      hint: 'Principal: títulos, botões e as etiquetas Novo e Festivo. Destaque: demais etiquetas. O sistema confere o contraste.',
     } as CmsField,
     {
       name: 'fontes',

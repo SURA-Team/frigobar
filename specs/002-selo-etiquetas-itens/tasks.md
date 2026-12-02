@@ -349,6 +349,33 @@ Phase 2, por causa dos fixtures.
   uso para cada nova (ex.: "Só em algumas unidades: itens que não estão em todos os hotéis, como
   Chá Matte Leão e Biscoito Globo, no Rio") (depende de T031).
 
+### Ampliação da História 3 (PR #19): etiqueta "Festivo" e cor principal (FR-010a)
+
+- [X] T041 [US3] Em `src/icons/tags.ts`, fazer duas mudanças (research R7, ampliação):
+  - acrescentar `'festivo'` ao fim de `ETIQUETA_IDS`, com
+    `{ rotulo: 'Festivo', icone: PartyPopper, cor: 'principal' }`;
+  - acrescentar a `DefinicaoEtiqueta` o campo opcional `cor?: 'principal' | 'destaque'` (ausente =
+    `destaque`) e definir `cor: 'principal'` em `novo`.
+- [X] T042 [US3] Em `src/components/TagBadge.tsx`, acrescentar a classe `etiqueta--principal`
+  quando `ETIQUETAS[id].cor === 'principal'`. Em `src/styles/global.css`, criar
+  `.etiqueta--principal { background: var(--cor-principal); color: var(--cor-sobre-principal); }`
+  logo depois de `.etiqueta`. Não criar token nem regra de contraste nova: `sobre-principal` já é
+  validada (depende de T041).
+- [X] T043 [US3] Em `src/admin/config.ts`, atualizar a dica da paleta para "Principal: títulos,
+  botões e as etiquetas Novo e Festivo. Destaque: demais etiquetas. O sistema confere o
+  contraste." (depende de T041).
+- [X] T044 [P] [US3] Testes (depende de T042 e T043):
+  - `tests/unit/components/componentes.test.tsx`: `festivo` mostra "Festivo"; `novo` e
+    `festivo` têm a classe `etiqueta--principal`; `vegano` e `zero-acucar` não têm;
+  - `tests/unit/admin/config.test.ts`: 11 opções de etiqueta;
+  - `tests/fixtures/content/catalog.json`: `"festivo"` no "Chocolate ao leite 90 g";
+  - `tests/e2e/hospede.spec.ts`: no card do "Chocolate ao leite", a cor de fundo calculada de
+    "Festivo" é igual à cor principal do fixture (`#1F3A5F` → `rgb(31, 58, 95)`). No card do
+    "Bombom", "Novo" também; no "Mix de castanhas", "Vegano" continua na cor de destaque.
+- [X] T045 [US3] Atualizar `docs/guia-administrador.md` com a linha da etiqueta *Festivo* e a nota
+  de que *Novo* e *Festivo* usam a cor principal, e atualizar o `CLAUDE.md` (de 10 para 11
+  etiquetas; cor por etiqueta) (depende de T041).
+
 **Checkpoint**: as três histórias funcionam de forma independente.
 
 ---

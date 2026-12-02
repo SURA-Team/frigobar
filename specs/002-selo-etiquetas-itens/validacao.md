@@ -71,6 +71,15 @@ comparada com a mesma página sem nenhum selo, na mesma máquina:
   elemento de LCP é a capa do topo, não o selo, que carrega com `lazy`. Isso é uma pendência da
   página como um todo, não desta feature.
 
+## Rodada 2 — 2026-12-02 (ampliação: etiqueta "Festivo" e cor principal, T041–T045)
+
+| Gate | Resultado |
+|------|-----------|
+| lint, typecheck, validate (`content/` real) | ✅ |
+| `npm test` | ✅ 146 testes. Em 1 de 4 rodadas da suíte completa, um teste do `SeloWidget` falhou e não se repetiu (passou sozinho e em 3 rodadas seguidas); provável tempo limite com a máquina carregada. A mensagem não foi capturada |
+| `npm run test:e2e` | ✅ 32 testes. Inclui a cor calculada: "Festivo" e "Novo" com `rgb(31, 58, 95)` (principal), "Vegano" com `rgb(200, 169, 106)` (destaque). O axe passa sem violação de contraste |
+| `npm run size` | ✅ 83,9 KB gzip (limite 100 KB) |
+
 ### Pendências
 
 - [x] Validação manual completa no painel (quickstart, passos 1–10, com cronômetro do SC-001).

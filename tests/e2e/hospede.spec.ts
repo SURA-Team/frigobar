@@ -200,3 +200,17 @@ test('etiquetas novas no card e no detalhe, sem aviso legal extra', async ({ pag
   await expect(detalhe.getByText('Contém cafeína')).toBeVisible();
   await expect(detalhe.getByRole('note')).toHaveCount(0);
 });
+
+test('Novo e Festivo na cor principal; demais etiquetas no destaque (FR-010a)', async ({
+  page,
+}) => {
+  const fundo = (texto: string, item: RegExp) =>
+    page
+      .getByRole('button', { name: item })
+      .locator('.etiqueta', { hasText: texto })
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Cores do tema de teste: principal #1F3A5F, destaque #C8A96A.
+  expect(await fundo('Festivo', /Chocolate ao leite/)).toBe('rgb(31, 58, 95)');
+  expect(await fundo('Novo', /Bombom/)).toBe('rgb(31, 58, 95)');
+  expect(await fundo('Vegano', /Mix de castanhas/)).toBe('rgb(200, 169, 106)');
+});

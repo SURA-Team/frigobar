@@ -114,7 +114,9 @@
           "descricao": "Barra de chocolate ao leite.",
           "preco": 10,
           "foto": "uploads/chocolate.jpg",
-          "etiquetas": [],
+          "etiquetas": [
+            "festivo"
+          ],
           "visivel": true
         },
         {

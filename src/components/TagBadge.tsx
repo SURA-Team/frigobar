@@ -1,10 +1,10 @@
 import { ETIQUETAS, type EtiquetaId } from '../icons/tags';
 
 export function TagBadge({ etiqueta, inline = false }: { etiqueta: EtiquetaId; inline?: boolean }) {
-  const { rotulo, icone: Icone } = ETIQUETAS[etiqueta];
+  const { rotulo, icone: Icone, cor } = ETIQUETAS[etiqueta];
   const Tag = inline ? 'span' : 'li';
   return (
-    <Tag className="etiqueta">
+    <Tag className={cor === 'principal' ? 'etiqueta etiqueta--principal' : 'etiqueta'}>
       <Icone size={14} aria-hidden="true" focusable="false" />
       {rotulo}
     </Tag>

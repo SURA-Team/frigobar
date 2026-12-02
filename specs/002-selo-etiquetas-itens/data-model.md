@@ -40,9 +40,12 @@ Campo novo:
 
 ## Etiqueta (alterada)
 
-A lista fixa passa de 5 para 10 ids. As novas estão em [research.md R7](research.md):
-`zero-acucar`, `com-gas`, `cafeina`, `proteico`, `algumas-unidades`. As regras não mudam: zero ou
-mais por item, sem repetição. Só `alcoolico` gera aviso legal.
+A lista fixa passa de 5 para 11 ids. As novas estão em [research.md R7](research.md):
+`zero-acucar`, `com-gas`, `cafeina`, `proteico`, `algumas-unidades` e `festivo`. As regras não
+mudam: zero ou mais por item, sem repetição. Só `alcoolico` gera aviso legal.
+
+A cor é propriedade fixa da etiqueta, definida pelo sistema e não armazenada no conteúdo:
+`principal` para `novo` e `festivo`, `destaque` para as demais (FR-010a).
 
 ## Catálogo (alterado)
 

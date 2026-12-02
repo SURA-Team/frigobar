@@ -54,8 +54,9 @@ A implementação desta feature **MUST** atualizar aquele arquivo junto com `src
 
 ### Valores novos em `etiquetas`
 
-`zero-acucar`, `com-gas`, `cafeina`, `proteico`, `algumas-unidades`, além dos existentes
-(`alcoolico`, `sem-gluten`, `sem-lactose`, `vegano`, `novo`).
+`zero-acucar`, `com-gas`, `cafeina`, `proteico`, `algumas-unidades`, `festivo`, além dos
+existentes (`alcoolico`, `sem-gluten`, `sem-lactose`, `vegano`, `novo`). A cor de cada etiqueta
+é definida pelo sistema e não aparece no JSON.
 
 ## Garantias adicionais
 
