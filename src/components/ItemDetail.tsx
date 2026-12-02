@@ -6,6 +6,7 @@ import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
+import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
 
 export interface ItemDetailProps {
@@ -73,7 +74,13 @@ export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) 
                 <span className="preco">{formatarPreco(item.preco)}</span>
               )}
             </div>
-            <TagList etiquetas={item.etiquetas} />
+            {(item.etiquetas.length > 0 || item.seloExibido) && (
+              // Etiquetas à esquerda e selo à direita, na mesma linha (FR-006 da 002).
+              <div className="detalhe__marcas">
+                <TagList etiquetas={item.etiquetas} />
+                {item.seloExibido && <SeloItem selo={item.seloExibido} />}
+              </div>
+            )}
             {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
             {ehAlcoolico(item) && <AlcoholNotice />}
             <button type="button" className="botao botao--fechar" onClick={onFechar} autoFocus>

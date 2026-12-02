@@ -327,6 +327,34 @@ a {
   list-style: none;
 }
 
+/*
+ * Linha de etiquetas + selo (feature 002). O espaço vertical vem do `gap` de `.card__corpo`
+ * (4px) e de `.detalhe__corpo` (12px), como já acontecia com `.etiquetas`.
+ */
+.card__marcas,
+.detalhe__marcas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+/* No detalhe, o selo fica à direita; se não couber, desce para a linha seguinte, à direita. */
+.detalhe__marcas .selo {
+  margin-inline-start: auto;
+}
+
+/* Selo do item: altura fixa, proporção preservada, sem empurrar o preço (FR-007). */
+.selo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 24px;
+  max-width: 96px;
+  object-fit: contain;
+}
+
 .etiqueta {
   display: inline-flex;
   align-items: center;

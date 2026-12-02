@@ -41,14 +41,52 @@ preciso saber programar.
      WebP, até 10 MB; fotos do iPhone funcionam normalmente). Prefira foto **horizontal** e
      **bem iluminada**.
    - **Mostrar para o hóspede**: desligue para esconder o item sem apagá-lo.
-   - **Etiquetas**: *Alcoólico* mostra automaticamente o aviso "Venda proibida para menores de
-     18 anos".
+   - **Etiquetas**: marque as que se aplicam ao item (pode marcar várias):
+     - *Alcoólico*: bebidas alcoólicas (cervejas, Smirnoff Ice). Mostra automaticamente o aviso
+       "Venda proibida para menores de 18 anos".
+     - *Sem glúten*, *Sem lactose*, *Vegano*: restrições alimentares.
+     - *Novo*: item que acabou de entrar no frigobar.
+     - *Zero açúcar*: bebidas e alimentos sem açúcar (ex.: Coca-Cola zero).
+     - *Com gás*: bebidas gaseificadas (ex.: água com gás).
+     - *Contém cafeína*: refrigerantes de cola, energéticos, chá mate.
+     - *Proteico*: itens ricos em proteína (ex.: Bebida Whey).
+     - *Só em algumas unidades*: itens que não estão em todos os hotéis da rede, como o Chá Matte
+       Leão e o Biscoito Globo, no Rio, e o protetor solar.
+   - **Selo**: escolha o logotipo do parceiro que aparece no item, ou *Nenhum*. Cada item tem no
+     máximo um selo. Veja "Selos de parceiros", abaixo.
 4. Confira a pré-visualização à direita.
 5. Clique em **Salvar**. Isso cria o rascunho.
 
 Para **mudar a ordem** de categorias ou itens, arraste pelo ícone ☰.
 
 > 📷 *Espaço para captura de tela: edição de um item com a pré-visualização.*
+
+---
+
+## Selos de parceiros
+
+O selo é uma imagem pequena (ex.: o logotipo da *mix24*) que aparece no item, abaixo do nome na
+lista e à direita das etiquetas quando o hóspede abre o item.
+
+**Cadastrar um selo** (até 10):
+
+1. Em **Catálogo** → **Catálogo do frigobar**, abra **Selos**, no topo, e clique em
+   *Adicionar selo*.
+2. Preencha o **Nome do selo** (ex.: `mix24`). É o que leitores de tela falam para quem não
+   enxerga a imagem. Não repita nomes.
+3. Envie a **Imagem do selo** (JPEG, PNG, WebP ou SVG, até 10 MB). Prefira um logotipo **com
+   fundo próprio** ou que fique legível sobre o fundo da página. Confira na pré-visualização.
+4. O campo *Identificador* é preenchido sozinho; não precisa mexer.
+
+**Aplicar o selo a um item**: abra o item e, em **Selo**, clique no selo desejado. Para tirar,
+escolha *Nenhum*. Dá para cadastrar o selo e aplicá-lo aos itens no **mesmo rascunho**.
+
+**Trocar a imagem ou o nome**: edite o selo em **Selos**. A mudança vale para todos os itens que
+usam aquele selo, sem precisar abrir item por item.
+
+**Remover um selo**: apague-o em **Selos**. Os itens que o usavam passam a aparecer **sem selo**,
+e o campo *Selo* desses itens mostra o aviso "Selo removido — escolha outro ou Nenhum". A
+publicação continua funcionando normalmente.
 
 ---
 

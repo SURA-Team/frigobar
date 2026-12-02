@@ -12,6 +12,8 @@ import { GeneralInfo } from '../../../src/components/GeneralInfo';
 import { Header } from '../../../src/components/Header';
 import { ItemCard } from '../../../src/components/ItemCard';
 import { ItemDetail } from '../../../src/components/ItemDetail';
+import { larguraExibidaSelo } from '../../../src/components/SeloItem';
+import { TagBadge } from '../../../src/components/TagBadge';
 import { atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
 
@@ -81,6 +83,95 @@ describe('ItemDetail', () => {
   it('não mostra aviso de álcool para item comum', () => {
     render(<ItemDetail item={item('Batata')} iconeCategoria="popcorn" onFechar={() => {}} />);
     expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+describe('selo do item (feature 002)', () => {
+  const card = (nome: string) =>
+    render(<ItemCard item={item(nome)} iconeCategoria="cup-soda" onAbrir={() => {}} />);
+
+  it('card com selo e sem etiquetas: selo sozinho na linha de marcas, alt = nome do selo', () => {
+    const { container } = card('Água mineral');
+    const marcas = container.querySelector('.card__marcas')!;
+    expect(marcas).not.toBeNull();
+    const selo = within(marcas as HTMLElement).getByRole('img', { name: 'mix24' });
+    expect(selo).toHaveClass('selo');
+    expect(marcas.querySelector('.etiquetas')).toBeNull();
+    expect(screen.getByRole('button', { name: /Água mineral.*mix24/ })).toBeInTheDocument();
+  });
+
+  it('card com etiquetas e selo: o selo vem depois das etiquetas', () => {
+    const { container } = card('Mix de castanhas');
+    const filhos = [...container.querySelector('.card__marcas')!.children];
+    expect(filhos.map((f) => f.className)).toEqual(['etiquetas', 'selo']);
+    expect(filhos[1]).toHaveAttribute('alt', 'Parceiro Dois');
+  });
+
+  it('card sem selo e sem etiquetas não cria linha vazia', () => {
+    const { container } = card('Chocolate ao leite');
+    expect(container.querySelector('.card__marcas')).toBeNull();
+  });
+
+  it('item com selo removido aparece sem selo', () => {
+    const { container } = card('Batata');
+    expect(container.querySelector('.selo')).toBeNull();
+    expect(container.querySelector('.card__marcas .etiquetas')).not.toBeNull();
+  });
+
+  it('detalhe: etiquetas e selo na mesma linha, aviso de álcool mantido', () => {
+    const { container } = render(
+      <ItemDetail item={item('Cerveja')} iconeCategoria="cup-soda" onFechar={() => {}} />,
+    );
+    const marcas = container.querySelector('.detalhe__marcas') as HTMLElement;
+    expect(within(marcas).getByRole('list', { name: 'Etiquetas' })).toHaveTextContent('Alcoólico');
+    expect(within(marcas).getByRole('img', { name: 'mix24' })).toHaveClass('selo');
+    expect(within(container).getByRole('note')).toHaveTextContent('Venda proibida');
+  });
+
+  it('detalhe sem selo e sem etiquetas não cria a linha', () => {
+    const { container } = render(
+      <ItemDetail item={item('Chocolate ao leite')} iconeCategoria="candy" onFechar={() => {}} />,
+    );
+    expect(container.querySelector('.detalhe__marcas')).toBeNull();
+  });
+
+  it('sizes do selo segue a proporção da imagem, limitado a 96px', () => {
+    expect(
+      larguraExibidaSelo('uploads/a.png', {
+        'uploads/a.png': { largura: 240, altura: 80, variantes: [] },
+      }),
+    ).toBe(72);
+    expect(
+      larguraExibidaSelo('uploads/b.png', {
+        'uploads/b.png': { largura: 800, altura: 80, variantes: [] },
+      }),
+    ).toBe(96);
+    expect(larguraExibidaSelo('uploads/sem-manifesto.png', {})).toBe(96);
+  });
+});
+
+describe('etiquetas novas (feature 002)', () => {
+  it.each([
+    ['zero-acucar', 'Zero açúcar'],
+    ['com-gas', 'Com gás'],
+    ['cafeina', 'Contém cafeína'],
+    ['proteico', 'Proteico'],
+    ['algumas-unidades', 'Só em algumas unidades'],
+  ] as const)('%s mostra o rótulo "%s" com ícone decorativo', (id, rotulo) => {
+    const { container } = render(<TagBadge etiqueta={id} />);
+    const etiqueta = container.querySelector('.etiqueta')!;
+    expect(etiqueta).toHaveTextContent(rotulo);
+    expect(etiqueta.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('etiquetas novas não geram aviso legal', () => {
+    const { container } = render(
+      <ItemDetail item={item('Refrigerante')} iconeCategoria="cup-soda" onFechar={() => {}} />,
+    );
+    const lista = within(container).getByRole('list', { name: 'Etiquetas' });
+    expect(lista).toHaveTextContent('Zero açúcar');
+    expect(lista).toHaveTextContent('Contém cafeína');
+    expect(within(container).queryByRole('note')).toBeNull();
   });
 });
 
@@ -183,6 +274,7 @@ describe('App', () => {
 
   it('com todos os itens ocultos mostra o estado vazio, sem atalhos nem seções', () => {
     const oculto = {
+      selos: catalogo.selos,
       categorias: catalogo.categorias.map((c) => ({
         ...c,
         itens: c.itens.map((i) => ({ ...i, visivel: false })),

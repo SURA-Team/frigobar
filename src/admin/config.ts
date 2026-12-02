@@ -57,6 +57,30 @@ function campoTexto(
 export function camposCatalogo(): CmsField[] {
   return [
     {
+      // Antes de "Categorias": o selo é cadastrado aqui e escolhido em cada item (feature 002).
+      name: 'selos',
+      label: 'Selos',
+      label_singular: 'selo',
+      widget: 'list',
+      summary: '{{fields.nome}}',
+      max: 10,
+      collapsed: true,
+      required: false,
+      hint: 'Logotipos de parceiros (até 10). Cadastre aqui e escolha o selo em cada item.',
+      fields: [
+        { name: 'id', label: 'Identificador', widget: 'identificador' } as CmsField,
+        campoTexto('nome', 'Nome do selo', 40, {
+          obrigatorio: true,
+          hint: 'Lido por leitores de tela. Ex.: mix24',
+        }),
+        campoImagem('imagem', 'Imagem do selo', {
+          logo: true,
+          required: true,
+          hint: 'JPEG, PNG, WebP ou SVG. Use logotipo com fundo próprio ou que funcione sobre o fundo da página.',
+        }),
+      ],
+    } as CmsField,
+    {
       name: 'categorias',
       label: 'Categorias',
       label_singular: 'categoria',
@@ -122,6 +146,14 @@ export function camposCatalogo(): CmsField[] {
               required: false,
               options: ETIQUETA_IDS.map((id) => ({ value: id, label: ETIQUETAS[id].rotulo })),
               hint: '"Alcoólico" mostra automaticamente o aviso de venda proibida para menores.',
+            } as CmsField,
+            {
+              name: 'selo',
+              label: 'Selo',
+              widget: 'selo',
+              required: false,
+              default: '',
+              hint: 'Opcional. No máximo um selo por item; cadastre os selos em "Selos", no topo.',
             } as CmsField,
             {
               name: 'visivel',
@@ -266,7 +298,7 @@ export function colecoes(): CmsCollection[] {
     {
       name: 'catalogo',
       label: 'Catálogo',
-      description: 'Categorias e itens do frigobar, com preços, fotos e etiquetas.',
+      description: 'Selos, categorias e itens do frigobar, com preços, fotos e etiquetas.',
       format: 'json',
       editor: { preview: true },
       files: [

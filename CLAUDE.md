@@ -46,3 +46,13 @@ cores, ícones, fotos) são editáveis por administradores.
 - CSP só na página pública e só no build (`scripts/vite-plugin-csp.ts`). JS da página pública
   ≤ 100 KB gzip (`npm run size`).
 - Resultados de validação e pendências manuais: `specs/001-pagina-publica-frigobar/validacao.md`.
+- Windows: rode o Vitest a partir de `C:\...` (drive em maiúscula). Com `c:\...` o Vitest carrega
+  duas cópias de si mesmo e todo arquivo falha com "failed to find the current suite".
+
+## Decisões técnicas (feature 002 — ver `specs/002-selo-etiquetas-itens/plan.md`)
+
+- Selos ficam em `catalog.json` (`selos[]`, até 10) com `id` gerado pelo widget `identificador`.
+  O item guarda só o `id`, escolhido pelo widget `selo`, que lê o rascunho via `getEntry()`.
+- Um `selo` órfão (selo removido) é válido e ignorado na exibição; o build não falha.
+- Imagem do selo: WebP 160/320 px no build, exibida com 24 px de altura (até 96 px de largura).
+- Etiquetas continuam fixas em `src/icons/tags.ts` (10 desde a 002); só `alcoolico` gera aviso.

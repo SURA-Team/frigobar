@@ -12,12 +12,15 @@ test.beforeEach(async ({ page }) => {
 
 test('itens em grade de 3 colunas, com cards da mesma linha alinhados', async ({ page }) => {
   const cards = page.locator('[id="cat/bebidas"] .card');
-  await expect(cards).toHaveCount(3);
+  // 5 itens visíveis no fixture (feature 002): confere a primeira linha da grade.
+  await expect(cards).toHaveCount(5);
   const [a, b, c] = await Promise.all([0, 1, 2].map((i) => caixa(cards.nth(i))));
   expect(b!.y).toBe(a!.y);
   expect(c!.y).toBe(a!.y);
   expect(b!.x).toBeGreaterThan(a!.x + a!.width);
   expect(b!.height).toBe(a!.height);
+  // 3 colunas: o 4º card começa a linha seguinte.
+  expect((await caixa(cards.nth(3))).y).toBeGreaterThan(a!.y + a!.height);
 });
 
 test('conteúdo com largura máxima e sem rolagem horizontal', async ({ page }) => {
@@ -38,7 +41,7 @@ test('detalhe do item com a foto ao lado do texto', async ({ page }) => {
   await page.getByRole('button', { name: /Cerveja long neck/ }).click();
   const dialogo = page.locator('dialog.detalhe');
   await expect(dialogo).toBeVisible();
-  const foto = await caixa(dialogo.locator('img'));
+  const foto = await caixa(dialogo.locator('img.detalhe__foto'));
   const titulo = await caixa(dialogo.getByRole('heading', { name: 'Cerveja long neck' }));
   expect(titulo.x).toBeGreaterThan(foto.x + foto.width);
   expect(titulo.y).toBeLessThan(foto.y + foto.height);

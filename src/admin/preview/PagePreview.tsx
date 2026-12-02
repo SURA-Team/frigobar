@@ -39,6 +39,8 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
       fotoCapa: trocar(conteudo.site.fotoCapa),
     },
     catalogo: {
+      // Imagem do selo recém-enviada (ainda não publicada) aparece via blob, como as fotos.
+      selos: conteudo.catalogo.selos.map((selo) => ({ ...selo, imagem: trocar(selo.imagem)! })),
       categorias: conteudo.catalogo.categorias.map((categoria) => ({
         ...categoria,
         itens: categoria.itens.map((item) => ({ ...item, foto: trocar(item.foto) })),

@@ -57,6 +57,34 @@ describe('validarConteudo', () => {
     expect(erros[0]!.mensagem).toContain('o limite é 10,0 MB');
   });
 
+  it('reporta imagem de selo inexistente no campo do selo', () => {
+    const catalogo = ler('catalog.json');
+    catalogo.selos[0].imagem = 'uploads/selo-sumiu.png';
+    gravar('catalog.json', catalogo);
+    expect(validar()).toEqual([
+      {
+        arquivo: 'catalog.json',
+        campo: 'selos[0].imagem',
+        mensagem: expect.stringContaining('"uploads/selo-sumiu.png" não foi encontrado'),
+      },
+    ]);
+  });
+
+  it('recusa imagem de selo acima de 10 MB', () => {
+    truncateSync(path.join(dirUploads, 'selo-largo.png'), 10 * 1024 * 1024 + 1);
+    const erros = validar();
+    expect(erros).toHaveLength(1);
+    expect(erros[0]).toMatchObject({ arquivo: 'catalog.json', campo: 'selos[0].imagem' });
+    expect(erros[0]!.mensagem).toContain('o limite é 10,0 MB');
+  });
+
+  it('aceita item com selo removido (referência órfã)', () => {
+    const catalogo = ler('catalog.json');
+    catalogo.selos = [];
+    gravar('catalog.json', catalogo);
+    expect(validar()).toEqual([]);
+  });
+
   it('recusa fonte própria acima de 2 MB', () => {
     const fonte = path.join(dirUploads, 'marca.woff2');
     writeFileSync(fonte, '');

@@ -87,5 +87,37 @@ describe('errosDoRascunho', () => {
   it('descreve o campo de forma amigável para o administrador', () => {
     expect(campoAmigavel('categorias[1].itens[0].preco')).toBe('Categoria 2 › item 1 › preço');
     expect(campoAmigavel('contatos.whatsapp')).toBe('Contatos › WhatsApp');
+    expect(campoAmigavel('selos[1].nome')).toBe('Selo 2 › nome');
+  });
+
+  it('acusa nome de selo repetido (o painel não compara entre selos)', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.selos[1].nome = 'MIX24';
+    const erros = errosDoRascunho('catalogo', catalogo);
+    expect(erros).toEqual([
+      {
+        arquivo: 'catalog.json',
+        campo: 'selos[1].nome',
+        mensagem: 'Já existe um selo chamado "mix24". Use outro nome.',
+      },
+    ]);
+  });
+});
+
+describe('selos no rascunho (feature 002)', () => {
+  it('ignora selo incompleto e mantém a escolha do item', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.selos.push({ id: 'novo1', nome: 'Sem imagem' });
+    catalogo.selos.push({ nome: 'Sem id', imagem: 'uploads/x.png' });
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.selos.map((s) => s.id)).toEqual(['mix24abc', 'parceiro2']);
+    expect(resultado.catalogo.categorias[0]!.itens[0]!.selo).toBe('mix24abc');
+  });
+
+  it('selo vazio no item vira "sem selo"', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.categorias[0].itens[0].selo = '';
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.categorias[0]!.itens[0]!.selo).toBeUndefined();
   });
 });

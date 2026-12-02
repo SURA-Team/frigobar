@@ -26,6 +26,8 @@ const LARGURAS: Record<Exclude<TipoMidia, 'fonte'>, number[]> = {
   imagem: [400, 800],
   logo: [400, 800],
   capa: [400, 800, 1600],
+  // Exibido com 24px de altura e até 96px de largura (research R5 da feature 002).
+  selo: [160, 320],
 };
 
 function hashArquivo(conteudo: Buffer): string {

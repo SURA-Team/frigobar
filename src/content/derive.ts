@@ -11,8 +11,16 @@ export function slugificar(texto: string): string {
   return slug || 'item';
 }
 
+/** Selo como o hóspede vê: nome (texto alternativo) e imagem. */
+export interface SeloExibido {
+  nome: string;
+  imagem: string;
+}
+
 export interface ItemComSlug extends Item {
   slug: string;
+  /** Selo resolvido pelo `id` em `item.selo`; ausente, vazio ou órfão = sem selo. */
+  seloExibido?: SeloExibido;
 }
 
 export interface CategoriaComSlug extends Omit<Categoria, 'itens'> {
@@ -33,15 +41,25 @@ function criarGeradorDeSlug() {
 /**
  * Atribui slugs a categorias e itens. Itens repetidos no catálogo inteiro recebem sufixos
  * `-2`, `-3`…, na ordem do catálogo (inclusive itens ocultos, para os links não mudarem
- * quando um item é mostrado ou ocultado).
+ * quando um item é mostrado ou ocultado). Também resolve o selo de cada item pelo `id`.
  */
 export function atribuirSlugs(catalogo: Catalogo): CategoriaComSlug[] {
   const slugCategoria = criarGeradorDeSlug();
   const slugItem = criarGeradorDeSlug();
+  const selos = new Map(
+    (catalogo.selos ?? []).map((s) => [s.id, { nome: s.nome, imagem: s.imagem }] as const),
+  );
   return catalogo.categorias.map((categoria) => ({
     ...categoria,
     slug: slugCategoria(categoria.nome),
-    itens: categoria.itens.map((item) => ({ ...item, slug: slugItem(item.nome) })),
+    itens: categoria.itens.map((item) => {
+      const seloExibido = item.selo ? selos.get(item.selo) : undefined;
+      return {
+        ...item,
+        slug: slugItem(item.nome),
+        ...(seloExibido ? { seloExibido } : {}),
+      };
+    }),
   }));
 }
 

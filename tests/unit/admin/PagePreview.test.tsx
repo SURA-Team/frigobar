@@ -36,4 +36,19 @@ describe('PagePreview', () => {
     // A mesma página do hóspede é renderizada dentro da moldura.
     expect(moldura.querySelector('.pagina')).not.toBeNull();
   });
+
+  it('mostra o selo recém-enviado (blob) no card antes de publicar (FR-009a)', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.selos.push({ id: 'novo1', nome: 'Selo Novo', imagem: 'uploads/selo-novo.png' });
+    catalogo.categorias[0].itens[1].selo = 'novo1';
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: (caminho: string) =>
+        caminho === 'uploads/selo-novo.png' ? { url: 'blob:selo-novo' } : null,
+    } as unknown as Parameters<typeof PagePreview>[0];
+    render(<PagePreview {...props} />);
+    const card = screen.getByRole('button', { name: /Refrigerante lata/ });
+    expect(card.querySelector('img.selo')).toHaveAttribute('src', 'blob:selo-novo');
+    expect(card.querySelector('img.selo')).toHaveAttribute('alt', 'Selo Novo');
+  });
 });

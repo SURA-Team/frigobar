@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { criarConfig } from '../../../src/admin/config';
 import { LIMITES, PADROES } from '../../../src/content/schema';
 import { ICONE_IDS } from '../../../src/icons/registry';
-import { ETIQUETA_IDS } from '../../../src/icons/tags';
+import { ETIQUETA_IDS, ETIQUETAS } from '../../../src/icons/tags';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -52,9 +52,39 @@ describe('configuração do CMS', () => {
     expect(icone.options.map((o: Json) => o.value)).toEqual([...ICONE_IDS]);
     const etiquetas = campo(itens.fields, 'etiquetas');
     expect(etiquetas.options.map((o: Json) => o.value)).toEqual([...ETIQUETA_IDS]);
+    // Feature 002: 10 etiquetas, com os rótulos do registro.
+    expect(etiquetas.options).toHaveLength(10);
+    expect(etiquetas.options.map((o: Json) => o.label)).toEqual(
+      ETIQUETA_IDS.map((id) => ETIQUETAS[id].rotulo),
+    );
 
     const preco = campo(itens.fields, 'preco');
     expect(preco).toMatchObject({ widget: 'number', min: 0, max: 9999.99, required: false });
+  });
+
+  it('selos (feature 002): lista antes das categorias, até 10, nome de 40, imagem como logo', () => {
+    const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
+    expect(campos.map((c) => c.name)).toEqual(['selos', 'categorias']);
+    const selos = campo(campos, 'selos');
+    expect(selos).toMatchObject({ widget: 'list', max: 10 });
+    expect(campo(selos.fields, 'id').widget).toBe('identificador');
+
+    const nome = new RegExp(campo(selos.fields, 'nome').pattern[0]);
+    expect(nome.test('x'.repeat(40))).toBe(true);
+    expect(nome.test('x'.repeat(41))).toBe(false);
+    expect(nome.test('')).toBe(false);
+
+    const imagem = campo(selos.fields, 'imagem');
+    expect(imagem).toMatchObject({ widget: 'image', required: true });
+    expect(imagem.pattern[0]).toBe(PADROES.logo);
+    expect(imagem.media_library.config.max_file_size).toBe(LIMITES.imagemBytes);
+
+    const itens = campo(campo(campos, 'categorias').fields, 'itens');
+    expect(campo(itens.fields, 'selo')).toMatchObject({
+      widget: 'selo',
+      required: false,
+      default: '',
+    });
   });
 
   it('limites de texto seguem o data-model', () => {

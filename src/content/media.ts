@@ -1,7 +1,7 @@
 /** Lista os arquivos de mídia referenciados pelo conteúdo (usado pela validação e pelas imagens). */
 import type { Catalogo, Site, Tema } from './schema';
 
-export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte';
+export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte' | 'selo';
 
 export interface ReferenciaMidia {
   /** Arquivo de conteúdo onde a referência está (ex.: `catalog.json`). */
@@ -41,6 +41,16 @@ export function listarMidias(partes: {
       }
     }
   }
+
+  // Todo selo cadastrado entra, mesmo sem item que o use: o erro aparece ao cadastrar.
+  catalogo?.selos.forEach((selo, i) => {
+    refs.push({
+      arquivo: 'catalog.json',
+      campo: `selos[${i}].imagem`,
+      caminho: selo.imagem,
+      tipo: 'selo',
+    });
+  });
 
   catalogo?.categorias.forEach((categoria, i) => {
     categoria.itens.forEach((item, j) => {

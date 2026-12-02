@@ -25,6 +25,23 @@ export interface PropsWidget<V = unknown> {
   };
   setActiveStyle?: () => void;
   setInactiveStyle?: () => void;
+  /**
+   * Rascunho atual (Immutable Map), lido direto do store do Decap. Diferente da prop `entry`,
+   * que está depreciada e pode estar desatualizada.
+   */
+  getEntry?: () => unknown;
+  /** Arquivo de mídia (upload ainda não publicado vira blob). */
+  getAsset?: (caminho: string) => unknown;
+}
+
+/** Lê um caminho do rascunho (`getEntry()`) como objeto/array comum. */
+export function lerDoRascunho(getEntry: PropsWidget['getEntry'], caminho: string[]): unknown {
+  const entrada = getEntry?.() as { getIn?: (c: string[]) => unknown } | undefined;
+  const valor = entrada?.getIn?.(caminho);
+  if (valor && typeof (valor as { toJS?: unknown }).toJS === 'function') {
+    return (valor as { toJS: () => unknown }).toJS();
+  }
+  return valor;
 }
 
 export const estilos = {

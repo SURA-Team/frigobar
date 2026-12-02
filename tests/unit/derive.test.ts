@@ -56,3 +56,51 @@ describe('derivados do catálogo', () => {
     expect(temAlcoolico(comCervejaVisivel)).toBe(true);
   });
 });
+
+describe('selo exibido do item (feature 002)', () => {
+  const comSelos = (selos: { id: string; nome: string; imagem: string }[]) =>
+    catalogoSchema.parse({
+      selos,
+      categorias: [
+        {
+          nome: 'Bebidas',
+          icone: 'cup-soda',
+          itens: [
+            { nome: 'Água', selo: 'mix24abc' },
+            { nome: 'Suco', selo: 'mix24abc' },
+            { nome: 'Chá' },
+            { nome: 'Café', selo: '' },
+            { nome: 'Refri', selo: 'removido1' },
+          ],
+        },
+      ],
+    });
+  const mix24 = { id: 'mix24abc', nome: 'mix24', imagem: 'uploads/selo.png' };
+  const itens = (c: ReturnType<typeof comSelos>) => atribuirSlugs(c)[0]!.itens;
+
+  it('resolve o selo pelo id', () => {
+    expect(itens(comSelos([mix24]))[0]!.seloExibido).toEqual({
+      nome: 'mix24',
+      imagem: 'uploads/selo.png',
+    });
+  });
+
+  it('item sem selo, com selo vazio ou com selo removido fica sem selo', () => {
+    const [, , semSelo, vazio, orfao] = itens(comSelos([mix24]));
+    expect(semSelo!.seloExibido).toBeUndefined();
+    expect(vazio!.seloExibido).toBeUndefined();
+    expect(orfao!.seloExibido).toBeUndefined();
+  });
+
+  it('renomear o selo muda o nome exibido sem alterar o item', () => {
+    const [agua] = itens(comSelos([{ ...mix24, nome: 'Mix 24' }]));
+    expect(agua!.selo).toBe('mix24abc');
+    expect(agua!.seloExibido?.nome).toBe('Mix 24');
+  });
+
+  it('trocar a imagem do selo muda todos os itens que o usam (SC-005)', () => {
+    const [agua, suco] = itens(comSelos([{ ...mix24, imagem: 'uploads/selo-novo.svg' }]));
+    expect(agua!.seloExibido?.imagem).toBe('uploads/selo-novo.svg');
+    expect(suco!.seloExibido?.imagem).toBe('uploads/selo-novo.svg');
+  });
+});

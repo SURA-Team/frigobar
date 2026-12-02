@@ -24,6 +24,8 @@ export const PADROES = {
   ramal: /^\d{1,6}$/,
   urlHttps: /^https:\/\/\S+$/,
   corHex: /^#[0-9A-Fa-f]{6}$/,
+  /** Identificador do selo, gerado pelo painel (widget `identificador`). */
+  idSelo: /^[a-z0-9]{1,40}$/,
 } as const;
 
 export const MENSAGENS = {
@@ -35,6 +37,8 @@ export const MENSAGENS = {
   ramal: 'O ramal deve ter de 1 a 6 dígitos.',
   urlHttps: 'Informe o endereço completo da página, começando com https://.',
   corHex: 'Use uma cor no formato #RRGGBB, ex.: #1F3A5F.',
+  idSelo:
+    'Identificador do selo inválido (use de 1 a 40 letras minúsculas ou números). Remova o selo e cadastre de novo.',
 } as const;
 
 /** Todo caminho de mídia no conteúdo é relativo e começa com esta pasta (`public_folder` do CMS). */
@@ -55,7 +59,7 @@ function opcional<T extends z.ZodType>(schema: T) {
 
 function caminhoMidia(padrao: RegExp, mensagem: string) {
   return z
-    .string()
+    .string('Envie um arquivo.') // campo ainda vazio no painel chega como `undefined`
     .min(1, 'Envie um arquivo.')
     .refine((v) => v.startsWith(PREFIXO_UPLOADS) && !v.includes('..') && !v.includes('\\'), {
       message: 'O arquivo deve estar na pasta uploads/ (envie pelo painel), ex.: uploads/foto.jpg.',
@@ -148,6 +152,19 @@ const preco = z
     message: 'O preço deve ter no máximo 2 casas decimais.',
   });
 
+/** Selo personalizado (ex.: logotipo de um parceiro), aplicado a itens pelo `id` (feature 002). */
+export const seloSchema = z.strictObject({
+  id: z
+    .string(MENSAGENS.idSelo)
+    .regex(PADROES.idSelo, MENSAGENS.idSelo),
+  nome: z
+    .string('Informe o nome do selo.')
+    .trim()
+    .min(1, 'Informe o nome do selo.')
+    .max(40, 'O nome do selo deve ter até 40 caracteres.'),
+  imagem: caminhoMidia(PADROES.logo, MENSAGENS.logo),
+});
+
 export const itemSchema = z.strictObject({
   nome: z
     .string()
@@ -164,6 +181,11 @@ export const itemSchema = z.strictObject({
     .refine((lista) => new Set(lista).size === lista.length, {
       message: 'Cada etiqueta só pode ser usada uma vez no item.',
     }),
+  /**
+   * `id` do selo exibido no item. Ausente ou vazio = sem selo. Um id que não existe mais em
+   * `selos` (selo removido) é aceito e ignorado na exibição (research R4 da feature 002).
+   */
+  selo: opcional(z.string()),
   visivel: z.boolean().default(true),
 });
 
@@ -185,12 +207,38 @@ export function normalizarNome(nome: string): string {
 
 export const catalogoSchema = z
   .strictObject({
+    selos: z.array(seloSchema).max(10, 'O catálogo pode ter até 10 selos.').default([]),
     categorias: z
       .array(categoriaSchema)
       .max(30, 'O catálogo pode ter até 30 categorias.')
       .default([]),
   })
   .superRefine((catalogo, ctx) => {
+    const nomesSelo = new Map<string, number>();
+    const idsSelo = new Set<string>();
+    catalogo.selos.forEach((selo, indice) => {
+      const chave = normalizarNome(selo.nome);
+      const anterior = nomesSelo.get(chave);
+      if (anterior !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['selos', indice, 'nome'],
+          message: `Já existe um selo chamado "${catalogo.selos[anterior]?.nome}". Use outro nome.`,
+        });
+      } else {
+        nomesSelo.set(chave, indice);
+      }
+      if (idsSelo.has(selo.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['selos', indice, 'id'],
+          message: 'Dois selos com o mesmo identificador; remova um deles e cadastre de novo.',
+        });
+      } else {
+        idsSelo.add(selo.id);
+      }
+    });
+
     const vistos = new Map<string, number>();
     catalogo.categorias.forEach((categoria, indice) => {
       const chave = normalizarNome(categoria.nome);
@@ -215,6 +263,7 @@ export type Fonte = z.infer<typeof fonteSchema>;
 export type Catalogo = z.infer<typeof catalogoSchema>;
 export type Categoria = z.infer<typeof categoriaSchema>;
 export type Item = z.infer<typeof itemSchema>;
+export type Selo = z.infer<typeof seloSchema>;
 
 export interface Conteudo {
   site: Site;
