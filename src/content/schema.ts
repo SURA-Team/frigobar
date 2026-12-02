@@ -31,6 +31,9 @@ export const PADROES = {
 export const MENSAGENS = {
   imagem: 'Use imagem JPEG, PNG ou WebP (fotos do iPhone são convertidas automaticamente).',
   logo: 'Use logotipo JPEG, PNG, WebP ou SVG.',
+  icone: 'Use ícone JPEG, PNG, WebP ou SVG.',
+  tituloTamanho: 'O título da página deve ter até 60 caracteres.',
+  tituloLinha: 'O título da página deve ter uma linha só.',
   fonte: 'Use arquivo de fonte WOFF2, WOFF, TTF ou OTF.',
   telefone: 'Informe DDD + número (10 ou 11 dígitos), ex.: (51) 99999-8888.',
   email: 'Informe um e-mail válido, ex.: recepcao@hotel.com.br.',
@@ -55,6 +58,19 @@ function opcional<T extends z.ZodType>(schema: T) {
     (valor) => (valor === '' || valor === null ? undefined : valor),
     schema.optional(),
   );
+}
+
+/**
+ * Texto opcional sem espaços nas pontas: vazio, só espaços ou `null` significam "não
+ * preenchido" (o `opcional` só trata `""` e `null`).
+ */
+function textoOpcional<T extends z.ZodType>(schema: T) {
+  return z.preprocess((valor) => {
+    if (valor === null) return undefined;
+    if (typeof valor !== 'string') return valor;
+    const limpo = valor.trim();
+    return limpo === '' ? undefined : limpo;
+  }, schema.optional());
 }
 
 function caminhoMidia(padrao: RegExp, mensagem: string) {
@@ -86,10 +102,19 @@ export const siteSchema = z.strictObject({
     .trim()
     .min(1, 'Informe o nome do hotel.')
     .max(80, 'O nome do hotel deve ter até 80 caracteres.'),
+  /** Título da aba (feature 003). Ausente: "Frigobar · {nomeHotel}". */
+  tituloPagina: textoOpcional(
+    z
+      .string()
+      .max(60, MENSAGENS.tituloTamanho)
+      .refine((v) => !/[\r\n]/.test(v), { message: MENSAGENS.tituloLinha }),
+  ),
   boasVindas: opcional(
     z.string().max(300, 'A mensagem de boas-vindas deve ter até 300 caracteres.'),
   ),
   logo: caminhoMidia(PADROES.logo, MENSAGENS.logo),
+  /** Ícone da página (favicon), feature 003: vira 3 PNG no build. Mesmos formatos do logotipo. */
+  iconePagina: opcional(caminhoMidia(PADROES.logo, MENSAGENS.icone)),
   fotoCapa: opcional(caminhoMidia(PADROES.imagem, MENSAGENS.imagem)),
   informacoesGerais: opcional(
     z.string().max(2000, 'As informações gerais devem ter até 2.000 caracteres.'),

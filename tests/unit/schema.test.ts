@@ -268,3 +268,77 @@ describe('schema dos selos (feature 002)', () => {
     }
   });
 });
+
+describe('título e ícone da página (feature 003)', () => {
+  const site = (extra: Json) =>
+    siteSchema.safeParse({ ...lerFixture<Json>('site.json'), ...extra });
+
+  it('aceita site sem os campos novos', () => {
+    const { tituloPagina, iconePagina, ...semCampos } = lerFixture<Json>('site.json');
+    void tituloPagina;
+    void iconePagina;
+    const resultado = siteSchema.safeParse(semCampos);
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.tituloPagina).toBeUndefined();
+    expect(resultado.data?.iconePagina).toBeUndefined();
+  });
+
+  it('tira os espaços das pontas do título', () => {
+    expect(site({ tituloPagina: '  Menu  ' }).data?.tituloPagina).toBe('Menu');
+  });
+
+  it.each([[''], ['   '], [null]])('título %j conta como não preenchido', (valor) => {
+    const resultado = site({ tituloPagina: valor });
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.tituloPagina).toBeUndefined();
+  });
+
+  it('aceita título de 60 caracteres e recusa 61', () => {
+    expect(site({ tituloPagina: 'a'.repeat(60) }).success).toBe(true);
+    expect(mensagens(site({ tituloPagina: 'a'.repeat(61) }))).toEqual([
+      'O título da página deve ter até 60 caracteres.',
+    ]);
+  });
+
+  it.each([['a\nb'], ['a\r\nb']])('recusa título com quebra de linha (%j)', (valor) => {
+    expect(mensagens(site({ tituloPagina: valor }))).toEqual([
+      'O título da página deve ter uma linha só.',
+    ]);
+  });
+
+  it('mantém caracteres especiais do título', () => {
+    expect(site({ tituloPagina: 'Café & Cia <24h> "já"' }).data?.tituloPagina).toBe(
+      'Café & Cia <24h> "já"',
+    );
+  });
+
+  it.each([
+    ['uploads/icone.png'],
+    ['uploads/icone.jpg'],
+    ['uploads/icone.jpeg'],
+    ['uploads/icone.webp'],
+    ['uploads/icone.svg'],
+  ])('aceita ícone %s', (caminho) => {
+    expect(site({ iconePagina: caminho }).success).toBe(true);
+  });
+
+  it.each([['uploads/icone.gif'], ['uploads/favicon.ico'], ['uploads/icone.pdf']])(
+    'recusa ícone %s',
+    (caminho) => {
+      expect(mensagens(site({ iconePagina: caminho }))).toEqual([
+        'Use ícone JPEG, PNG, WebP ou SVG.',
+      ]);
+    },
+  );
+
+  it.each([['icone.png'], ['uploads/../x.png']])(
+    'recusa ícone fora de uploads/ (%s)',
+    (caminho) => {
+      expect(mensagens(site({ iconePagina: caminho }))[0]).toContain('pasta uploads/');
+    },
+  );
+
+  it('ícone vazio conta como não preenchido', () => {
+    expect(site({ iconePagina: '' }).data?.iconePagina).toBeUndefined();
+  });
+});

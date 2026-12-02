@@ -70,6 +70,37 @@ describe('validarConteudo', () => {
     ]);
   });
 
+  it('reporta ícone da página inexistente no campo iconePagina', () => {
+    const site = ler('site.json');
+    site.iconePagina = 'uploads/icone-sumiu.png';
+    gravar('site.json', site);
+    expect(validar()).toEqual([
+      {
+        arquivo: 'site.json',
+        campo: 'iconePagina',
+        mensagem: expect.stringContaining('"uploads/icone-sumiu.png" não foi encontrado'),
+      },
+    ]);
+  });
+
+  it('recusa ícone da página acima de 10 MB', () => {
+    const site = ler('site.json');
+    site.iconePagina = 'uploads/icone-largo.png';
+    gravar('site.json', site);
+    truncateSync(path.join(dirUploads, 'icone-largo.png'), 10 * 1024 * 1024 + 1);
+    const erros = validar();
+    expect(erros).toHaveLength(1);
+    expect(erros[0]).toMatchObject({ campo: 'iconePagina' });
+    expect(erros[0]!.mensagem).toContain('o limite é 10,0 MB');
+  });
+
+  it('aprova o conteúdo sem ícone da página', () => {
+    const site = ler('site.json');
+    delete site.iconePagina;
+    gravar('site.json', site);
+    expect(validar()).toEqual([]);
+  });
+
   it('recusa imagem de selo acima de 10 MB', () => {
     truncateSync(path.join(dirUploads, 'selo-largo.png'), 10 * 1024 * 1024 + 1);
     const erros = validar();

@@ -94,6 +94,39 @@ publicação continua funcionando normalmente.
 
 ---
 
+## Ícone e título da página
+
+Os dois ficam em **Textos e contatos**. Eles aparecem na aba do navegador, no histórico, nos
+favoritos e no atalho que o hóspede cria com "Adicionar à tela inicial". A pré-visualização do
+painel não mostra o ícone nem o título da aba. Para conferir, publique e abra a página.
+
+### Ícone da página (favicon)
+
+1. Em **Ícone da página (favicon)**, logo abaixo do **Logotipo**, envie a imagem (JPEG, PNG,
+   WebP ou SVG, até 10 MB).
+2. Use uma imagem **quadrada**, de preferência com **512×512 px ou mais**, e um desenho simples
+   que continue legível bem pequeno. Um logotipo horizontal fica ilegível no tamanho da aba.
+3. Prefira um ícone **com fundo próprio**, ou com cores que apareçam tanto em fundo claro quanto
+   escuro: no modo escuro do celular, um desenho escuro e transparente some na aba.
+
+Se a imagem não for quadrada, ela aparece inteira e centralizada, sem esticar. No atalho do
+iPhone, as partes transparentes recebem a cor de fundo da página.
+
+**Remover**: apague a imagem do campo e publique. A página volta a mostrar o ícone padrão do
+navegador.
+
+> Depois de trocar o ícone, quem já tinha visitado a página pode continuar vendo o ícone antigo
+> por um tempo, porque o navegador guarda o ícone em cache. Quem abre a página pela primeira vez
+> já vê o novo.
+
+### Título da página
+
+Em **Título da página**, logo abaixo do **Nome do hotel**, digite o texto da aba (até 60
+caracteres, uma linha só). Exemplo: `Menu · Andrade Hotéis`. Em branco, o título é
+`Frigobar · {nome do hotel}`.
+
+---
+
 ## Publicar
 
 1. Confira que **não há aviso vermelho** no topo da pré-visualização. Se houver, ele diz

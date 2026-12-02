@@ -2,7 +2,7 @@
  * Plugin do Vite que valida e normaliza o conteúdo no build e o entrega ao navegador como
  * JSON pronto (módulo `virtual:conteudo`). Assim o Zod não entra no bundle da página pública:
  * o conteúdo já foi validado por `npm run validate` e é reparseado aqui, em Node.
- * Também preenche título, descrição e theme-color do HTML (nada fixo no código).
+ * Também preenche título, ícones, descrição e theme-color do HTML (nada fixo no código).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,7 @@ import {
   temaSchema,
   type Conteudo,
 } from '../src/content/schema';
+import type { ArquivoIconesPagina } from '../src/images/icones';
 import type { ImageManifest } from '../src/images/manifest';
 
 const ID_VIRTUAL = 'virtual:conteudo';
@@ -71,6 +72,38 @@ function preloadImagemDoTopo(site: Conteudo['site'], base: string): string {
   return `<link rel="preload" as="image" href="${url(maior.url)}"${atributos} fetchpriority="high" />`;
 }
 
+const ARQUIVO_ICONES = path.resolve('src/generated/icones-pagina.json');
+
+/** Título da aba (feature 003): o do painel ou, em branco, o padrão de antes da feature. */
+export function tituloEfetivo(site: Conteudo['site']): string {
+  return site.tituloPagina ?? `Frigobar · ${site.nomeHotel}`;
+}
+
+/** Ícones gerados por `npm run images`; arquivo ausente (ex.: `npm run dev`) = sem ícone. */
+export function lerIconesPagina(arquivo = ARQUIVO_ICONES): ArquivoIconesPagina {
+  if (!existsSync(arquivo)) return null;
+  return JSON.parse(readFileSync(arquivo, 'utf8')) as ArquivoIconesPagina;
+}
+
+/** Tags de ícone do `<head>` com o base path; sem ícone, nenhuma (o navegador usa o padrão). */
+export function tagsIconesPagina(icones: ArquivoIconesPagina, base: string): string {
+  if (!icones) return '';
+  const url = (u: string) => escaparHtml(`${base}${u}`);
+  return [
+    `<link rel="icon" type="image/png" sizes="32x32" href="${url(icones.pequeno)}" />`,
+    `<link rel="icon" type="image/png" sizes="192x192" href="${url(icones.grande)}" />`,
+    `<link rel="apple-touch-icon" href="${url(icones.toque)}" />`,
+  ].join('\n    ');
+}
+
+const MARCADORES = [
+  '%TITULO_PAGINA%',
+  '%NOME_HOTEL%',
+  '%COR_PRINCIPAL%',
+  '<!-- %PRELOAD_IMAGEM% -->',
+  '<!-- %ICONES_PAGINA% -->',
+];
+
 export function conteudoPlugin(dirConteudo: string): Plugin {
   const arquivos = ['site.json', 'theme.json', 'catalog.json'].map((n) =>
     path.join(dirConteudo, n),
@@ -97,12 +130,23 @@ export function conteudoPlugin(dirConteudo: string): Plugin {
       }
     },
     transformIndexHtml(html) {
-      if (!html.includes('%NOME_HOTEL%') && !html.includes('%COR_PRINCIPAL%')) return html;
+      // HTML sem marcadores (painel e gerador de QR code) volta intacto (FR-015).
+      if (!MARCADORES.some((m) => html.includes(m))) return html;
       const { site, tema } = carregarConteudo(dirConteudo);
-      return html
-        .replaceAll('%NOME_HOTEL%', escaparHtml(site.nomeHotel))
-        .replaceAll('%COR_PRINCIPAL%', escaparHtml(tema.cores.principal))
-        .replace('<!-- %PRELOAD_IMAGEM% -->', preloadImagemDoTopo(site, base));
+      const valores: Record<string, string> = {
+        TITULO_PAGINA: tituloEfetivo(site),
+        NOME_HOTEL: site.nomeHotel,
+        COR_PRINCIPAL: tema.cores.principal,
+      };
+      return (
+        html
+          // Uma passada só: um texto do hotel que contenha "%NOME_HOTEL%" não é trocado de novo.
+          .replace(/%(TITULO_PAGINA|NOME_HOTEL|COR_PRINCIPAL)%/g, (_, chave: string) =>
+            escaparHtml(valores[chave]!),
+          )
+          .replace('<!-- %ICONES_PAGINA% -->', tagsIconesPagina(lerIconesPagina(), base))
+          .replace('<!-- %PRELOAD_IMAGEM% -->', preloadImagemDoTopo(site, base))
+      );
     },
   };
 }

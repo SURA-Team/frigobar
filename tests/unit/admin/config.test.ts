@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { criarConfig } from '../../../src/admin/config';
-import { LIMITES, PADROES } from '../../../src/content/schema';
+import { LIMITES, MENSAGENS, PADROES } from '../../../src/content/schema';
 import { ICONE_IDS } from '../../../src/icons/registry';
 import { ETIQUETA_IDS, ETIQUETAS } from '../../../src/icons/tags';
 
@@ -134,5 +134,30 @@ describe('configuração do CMS', () => {
     expect(local.local_backend).toBe(true);
     expect(local.publish_mode).not.toBe('editorial_workflow');
     expect(local.backend.base_url).toBeUndefined();
+  });
+});
+
+describe('ícone e título da página no painel (feature 003)', () => {
+  const config = criarConfig({ local: false, urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const campos = camposDoArquivo(config, 'textos-contatos', 'textos-contatos');
+  const nomes = campos.map((c) => c.name);
+
+  it('"Título da página" vem logo depois do nome do hotel, opcional e com até 60 caracteres', () => {
+    expect(nomes.indexOf('tituloPagina')).toBe(nomes.indexOf('nomeHotel') + 1);
+    const titulo = campo(campos, 'tituloPagina');
+    expect(titulo).toMatchObject({ widget: 'string', required: false, label: 'Título da página' });
+    const limite = new RegExp(titulo.pattern[0]);
+    expect(limite.test('a'.repeat(60))).toBe(true);
+    expect(limite.test('a'.repeat(61))).toBe(false);
+    expect(titulo.hint).toContain('Frigobar · {nome do hotel}');
+  });
+
+  it('"Ícone da página" vem logo depois do logotipo, opcional, com os formatos e o limite do schema', () => {
+    expect(nomes.indexOf('iconePagina')).toBe(nomes.indexOf('logo') + 1);
+    const icone = campo(campos, 'iconePagina');
+    expect(icone).toMatchObject({ widget: 'image', required: false, choose_url: false });
+    expect(icone.pattern).toEqual([PADROES.logo, MENSAGENS.icone]);
+    expect(icone.media_library.config.max_file_size).toBe(LIMITES.imagemBytes);
+    expect(icone.hint).toContain('512×512');
   });
 });

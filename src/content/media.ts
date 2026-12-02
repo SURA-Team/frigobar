@@ -1,7 +1,7 @@
 /** Lista os arquivos de mídia referenciados pelo conteúdo (usado pela validação e pelas imagens). */
 import type { Catalogo, Site, Tema } from './schema';
 
-export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte' | 'selo';
+export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte' | 'selo' | 'icone';
 
 export interface ReferenciaMidia {
   /** Arquivo de conteúdo onde a referência está (ex.: `catalog.json`). */
@@ -23,6 +23,14 @@ export function listarMidias(partes: {
 
   if (site) {
     refs.push({ arquivo: 'site.json', campo: 'logo', caminho: site.logo, tipo: 'logo' });
+    if (site.iconePagina) {
+      refs.push({
+        arquivo: 'site.json',
+        campo: 'iconePagina',
+        caminho: site.iconePagina,
+        tipo: 'icone',
+      });
+    }
     if (site.fotoCapa) {
       refs.push({ arquivo: 'site.json', campo: 'fotoCapa', caminho: site.fotoCapa, tipo: 'capa' });
     }

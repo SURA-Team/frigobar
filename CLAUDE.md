@@ -25,8 +25,11 @@ cores, ícones, fotos) são editáveis por administradores.
 
 ## Pendências conhecidas
 
-- Subdomínio da Andrade Hotéis ainda não definido: o build precisa suportar o base path
-  `/frigobar/` (github.io) e a raiz (domínio próprio) por configuração.
+- Subdomínio definido: `menu.andradehoteis.com.br` (DNS na KingHost). Ainda falta apontar o
+  CNAME para `sura-team.github.io` (hoje aponta para a hospedagem da KingHost), configurar o
+  domínio no GitHub Pages e só então mudar `PAGES_BASE_PATH` para `/`. Até lá, o build continua
+  suportando `/frigobar/` (github.io) e a raiz por configuração. Passo a passo em
+  `docs/configuracao-cms.md`.
 
 ## Decisões técnicas (feature 001 — ver `specs/001-pagina-publica-frigobar/plan.md`)
 
@@ -58,3 +61,14 @@ cores, ícones, fotos) são editáveis por administradores.
 - Etiquetas continuam fixas em `src/icons/tags.ts` (11 desde a 002); só `alcoolico` gera aviso.
   A cor vem do registro (`cor: 'principal'` em `novo` e `festivo`; padrão `destaque`), com os
   tokens já validados por contraste: não crie cor nova para etiqueta.
+
+## Decisões técnicas (feature 003 — ver `specs/003-favicon-titulo-pagina/plan.md`)
+
+- `tituloPagina` e `iconePagina` são opcionais no `site.json`. Título vazio =
+  "Frigobar · {nomeHotel}". Sem ícone, a página não declara nenhuma tag de ícone.
+- O `<head>` (título, ícones, descrição, theme-color, preload) é montado no build pelo
+  `scripts/vite-plugin-conteudo.ts`, numa passada só sobre os marcadores do `index.html`. HTML
+  sem marcador (painel, QR code) volta intacto.
+- `scripts/icones-pagina.ts` gera 3 PNG (32/192 transparentes, 180 com `cores.fundo` para o
+  iPhone) e o `optimize-images.ts` grava `src/generated/icones-pagina.json`, que só o plugin lê
+  (fora do bundle). O SVG enviado nunca é publicado.

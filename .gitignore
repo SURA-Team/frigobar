@@ -27,3 +27,4 @@ public/_img/
 test-results/
 playwright-report/
 .lighthouseci/
+.vite/

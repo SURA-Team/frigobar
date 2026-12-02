@@ -118,8 +118,10 @@ function normalizarSite(dados: Bruto, publicado: Site): Site {
   const contatos = ehObjeto(dados.contatos) ? dados.contatos : {};
   return {
     nomeHotel: texto(dados.nomeHotel) ?? '',
+    tituloPagina: texto(dados.tituloPagina),
     boasVindas: texto(dados.boasVindas),
     logo: texto(dados.logo) ?? publicado.logo,
+    iconePagina: texto(dados.iconePagina),
     fotoCapa: texto(dados.fotoCapa),
     informacoesGerais: texto(dados.informacoesGerais),
     rodape: texto(dados.rodape),
@@ -169,8 +171,10 @@ const ROTULOS_CAMPO: Record<string, string> = {
   foto: 'foto',
   etiquetas: 'etiquetas',
   nomeHotel: 'Nome do hotel',
+  tituloPagina: 'Título da página',
   boasVindas: 'Boas-vindas',
   logo: 'Logotipo',
+  iconePagina: 'Ícone da página',
   fotoCapa: 'Foto de capa',
   informacoesGerais: 'Informações gerais',
   rodape: 'Rodapé',
