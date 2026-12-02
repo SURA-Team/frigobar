@@ -19,6 +19,13 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
+      testIgnore: 'computador.spec.ts',
+    },
+    {
+      // Versão para computador (FR-010a): layout próprio e acessibilidade.
+      name: 'computador-1280',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+      testMatch: ['computador.spec.ts', 'acessibilidade.spec.ts'],
     },
   ],
   webServer: {

@@ -25,7 +25,7 @@ export function ItemCard({ item, iconeCategoria, onAbrir }: ItemCardProps) {
     >
       {item.foto ? (
         // O nome já está no card: a miniatura é decorativa para leitores de tela.
-        <Picture src={item.foto} alt="" className="card__foto" sizes="72px" />
+        <Picture src={item.foto} alt="" className="card__foto" sizes="88px" />
       ) : (
         <span className="card__sem-foto" data-testid="sem-foto">
           <IconeCategoria icone={iconeCategoria} tamanho={28} />

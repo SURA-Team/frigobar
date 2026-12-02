@@ -23,7 +23,8 @@ preciso saber programar.
 
 - Toda alteração vira primeiro um **rascunho**. Os hóspedes **não** veem rascunhos.
 - À direita da tela aparece a **pré-visualização**: é exatamente a página do hóspede, do tamanho
-  de um celular.
+  de um celular. Use os botões **Celular / Computador** acima dela para ver também como a página
+  fica numa tela grande.
 - Quando estiver tudo certo, você **publica**. Em até 10 minutos a mudança aparece para os
   hóspedes.
 

@@ -20,6 +20,7 @@
 ### Session 2026-12-02
 
 - Q: O preço do item precisa ser sempre informado (valor ou "Cortesia")? → A: Não — o preço é opcional. Preço em branco oculta o valor (nem "R$", nem "Cortesia"); preço 0 continua aparecendo como "Cortesia"; qualquer outro valor aparece em reais.
+- Q: A página deve ter uma versão para computador, além do celular? → A: Sim — em telas largas (tablet e computador) o layout se adapta: cabeçalho maior, itens em grade de 2 ou 3 colunas, detalhe do item com a foto ao lado do texto e informações ao lado dos contatos. O celular continua sendo o acesso principal e a referência do design; a pré-visualização do painel permite alternar entre celular e computador.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -169,8 +170,9 @@ diferentes e confirmar que ambos abrem a página pública.
   pré-visualização indica o que corrigir.
 - **Área de administração indisponível**: a página pública continua exibindo a última versão
   publicada normalmente.
-- **QR code lido em computador ou tablet**: a página continua legível, centralizada e sem
-  elementos esticados.
+- **Página aberta em computador ou tablet**: o layout aproveita a largura (itens em grade,
+  detalhe com foto ao lado do texto), com largura máxima de leitura, sem elementos esticados
+  nem rolagem horizontal.
 
 ## Requirements *(mandatory)*
 
@@ -215,6 +217,11 @@ diferentes e confirmar que ambos abrem a página pública.
 - **FR-010**: A página MUST ser legível e utilizável em telas a partir de 360px de largura, sem
   rolagem horizontal, e atender aos critérios de acessibilidade WCAG 2.1 nível AA (contraste,
   texto alternativo nas imagens, navegação por leitor de tela).
+- **FR-010a**: Em telas largas, a página MUST adaptar o layout em vez de exibir só a coluna do
+  celular: a partir de ~720px de largura os itens aparecem em grade de 2 colunas e a partir de
+  ~1100px em 3 colunas, com largura máxima de conteúdo de 1200px; a partir de ~900px o detalhe
+  do item mostra a foto ao lado do texto e as informações gerais ficam ao lado dos contatos.
+  Todo o conteúdo e todas as funções do celular continuam disponíveis no computador.
 - **FR-011**: A página pública MUST continuar disponível com a última versão publicada mesmo
   quando a área de administração estiver indisponível.
 - **FR-012**: O sistema MUST atender a um único hotel, com um único catálogo, uma única página
@@ -247,7 +254,8 @@ diferentes e confirmar que ambos abrem a página pública.
   do celular (que as converte para JPEG); arquivos em outros formatos MUST ser recusados com
   mensagem indicando os formatos aceitos.
 - **FR-020**: Alterações MUST ficar em rascunho até serem publicadas. O administrador MUST
-  poder pré-visualizar a página exatamente como o hóspede a verá antes de publicar, e o próprio
+  poder pré-visualizar a página exatamente como o hóspede a verá antes de publicar — no celular
+  e no computador, alternando entre os dois —, e o próprio
   administrador publica, sem aprovação de terceiros. Rascunhos não publicados MUST NOT aparecer
   na página pública.
 - **FR-021**: O sistema MUST manter histórico de todas as alterações publicadas (quem, quando,
@@ -297,7 +305,7 @@ diferentes e confirmar que ambos abrem a página pública.
   até 5 minutos.
 - **SC-007**: O custo mensal de hospedagem e operação da página é R$ 0.
 - **SC-008**: A página é exibida sem rolagem horizontal e com textos legíveis em 100% dos
-  dispositivos testados com largura a partir de 360px.
+  dispositivos testados com largura a partir de 360px, incluindo computador (1280px ou mais).
 
 ## Assumptions
 

@@ -49,7 +49,8 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
   }, [modoPreview]);
 
   return (
-    <>
+    // `.pagina` é o contêiner das container queries de telas largas (research R15).
+    <div className="pagina">
       <Header site={site} />
       <CategoryNav categorias={categorias} />
       <main className="container catalogo" id="conteudo">
@@ -61,14 +62,16 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
           ))
         )}
       </main>
-      <GeneralInfo texto={site.informacoesGerais} />
-      <ContactBlock contatos={site.contatos} />
+      <div className="extras">
+        <GeneralInfo texto={site.informacoesGerais} />
+        <ContactBlock contatos={site.contatos} />
+      </div>
       <Footer texto={site.rodape} />
       <ItemDetail
         item={selecionado?.item ?? null}
         iconeCategoria={selecionado?.icone ?? 'package'}
         onFechar={fechar}
       />
-    </>
+    </div>
   );
 }

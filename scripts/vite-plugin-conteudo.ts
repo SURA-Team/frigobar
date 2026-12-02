@@ -67,9 +67,7 @@ function preloadImagemDoTopo(site: Conteudo['site'], base: string): string {
   const url = (u: string) => escaparHtml(`${base}${u}`);
   const maior = entrada.variantes[entrada.variantes.length - 1]!;
   const srcset = entrada.variantes.map((v) => `${url(v.url)} ${v.largura}w`).join(', ');
-  const atributos = site.fotoCapa
-    ? ` imagesrcset="${srcset}" imagesizes="(max-width: 640px) 100vw, 640px"`
-    : '';
+  const atributos = site.fotoCapa ? ` imagesrcset="${srcset}" imagesizes="100vw"` : '';
   return `<link rel="preload" as="image" href="${url(maior.url)}"${atributos} fetchpriority="high" />`;
 }
 

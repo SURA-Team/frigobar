@@ -201,6 +201,12 @@ independentes.
 - [X] T073 Tornar `preco` opcional em `src/content/schema.ts` (vazio = ausente), em `src/admin/config.ts` (`required: false`, ajuda explicando "em branco oculta / 0 = Cortesia") e na pré-visualização (`mesclarConteudo`: preço em branco não vira 0); atualizar data-model, contrato e guia do administrador
 - [X] T074 `ItemCard` e `ItemDetail` não exibem o preço quando ausente; fixture `Mix de castanhas 50 g` sem preço; testes unitários (schema, pré-visualização, card) e e2e cobrindo item sem preço (depende de T073)
 
+### Ajuste: versão para computador (clarificação 2026-12-02)
+
+- [X] T075 Envolver o `App` num elemento `.pagina` com `container-type: inline-size` e, em `src/styles/global.css`, adicionar as regras `@container` de R15: 720px (container até 1200px, gutter maior, cabeçalho maior, grade de 2 colunas com cards de mesma altura, contatos em linha), 900px (detalhe em 2 colunas com foto à esquerda; informações e contatos lado a lado) e 1100px (3 colunas). `sizes` da foto de capa e do preload passam a `100vw` (a capa ocupa toda a largura)
+- [X] T076 Alternância "Celular / Computador" na pré-visualização do CMS (`PagePreview`): modo computador renderiza a página com 1280px e `zoom` proporcional à largura do painel (FR-020)
+- [X] T077 Projeto Playwright `computador-1280` rodando `tests/e2e/computador.spec.ts` (grade de 3 colunas, detalhe com foto ao lado, sem rolagem horizontal, informações ao lado dos contatos) e `acessibilidade.spec.ts`; teste de componente da alternância do preview (depende de T075, T076)
+
 ---
 
 ## Dependencies & Execution Order
