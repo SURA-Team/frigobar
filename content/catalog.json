@@ -313,7 +313,10 @@
           "descricao": "Apenas em algumas unidades.",
           "preco": "",
           "foto": "uploads/protetor-solar.png",
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "etiquetas": [
+            "algumas-unidades"
+          ]
         }
       ],
       "nome": "Higiene"
