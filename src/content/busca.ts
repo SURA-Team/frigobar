@@ -1,0 +1,71 @@
+/**
+ * Busca de itens na página pública (feature 004, research R6). Funções puras sobre o catálogo
+ * já filtrado por `categoriasExibidas`: itens ocultos nunca entram no índice.
+ *
+ * Regra: um item aparece quando cada palavra da consulta é trecho do texto do item (nome,
+ * descrição, rótulos das etiquetas e nome da categoria), ignorando caixa, acentos, cedilha e
+ * pontuação. Como o nome da categoria faz parte do texto, buscar a categoria traz todos os
+ * itens dela. Preço e selo ficam fora.
+ */
+import { ETIQUETAS } from '../icons/tags';
+import { semAcentos, type CategoriaComSlug } from './derive';
+
+export function normalizarParaBusca(texto: string): string {
+  return semAcentos(texto)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Palavras normalizadas da consulta; vazio ou só espaços/pontuação = sem busca. */
+export function termosDaBusca(consulta: string): string[] {
+  const normalizada = normalizarParaBusca(consulta);
+  return normalizada ? normalizada.split(' ') : [];
+}
+
+/** Índice slug do item → texto normalizado. */
+export type IndiceBusca = ReadonlyMap<string, string>;
+
+export function criarIndiceBusca(categorias: CategoriaComSlug[]): IndiceBusca {
+  const indice = new Map<string, string>();
+  for (const categoria of categorias) {
+    for (const item of categoria.itens) {
+      const partes = [
+        item.nome,
+        item.descricao ?? '',
+        ...item.etiquetas.map((id) => ETIQUETAS[id].rotulo),
+        categoria.nome,
+      ];
+      indice.set(item.slug, normalizarParaBusca(partes.join(' ')));
+    }
+  }
+  return indice;
+}
+
+export interface ResultadoBusca {
+  categorias: CategoriaComSlug[];
+  total: number;
+}
+
+export function filtrarCatalogo(
+  categorias: CategoriaComSlug[],
+  indice: IndiceBusca,
+  termos: readonly string[],
+): ResultadoBusca {
+  if (termos.length === 0) {
+    return { categorias, total: categorias.reduce((soma, c) => soma + c.itens.length, 0) };
+  }
+  const resultado: CategoriaComSlug[] = [];
+  let total = 0;
+  for (const categoria of categorias) {
+    const itens = categoria.itens.filter((item) => {
+      const texto = indice.get(item.slug) ?? '';
+      return termos.every((termo) => texto.includes(termo));
+    });
+    if (itens.length > 0) {
+      resultado.push({ ...categoria, itens });
+      total += itens.length;
+    }
+  }
+  return { categorias: resultado, total };
+}

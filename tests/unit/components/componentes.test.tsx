@@ -259,10 +259,11 @@ describe('Footer', () => {
 });
 
 describe('CategoryNav', () => {
-  it('não renderiza com uma única categoria', () => {
-    expect(
-      render(<CategoryNav categorias={categorias.slice(0, 1)} />).container,
-    ).toBeEmptyDOMElement();
+  it('não aparece com uma única categoria exibida (regra decidida pelo App)', () => {
+    const umaCategoria = { selos: catalogo.selos, categorias: catalogo.categorias.slice(0, 1) };
+    render(<App conteudo={{ ...conteudoPublicado, catalogo: umaCategoria }} modoPreview />);
+    expect(screen.queryByRole('navigation', { name: 'Categorias' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Bebidas' })).toBeInTheDocument();
   });
 
   it('um link #cat/<slug> por categoria exibida', () => {

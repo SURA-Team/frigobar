@@ -20,22 +20,28 @@ function renderizar() {
 }
 
 describe('PagePreview', () => {
-  it('abre na moldura de celular e alterna para computador (FR-020, R15)', () => {
-    renderizar();
-    const celular = screen.getByRole('button', { name: 'Celular' });
-    const computador = screen.getByRole('button', { name: 'Computador' });
-    expect(celular).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('Pré-visualização no celular')).toBeInTheDocument();
+  // Limite próprio: é o primeiro render da página inteira dentro do preview (1–3 s sozinho) e,
+  // com a suíte completa em paralelo, passava dos 5 s padrão (validacao.md da 004).
+  it(
+    'abre na moldura de celular e alterna para computador (FR-020, R15)',
+    { timeout: 15_000 },
+    () => {
+      renderizar();
+      const celular = screen.getByRole('button', { name: 'Celular' });
+      const computador = screen.getByRole('button', { name: 'Computador' });
+      expect(celular).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByLabelText('Pré-visualização no celular')).toBeInTheDocument();
 
-    fireEvent.click(computador);
-    expect(computador).toHaveAttribute('aria-pressed', 'true');
-    expect(celular).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByLabelText('Pré-visualização no celular')).toBeNull();
-    const moldura = screen.getByLabelText('Pré-visualização no computador');
-    expect(moldura).toHaveStyle({ width: `${LARGURA_COMPUTADOR}px` });
-    // A mesma página do hóspede é renderizada dentro da moldura.
-    expect(moldura.querySelector('.pagina')).not.toBeNull();
-  });
+      fireEvent.click(computador);
+      expect(computador).toHaveAttribute('aria-pressed', 'true');
+      expect(celular).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.queryByLabelText('Pré-visualização no celular')).toBeNull();
+      const moldura = screen.getByLabelText('Pré-visualização no computador');
+      expect(moldura).toHaveStyle({ width: `${LARGURA_COMPUTADOR}px` });
+      // A mesma página do hóspede é renderizada dentro da moldura.
+      expect(moldura.querySelector('.pagina')).not.toBeNull();
+    },
+  );
 
   it('mostra o selo recém-enviado (blob) no card antes de publicar (FR-009a)', () => {
     const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any

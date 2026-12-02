@@ -3,12 +3,20 @@ export function idCategoria(slug: string): string {
   return `cat/${slug}`;
 }
 
+/** Preferência do sistema "reduzir movimento" (falso onde `matchMedia` não existe). */
+export function preferirMovimentoReduzido(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export function rolarParaCategoria(slug: string): boolean {
   const alvo = document.getElementById(idCategoria(slug));
   if (!alvo) return false;
-  const reduzirMovimento =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  alvo.scrollIntoView({ behavior: reduzirMovimento ? 'auto' : 'smooth', block: 'start' });
+  alvo.scrollIntoView({
+    behavior: preferirMovimentoReduzido() ? 'auto' : 'smooth',
+    block: 'start',
+  });
   return true;
 }

@@ -127,6 +127,22 @@ caracteres, uma linha só). Exemplo: `Menu · Andrade Hotéis`. Em branco, o tí
 
 ---
 
+## Busca na página
+
+O hóspede pode buscar itens digitando no campo do topo da página. No celular, o campo abre pela
+lupa ao lado das categorias; no computador, fica sempre aberto. Não há nada a configurar: a busca
+usa o que já está publicado.
+
+A busca procura no **nome** e na **descrição** do item, nas **etiquetas** (ex.: "Sem glúten") e
+no **nome da categoria**. Acentos e maiúsculas não importam: "agua" encontra "Água". Buscar o nome
+de uma categoria mostra todos os itens dela. Preço e selo não entram na busca, e itens ocultos
+nunca aparecem.
+
+Para o hóspede achar o que procura, prefira nomes como o hóspede falaria ("Água com gás 500 ml",
+não "AG C/G 500") e use a descrição para detalhes que alguém poderia buscar, como sabor ou marca.
+
+---
+
 ## Publicar
 
 1. Confira que **não há aviso vermelho** no topo da pré-visualização. Se houver, ele diz
