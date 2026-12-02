@@ -349,7 +349,7 @@ Phase 2, por causa dos fixtures.
   uso para cada nova (ex.: "Só em algumas unidades: itens que não estão em todos os hotéis, como
   Chá Matte Leão e Biscoito Globo, no Rio") (depende de T031).
 
-### Ampliação da História 3 (PR #19): etiqueta "Festivo" e cor principal (FR-010a)
+### Ampliação da História 3 (PR #21): etiqueta "Festivo" e cor principal (FR-010a)
 
 - [X] T041 [US3] Em `src/icons/tags.ts`, fazer duas mudanças (research R7, ampliação):
   - acrescentar `'festivo'` ao fim de `ETIQUETA_IDS`, com

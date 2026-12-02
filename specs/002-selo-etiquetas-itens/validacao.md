@@ -71,7 +71,7 @@ comparada com a mesma página sem nenhum selo, na mesma máquina:
   elemento de LCP é a capa do topo, não o selo, que carrega com `lazy`. Isso é uma pendência da
   página como um todo, não desta feature.
 
-## Rodada 2 — 2026-12-02 (ampliação: etiqueta "Festivo" e cor principal, T041–T045)
+## Rodada 2 — 2026-12-02 (ampliação: etiqueta "Festivo" e cor principal, T041–T045, PR #21)
 
 | Gate | Resultado |
 |------|-----------|

@@ -29,7 +29,7 @@ item, etiquetas fixas (FR-004a), painel de edição e validação do conteúdo.
 - P: Quais etiquetas novas acrescentar? → R: Lista fixa proposta: "Zero açúcar", "Com gás",
   "Contém cafeína", "Proteico" e "Só em algumas unidades". Etiquetas criadas pelo administrador
   continuam fora do escopo.
-- P (ampliação, PR #19): é preciso uma etiqueta para festividades, e alguma etiqueta deve mudar de
+- P (ampliação, PR #21): é preciso uma etiqueta para festividades, e alguma etiqueta deve mudar de
   cor? → R: Sim. Nova etiqueta **"Festivo"** (produtos de temporada: Natal, Páscoa, Réveillon), e
   as etiquetas **"Novo"** e **"Festivo"** passam a usar a **cor principal** do tema; as demais
   continuam na cor de destaque.
