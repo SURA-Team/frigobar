@@ -41,7 +41,7 @@ describe('mesclarConteudo', () => {
       {
         nome: 'Novo item',
         descricao: undefined,
-        preco: 0,
+        preco: undefined,
         foto: undefined,
         etiquetas: ['novo'],
         visivel: true,

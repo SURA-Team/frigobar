@@ -46,7 +46,7 @@ Esperado: todos terminam com código 0.
 
 1. `npm run build && npm run preview`; abra a URL no celular (mesma rede) ou no DevTools a 360px.
 2. Verifique: logotipo, nome, boas-vindas; categorias na ordem do `catalog.json`; preços como
-   `R$ 14,50`; item com preço 0 como "Cortesia"; nenhuma rolagem horizontal.
+   `R$ 14,50`; item com preço 0 como "Cortesia"; item sem preço sem valor exibido; nenhuma rolagem horizontal.
 3. Toque em um atalho de categoria → rola até ela.
 4. Toque em um item → abre detalhe; use o "voltar" do celular → volta à lista na mesma posição.
    Abra em nova aba `<base>#item/<slug>` → o detalhe abre; "voltar" fecha e continua no site.

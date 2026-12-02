@@ -50,11 +50,13 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
         itens: lista(categoria.itens)
           .filter(ehObjeto)
           .map((item) => {
-            const preco = Number(item.preco);
+            // Preço em branco ou ainda inválido não aparece (o erro é mostrado à parte).
+            const preco =
+              typeof item.preco === 'number' && item.preco >= 0 ? item.preco : undefined;
             return {
               nome: texto(item.nome) ?? '',
               descricao: texto(item.descricao),
-              preco: Number.isFinite(preco) && preco >= 0 ? preco : 0,
+              preco,
               foto: texto(item.foto),
               etiquetas: [
                 ...new Set(

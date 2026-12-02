@@ -196,6 +196,17 @@ independentes.
 - [ ] T071 Executar todos os gates do [quickstart.md](quickstart.md) (`lint`, `typecheck`, `validate`, `test`, `build`, `test:e2e`) e o roteiro manual completo; Lighthouse mobile em `<base>` (SC-001, SC-008); registrar em `specs/001-pagina-publica-frigobar/validacao.md`
 - [ ] T072 Teste de usabilidade com ao menos 1 funcionário do hotel (SC-003: alterar preço e publicar em ≤ 2 min após ≤ 15 min de orientação — medido do início da edição até o "Publicar" concluído, incluindo a espera pela verificação automática; registrar também quanto dessa espera foi do CI; SC-006: reverter em ≤ 5 min) e com 3+ pessoas no papel de hóspede (SC-002: achar preço em ≤ 30 s); registrar em `specs/001-pagina-publica-frigobar/validacao.md`. Se o funcionário não conseguir reverter sozinho em ≤ 5 min seguindo o guia, o "Revert" do GitHub não atende o Princípio IV ("sem conhecer Git"): abrir `/speckit-specify` para uma página "Histórico" no painel (research R10) antes de considerar a feature concluída; para os demais critérios, abrir spec de melhoria se falharem
 
+### Ajuste: preço opcional (clarificação 2026-12-02)
+
+- [X] T073 Tornar `preco` opcional em `src/content/schema.ts` (vazio = ausente), em `src/admin/config.ts` (`required: false`, ajuda explicando "em branco oculta / 0 = Cortesia") e na pré-visualização (`mesclarConteudo`: preço em branco não vira 0); atualizar data-model, contrato e guia do administrador
+- [X] T074 `ItemCard` e `ItemDetail` não exibem o preço quando ausente; fixture `Mix de castanhas 50 g` sem preço; testes unitários (schema, pré-visualização, card) e e2e cobrindo item sem preço (depende de T073)
+
+### Ajuste: versão para computador (clarificação 2026-12-02)
+
+- [X] T075 Envolver o `App` num elemento `.pagina` com `container-type: inline-size` e, em `src/styles/global.css`, adicionar as regras `@container` de R15: 720px (container até 1200px, gutter maior, cabeçalho maior, grade de 2 colunas com cards de mesma altura, contatos em linha), 900px (detalhe em 2 colunas com foto à esquerda; informações e contatos lado a lado) e 1100px (3 colunas). `sizes` da foto de capa e do preload passam a `100vw` (a capa ocupa toda a largura)
+- [X] T076 Alternância "Celular / Computador" na pré-visualização do CMS (`PagePreview`): modo computador renderiza a página com 1280px e `zoom` proporcional à largura do painel (FR-020)
+- [X] T077 Projeto Playwright `computador-1280` rodando `tests/e2e/computador.spec.ts` (grade de 3 colunas, detalhe com foto ao lado, sem rolagem horizontal, informações ao lado dos contatos) e `acessibilidade.spec.ts`; teste de componente da alternância do preview (depende de T075, T076)
+
 ---
 
 ## Dependencies & Execution Order

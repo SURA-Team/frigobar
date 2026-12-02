@@ -298,3 +298,26 @@ gatilho, porque um check obrigatório que não roda ficaria pendente e travaria 
 | Decap CMS (`decap-cms-app`) | 3.x |
 | Zod | 4.x |
 | Vitest / Playwright | versões estáveis atuais |
+
+---
+
+## R15. Layout em telas largas (clarificação 2026-12-02)
+
+**Decisão**: o layout de tablet/computador é feito com **container queries** (`@container`)
+sobre um elemento raiz `.pagina` (`container-type: inline-size`), não com media queries.
+Pontos de quebra: 720px (grade de 2 colunas, cabeçalho maior), 900px (detalhe com foto ao lado,
+informações ao lado dos contatos) e 1100px (3 colunas); largura máxima do conteúdo 1200px.
+
+**Racional**: a pré-visualização do CMS renderiza a página dentro de uma moldura de celular
+(390px) num iframe largo; media queries responderiam à largura do iframe e mostrariam o layout
+de computador dentro da moldura de celular, quebrando o FR-020. Com container queries o layout
+segue a largura da área da página — a viewport no site, a moldura no painel. A pré-visualização
+ganha a alternância "Celular / Computador": no modo computador a página é renderizada com
+1280px de largura e reduzida (`zoom`) para caber no painel.
+
+**Alternativas descartadas**: media queries (quebram a moldura do preview); iframe aninhado
+por moldura (duplicaria tema e fontes no preview); barra lateral fixa de categorias (mais
+complexa e os atalhos fixos no topo já funcionam bem em telas largas).
+
+**Suporte**: container queries existem desde Safari 16 e Chrome 105, dentro da plataforma-alvo
+do plano. Navegadores sem suporte veem o layout de celular, que continua completo.

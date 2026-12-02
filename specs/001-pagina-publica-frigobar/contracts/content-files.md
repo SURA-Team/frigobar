@@ -72,12 +72,20 @@ Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não pre
           "preco": 14.5,
           "etiquetas": ["alcoolico"],
           "visivel": true
+        },
+        {
+          "nome": "Gelo em cubos",
+          "etiquetas": [],
+          "visivel": true
         }
       ]
     }
   ]
 }
 ```
+
+`preco` é opcional: ausente ou `""` (como o painel grava um número apagado) oculta o valor;
+`0` aparece como "Cortesia".
 
 ## Garantias do contrato
 

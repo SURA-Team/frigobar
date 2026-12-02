@@ -33,7 +33,7 @@ de dados e o histórico). Sem banco de dados.
 Lighthouse CI (acessibilidade bloqueante; desempenho como aviso)
 
 **Target Platform**: Navegadores móveis modernos (Safari iOS 16+, Chrome Android 2 últimas
-versões); desktop funcional. Hospedagem: GitHub Pages.
+versões); tablet e computador com layout adaptado (container queries — research R15). Hospedagem: GitHub Pages.
 
 **Project Type**: Aplicação web estática (SPA de página única + painel CMS), projeto único
 

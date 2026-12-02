@@ -53,7 +53,6 @@
         {
           "nome": "Mix de castanhas 50 g",
           "descricao": "Castanha-de-caju, castanha-do-pará, amêndoas e uvas-passas.",
-          "preco": 16,
           "etiquetas": ["vegano", "sem-lactose"],
           "visivel": true
         }

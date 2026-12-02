@@ -23,7 +23,8 @@ preciso saber programar.
 
 - Toda alteração vira primeiro um **rascunho**. Os hóspedes **não** veem rascunhos.
 - À direita da tela aparece a **pré-visualização**: é exatamente a página do hóspede, do tamanho
-  de um celular.
+  de um celular. Use os botões **Celular / Computador** acima dela para ver também como a página
+  fica numa tela grande.
 - Quando estiver tudo certo, você **publica**. Em até 10 minutos a mudança aparece para os
   hóspedes.
 
@@ -35,6 +36,7 @@ preciso saber programar.
 2. Clique na categoria (ex.: *Bebidas*) para abri-la e depois no item.
 3. Altere o que precisar:
    - **Preço**: use ponto para os centavos, ex.: `12.50`. Preço `0` aparece como "Cortesia".
+     Deixe **em branco** para não mostrar o preço ao hóspede.
    - **Foto**: clique em *Escolher uma imagem* e envie do celular ou do computador (JPEG, PNG ou
      WebP, até 10 MB; fotos do iPhone funcionam normalmente). Prefira foto **horizontal** e
      **bem iluminada**.

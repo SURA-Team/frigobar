@@ -107,8 +107,8 @@ export function camposCatalogo(): CmsField[] {
               min: 0,
               max: 9999.99,
               step: 0.01,
-              required: true,
-              hint: 'Use ponto para os centavos, ex.: 12.50. Preço 0 aparece como "Cortesia".',
+              required: false,
+              hint: 'Use ponto para os centavos, ex.: 12.50. Preço 0 aparece como "Cortesia"; em branco, o preço não é mostrado.',
             } as CmsField,
             campoImagem('foto', 'Foto', {
               required: false,

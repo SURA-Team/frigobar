@@ -1,5 +1,5 @@
 import type { PreviewTemplateComponentProps } from 'decap-cms-core';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../../App';
 import { conteudoPublicado } from '../../content/load';
 import type { Conteudo } from '../../content/schema';
@@ -47,9 +47,34 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
   };
 }
 
+/** Largura em que o modo "Computador" renderiza a página antes de reduzi-la para caber. */
+export const LARGURA_COMPUTADOR = 1280;
+
+type Modo = 'celular' | 'computador';
+
+/** Fator de `zoom` para a página de 1280px caber na largura do painel de pré-visualização. */
+function useEscalaComputador(ativo: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(1);
+  useEffect(() => {
+    // O preview roda dentro de um iframe: a largura que importa é a da janela dele.
+    const janela = ref.current?.ownerDocument.defaultView;
+    if (!ativo || !janela) return;
+    // clientWidth desconta a barra de rolagem; 16px = padding lateral da área de preview.
+    const medir = () => {
+      const largura = janela.document.documentElement.clientWidth - 16;
+      if (largura > 0) setEscala(Math.min(1, largura / LARGURA_COMPUTADOR));
+    };
+    medir();
+    janela.addEventListener('resize', medir);
+    return () => janela.removeEventListener('resize', medir);
+  }, [ativo]);
+  return { ref, escala };
+}
+
 /**
  * Pré-visualização do CMS: renderiza a página do hóspede com os mesmos componentes (FR-020),
- * numa moldura de celular, e avisa o que impediria a publicação (research R4).
+ * numa moldura de celular ou de computador, e avisa o que impediria a publicação (research R4).
  */
 export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
   const slug = String(entry.get('slug') ?? 'catalogo');
@@ -67,6 +92,8 @@ export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
     [dados, arquivo, resolver],
   );
   const erros = useMemo(() => errosDoRascunho(arquivo, dados), [arquivo, dados]);
+  const [modo, setModo] = useState<Modo>('celular');
+  const { ref, escala } = useEscalaComputador(modo === 'computador');
 
   useEffect(() => {
     if (docPreview) aplicarTema(conteudo.tema, docPreview.documentElement);
@@ -77,7 +104,19 @@ export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
   }, [conteudo.tema.fontes, docPreview, resolver]);
 
   return (
-    <div className="preview-area">
+    <div className="preview-area" ref={ref}>
+      <div className="preview-modos" role="group" aria-label="Ver a página como">
+        {(['celular', 'computador'] as const).map((opcao) => (
+          <button
+            key={opcao}
+            type="button"
+            aria-pressed={modo === opcao}
+            onClick={() => setModo(opcao)}
+          >
+            {opcao === 'celular' ? 'Celular' : 'Computador'}
+          </button>
+        ))}
+      </div>
       {erros.length > 0 && (
         <div className="preview-erros" role="alert">
           <strong>Este rascunho não pode ser publicado:</strong>
@@ -88,9 +127,19 @@ export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
           </ul>
         </div>
       )}
-      <div className="preview-celular" aria-label="Pré-visualização no celular">
-        <App conteudo={conteudo} modoPreview />
-      </div>
+      {modo === 'celular' ? (
+        <div className="preview-celular" aria-label="Pré-visualização no celular">
+          <App conteudo={conteudo} modoPreview />
+        </div>
+      ) : (
+        <div
+          className="preview-computador"
+          aria-label="Pré-visualização no computador"
+          style={{ width: LARGURA_COMPUTADOR, zoom: escala }}
+        >
+          <App conteudo={conteudo} modoPreview />
+        </div>
+      )}
     </div>
   );
 }

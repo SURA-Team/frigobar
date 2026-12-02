@@ -6,7 +6,7 @@ export function Header({ site }: { site: Site }) {
     <header className="cabecalho">
       {site.fotoCapa && (
         <div className="cabecalho__capa" aria-hidden="true">
-          <Picture src={site.fotoCapa} alt="" sizes="(max-width: 640px) 100vw, 640px" prioridade />
+          <Picture src={site.fotoCapa} alt="" sizes="100vw" prioridade />
         </div>
       )}
       <div className="container cabecalho__conteudo">
