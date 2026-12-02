@@ -219,6 +219,9 @@ function campoContato(
 export function camposTextosContatos(): CmsField[] {
   return [
     campoTexto('nomeHotel', 'Nome do hotel', 80, { obrigatorio: true }),
+    campoTexto('tituloPagina', 'Título da página', 60, {
+      hint: 'Opcional. Aparece na aba do navegador, nos favoritos e como nome do atalho na tela inicial. Em branco: Frigobar · {nome do hotel}.',
+    }),
     campoTexto('boasVindas', 'Mensagem de boas-vindas', 300, {
       multilinha: true,
       hint: 'Aparece no topo da página, abaixo do nome do hotel.',
@@ -227,6 +230,11 @@ export function camposTextosContatos(): CmsField[] {
       logo: true,
       required: true,
       hint: 'JPEG, PNG, WebP ou SVG. Prefira fundo transparente.',
+    }),
+    campoImagem('iconePagina', 'Ícone da página (favicon)', {
+      required: false,
+      pattern: [PADROES.logo, MENSAGENS.icone],
+      hint: 'Opcional. Imagem quadrada, de preferência 512×512 px ou mais, com desenho simples e que apareça em fundo claro e escuro. Em branco, o navegador mostra o ícone padrão.',
     }),
     campoImagem('fotoCapa', 'Foto de capa', {
       required: false,

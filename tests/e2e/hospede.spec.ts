@@ -214,3 +214,23 @@ test('Novo e Festivo na cor principal; demais etiquetas no destaque (FR-010a)', 
   expect(await fundo('Novo', /Bombom/)).toBe('rgb(31, 58, 95)');
   expect(await fundo('Vegano', /Mix de castanhas/)).toBe('rgb(200, 169, 106)');
 });
+
+test('declara o ícone da página em PNG para aba, Android e iPhone (feature 003, US1)', async ({
+  page,
+}) => {
+  for (const seletor of [
+    'link[rel="icon"][sizes="32x32"]',
+    'link[rel="icon"][sizes="192x192"]',
+    'link[rel="apple-touch-icon"]',
+  ]) {
+    const href = await page.locator(seletor).getAttribute('href');
+    expect(href, seletor).toMatch(/^\/frigobar\/_img\/.+\.png$/);
+    const resposta = await page.request.get(href!);
+    expect(resposta.status(), seletor).toBe(200);
+    expect(resposta.headers()['content-type'], seletor).toContain('image/png');
+  }
+});
+
+test('mostra o título da página definido no painel (feature 003, US3)', async ({ page }) => {
+  await expect(page).toHaveTitle('Menu · Andrade Hotéis');
+});

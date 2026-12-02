@@ -121,3 +121,28 @@ describe('selos no rascunho (feature 002)', () => {
     expect(resultado.catalogo.categorias[0]!.itens[0]!.selo).toBeUndefined();
   });
 });
+
+describe('ícone e título no rascunho (feature 003)', () => {
+  it('repassa título e ícone preenchidos', () => {
+    const rascunho = {
+      ...lerFixture<Json>('site.json'),
+      tituloPagina: 'Menu · Andrade Hotéis',
+      iconePagina: 'uploads/icone-largo.png',
+    };
+    const { site } = mesclarConteudo(conteudoPublicado, rascunho, 'site');
+    expect(site.tituloPagina).toBe('Menu · Andrade Hotéis');
+    expect(site.iconePagina).toBe('uploads/icone-largo.png');
+  });
+
+  it('o aviso da pré-visualização usa o nome do campo no painel', () => {
+    expect(campoAmigavel('tituloPagina')).toBe('Título da página');
+    expect(campoAmigavel('iconePagina')).toBe('Ícone da página');
+  });
+
+  it('campos vazios viram "não preenchido"', () => {
+    const rascunho = { ...lerFixture<Json>('site.json'), tituloPagina: '', iconePagina: '' };
+    const { site } = mesclarConteudo(conteudoPublicado, rascunho, 'site');
+    expect(site.tituloPagina).toBeUndefined();
+    expect(site.iconePagina).toBeUndefined();
+  });
+});

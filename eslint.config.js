@@ -14,6 +14,7 @@ export default tseslint.config(
       'test-results',
       'playwright-report',
       '.lighthouseci',
+      '.vite', // cache de dependências do Vite (criado pelo `vite` de desenvolvimento)
       'specs',
       '.specify',
       '.claude',

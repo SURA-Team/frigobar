@@ -15,14 +15,20 @@ import {
 import path from 'node:path';
 import sharp from 'sharp';
 import { listarMidias, type TipoMidia } from '../src/content/media';
-import { catalogoSchema, siteSchema } from '../src/content/schema';
+import { catalogoSchema, siteSchema, temaSchema } from '../src/content/schema';
+import type { ArquivoIconesPagina } from '../src/images/icones';
 import type { ImageManifest, ImagemOtimizada } from '../src/images/manifest';
+import { gerarIconesPagina } from './icones-pagina';
 import { resolverUpload } from './validate-content';
 
 const DIR_SAIDA = path.resolve('public/_img');
 const ARQUIVO_MANIFESTO = path.resolve('src/generated/image-manifest.json');
+const ARQUIVO_ICONES = path.resolve('src/generated/icones-pagina.json');
 
-const LARGURAS: Record<Exclude<TipoMidia, 'fonte'>, number[]> = {
+// O ícone da página não entra aqui: vira PNG quadrado em `gerarIconesPagina` (feature 003).
+type TipoOtimizado = Exclude<TipoMidia, 'fonte' | 'icone'>;
+
+const LARGURAS: Record<TipoOtimizado, number[]> = {
   imagem: [400, 800],
   logo: [400, 800],
   capa: [400, 800, 1600],
@@ -34,10 +40,7 @@ function hashArquivo(conteudo: Buffer): string {
   return createHash('sha256').update(conteudo).digest('hex').slice(0, 12);
 }
 
-async function otimizar(
-  origem: string,
-  tipo: Exclude<TipoMidia, 'fonte'>,
-): Promise<ImagemOtimizada> {
+async function otimizar(origem: string, tipo: TipoOtimizado): Promise<ImagemOtimizada> {
   const bytes = readFileSync(origem);
   const hash = hashArquivo(bytes);
   const meta = await sharp(bytes).rotate().metadata();
@@ -78,20 +81,31 @@ async function main(): Promise<void> {
   const ler = (nome: string) => JSON.parse(readFileSync(path.join(dirConteudo, nome), 'utf8'));
   const site = siteSchema.parse(ler('site.json'));
   const catalogo = catalogoSchema.parse(ler('catalog.json'));
+  const tema = temaSchema.parse(ler('theme.json'));
 
   mkdirSync(DIR_SAIDA, { recursive: true });
   mkdirSync(path.dirname(ARQUIVO_MANIFESTO), { recursive: true });
 
   const manifesto: ImageManifest = {};
   for (const ref of listarMidias({ site, catalogo })) {
-    if (ref.tipo === 'fonte' || manifesto[ref.caminho]) continue;
+    if (ref.tipo === 'fonte' || ref.tipo === 'icone' || manifesto[ref.caminho]) continue;
     manifesto[ref.caminho] = await otimizar(resolverUpload(dirUploads, ref.caminho), ref.tipo);
   }
+
+  // Ícone da página (feature 003): 3 PNG; o fundo do ícone de toque é a cor de fundo do tema.
+  const icones: ArquivoIconesPagina = site.iconePagina
+    ? await gerarIconesPagina(
+        resolverUpload(dirUploads, site.iconePagina),
+        tema.cores.fundo,
+        DIR_SAIDA,
+      )
+    : null;
 
   // Remove variantes que o conteúdo atual não usa (ex.: sobras do build de teste).
   const usados = new Set(
     Object.values(manifesto).flatMap((img) => img.variantes.map((v) => path.basename(v.url))),
   );
+  if (icones) for (const url of Object.values(icones)) usados.add(path.basename(url));
   let removidos = 0;
   for (const nome of readdirSync(DIR_SAIDA)) {
     if (!usados.has(nome)) {
@@ -101,8 +115,10 @@ async function main(): Promise<void> {
   }
 
   writeFileSync(ARQUIVO_MANIFESTO, `${JSON.stringify(manifesto, null, 2)}\n`);
+  writeFileSync(ARQUIVO_ICONES, `${JSON.stringify(icones, null, 2)}\n`);
   const total = Object.keys(manifesto).length;
   console.log(`Imagens otimizadas: ${total} (removidas ${removidos} variantes antigas).`);
+  console.log(icones ? 'Ícone da página gerado (32, 192 e 180 px).' : 'Sem ícone da página.');
 }
 
 main().catch((erro: unknown) => {

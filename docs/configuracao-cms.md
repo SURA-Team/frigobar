@@ -93,11 +93,17 @@ retire a pessoa dos colaboradores.
 
 ## Quando houver subdomínio próprio
 
-1. Crie `public/CNAME` com o domínio (ex.: `frigobar.andradehoteis.com.br`) e configure o DNS
-   conforme a documentação do GitHub Pages.
-2. Mude `PAGES_BASE_PATH` para `/`.
-3. Acrescente o domínio em `ALLOWED_DOMAINS` no Worker e atualize a *Homepage URL* do OAuth App.
-4. No painel → **Textos e contatos**: atualize o endereço da página e marque *endereço
+Subdomínio escolhido: `menu.andradehoteis.com.br` (DNS na KingHost).
+
+1. No DNS (painel da KingHost), o registro `menu` deve ser **CNAME** para `sura-team.github.io`,
+   sem registros A/AAAA para `menu`. Confira com `nslookup menu.andradehoteis.com.br`.
+2. No repositório → **Settings → Pages → Custom domain**: `menu.andradehoteis.com.br` →
+   **Save**; quando a verificação passar, marque **Enforce HTTPS**. Não crie `public/CNAME`: o
+   deploy usa `actions/deploy-pages`, que ignora esse arquivo.
+3. **Só com o HTTPS funcionando**, crie a variável do Actions `PAGES_BASE_PATH` = `/` e rode o
+   workflow **Deploy** de novo. Antes disso, o endereço atual `/frigobar/` quebraria.
+4. Acrescente o domínio em `ALLOWED_DOMAINS` no Worker e atualize a *Homepage URL* do OAuth App.
+5. No painel → **Textos e contatos**: atualize o endereço da página e marque *endereço
    definitivo*; só então imprima os QR codes definitivos.
 
 ## Desenvolvimento local

@@ -12,8 +12,10 @@ funcionar com qualquer base path.
 ```json
 {
   "nomeHotel": "Andrade Hotéis",
+  "tituloPagina": "Menu · Andrade Hotéis",
   "boasVindas": "Seja bem-vindo! Confira os itens do seu frigobar.",
   "logo": "uploads/logo.svg",
+  "iconePagina": "uploads/icone.png",
   "fotoCapa": "uploads/capa.jpg",
   "informacoesGerais": "Os itens consumidos são cobrados no check-out.\nEm caso de dúvidas, fale com a recepção.",
   "rodape": "Andrade Hotéis",
@@ -29,6 +31,30 @@ funcionar com qualquer base path.
 ```
 
 Campos opcionais podem ser omitidos ou vazios (`""`); ambos significam "não preenchido".
+
+### Ícone e título da página (feature 003)
+
+Dois campos opcionais, editados em **Textos e contatos**:
+
+```json
+{
+  "nomeHotel": "Andrade Hotéis",
+  "tituloPagina": "Menu · Andrade Hotéis",
+  "logo": "uploads/logo.svg",
+  "iconePagina": "uploads/icone.png"
+}
+```
+
+| Campo | Significado | Ausente ou `""` |
+|---|---|---|
+| `tituloPagina` | Texto da aba do navegador, do histórico, dos favoritos e nome sugerido do atalho na tela inicial. Uma linha, até 60 caracteres; espaços nas pontas são removidos. | Título "Frigobar · {nomeHotel}" |
+| `iconePagina` | Imagem do ícone da página. PNG, JPEG, WebP ou SVG (`PADROES.logo`), até 10 MB, de preferência quadrada e com 512×512 px ou mais. | Nenhuma tag de ícone no HTML |
+
+- O build gera três PNG quadrados (`fit: contain`): 32 e 192 px com fundo transparente, e 180 px
+  com `cores.fundo` do tema para o `apple-touch-icon`. O arquivo original, inclusive SVG, não é
+  publicado.
+- Só o `index.html` da página pública recebe o título e os ícones; o painel (`admin/`) não muda.
+- Detalhes: [specs/003-favicon-titulo-pagina/](../../003-favicon-titulo-pagina/).
 
 ## `content/theme.json`
 
