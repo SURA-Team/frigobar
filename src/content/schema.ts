@@ -155,7 +155,8 @@ export const itemSchema = z.strictObject({
     .min(1, 'Informe o nome do item.')
     .max(60, 'O nome do item deve ter até 60 caracteres.'),
   descricao: opcional(z.string().max(500, 'A descrição deve ter até 500 caracteres.')),
-  preco,
+  /** Ausente = valor oculto para o hóspede; 0 = "Cortesia". */
+  preco: opcional(preco),
   foto: opcional(caminhoMidia(PADROES.imagem, MENSAGENS.imagem)),
   etiquetas: z
     .array(z.enum(ETIQUETA_IDS, 'Etiqueta desconhecida.'))

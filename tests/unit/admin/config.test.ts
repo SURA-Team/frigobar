@@ -54,7 +54,7 @@ describe('configuração do CMS', () => {
     expect(etiquetas.options.map((o: Json) => o.value)).toEqual([...ETIQUETA_IDS]);
 
     const preco = campo(itens.fields, 'preco');
-    expect(preco).toMatchObject({ widget: 'number', min: 0, max: 9999.99, required: true });
+    expect(preco).toMatchObject({ widget: 'number', min: 0, max: 9999.99, required: false });
   });
 
   it('limites de texto seguem o data-model', () => {

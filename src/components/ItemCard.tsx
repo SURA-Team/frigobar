@@ -34,7 +34,7 @@ export function ItemCard({ item, iconeCategoria, onAbrir }: ItemCardProps) {
       <span className="card__corpo">
         <span className="card__topo">
           <span className="card__nome">{item.nome}</span>
-          <span className="preco">{formatarPreco(item.preco)}</span>
+          {item.preco !== undefined && <span className="preco">{formatarPreco(item.preco)}</span>}
         </span>
         <TagList etiquetas={item.etiquetas} inline />
         {item.descricao && (

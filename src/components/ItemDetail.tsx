@@ -69,7 +69,9 @@ export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) 
               <h2 id={idTitulo} className="detalhe__nome">
                 {item.nome}
               </h2>
-              <span className="preco">{formatarPreco(item.preco)}</span>
+              {item.preco !== undefined && (
+                <span className="preco">{formatarPreco(item.preco)}</span>
+              )}
             </div>
             <TagList etiquetas={item.etiquetas} />
             {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}

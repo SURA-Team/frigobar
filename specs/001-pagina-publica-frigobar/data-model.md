@@ -91,13 +91,13 @@ preenchido (FR-008a).
 |-------|------|-------------|-----------|
 | `nome` | texto | sim | 1–60 caracteres |
 | `descricao` | texto multilinha | não | até 500 caracteres |
-| `preco` | número (reais) | sim | ≥ 0, no máximo 2 casas decimais, ≤ 9.999,99 |
+| `preco` | número (reais) | não | ≥ 0, no máximo 2 casas decimais, ≤ 9.999,99; vazio (`""`) = ausente |
 | `foto` | caminho de imagem | não | arquivo existente; JPEG/PNG/WebP; ≤ 10 MB |
 | `etiquetas` | lista de Etiqueta | não | sem repetição |
 | `visivel` | booleano | sim | padrão `true` |
 
 **Derivados**: `slug` = slug(`nome`), com sufixo `-2`, `-3`… em caso de repetição no catálogo;
-`precoFormatado` = `"Cortesia"` se `preco = 0`, senão `Intl.NumberFormat('pt-BR', { style:
+`precoFormatado` = não exibido se `preco` ausente; `"Cortesia"` se `preco = 0`; senão `Intl.NumberFormat('pt-BR', { style:
 'currency', currency: 'BRL' })` → `"R$ 12,50"`.
 
 ## Etiqueta (enumeração fixa)

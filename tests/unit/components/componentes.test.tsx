@@ -36,6 +36,14 @@ describe('ItemCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('não mostra preço quando o item não tem preço', () => {
+    const { container } = render(
+      <ItemCard item={item('Mix de castanhas')} iconeCategoria="popcorn" onAbrir={() => {}} />,
+    );
+    expect(container.querySelector('.preco')).toBeNull();
+    expect(container).not.toHaveTextContent(/R\$|Cortesia/);
+  });
+
   it('chama onAbrir com o slug ao tocar', () => {
     const onAbrir = vi.fn();
     render(<ItemCard item={item('Batata')} iconeCategoria="popcorn" onAbrir={onAbrir} />);
@@ -61,6 +69,13 @@ describe('ItemDetail', () => {
     fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(onFechar).toHaveBeenCalledTimes(2);
+  });
+
+  it('não mostra preço no detalhe quando o item não tem preço', () => {
+    const { container } = render(
+      <ItemDetail item={item('Mix de castanhas')} iconeCategoria="popcorn" onFechar={() => {}} />,
+    );
+    expect(container.querySelector('.preco')).toBeNull();
   });
 
   it('não mostra aviso de álcool para item comum', () => {

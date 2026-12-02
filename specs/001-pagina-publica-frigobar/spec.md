@@ -17,6 +17,10 @@
 - Q: Ao tocar em um item, abre um detalhe ampliado ou tudo fica visível na lista? → A: Lista compacta (foto pequena, nome, preço, etiquetas, descrição em até 2 linhas); ao tocar, abre o detalhe com foto grande, descrição completa e aviso legal quando houver.
 - Q: Os contatos devem ser botões clicáveis (ligar/WhatsApp) ou texto livre? → A: Botões, porém opcionais — telefone da recepção, WhatsApp, e-mail e ramal (só texto) são campos opcionais; só aparecem os preenchidos. O texto livre de informações gerais continua existindo.
 
+### Session 2026-12-02
+
+- Q: O preço do item precisa ser sempre informado (valor ou "Cortesia")? → A: Não — o preço é opcional. Preço em branco oculta o valor (nem "R$", nem "Cortesia"); preço 0 continua aparecendo como "Cortesia"; qualquer outro valor aparece em reais.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hóspede consulta o frigobar pelo QR code (Priority: P1)
@@ -78,8 +82,9 @@ terceiro; após publicar, as três mudanças aparecem na página pública.
 2. **Given** um administrador que alterou um item mas ainda não publicou, **When** ele abre a
    pré-visualização, **Then** vê a página com a alteração, enquanto a página pública continua
    exibindo a versão anterior.
-3. **Given** um administrador cadastrando um item, **When** ele tenta publicar sem nome ou sem
-   preço, **Then** a publicação é bloqueada com uma mensagem indicando o campo faltante.
+3. **Given** um administrador cadastrando um item, **When** ele tenta publicar sem nome, **Then**
+   a publicação é bloqueada com uma mensagem indicando o campo faltante; deixar o preço em
+   branco é permitido e oculta o valor para o hóspede.
 4. **Given** um administrador enviando uma foto de 8 MB tirada no celular, **When** ele salva,
    **Then** a foto é aceita e exibida aos hóspedes em tamanho adequado para celular.
 5. **Given** uma pessoa não autorizada, **When** ela tenta acessar a área de administração,
@@ -148,6 +153,8 @@ diferentes e confirmar que ambos abrem a página pública.
 - **Catálogo sem nenhum item visível**: a página exibe uma mensagem orientando o hóspede a
   contatar a recepção.
 - **Item com preço zero**: exibido como "Cortesia" em vez de "R$ 0,00".
+- **Item sem preço**: quando o administrador deixa o preço em branco, nenhum valor é exibido
+  (nem "R$", nem "Cortesia") no card nem no detalhe.
 - **Foto em formato não suportado ou acima do limite de envio**: o envio é recusado com mensagem
   clara indicando formatos e tamanho aceitos.
 - **Fonte enviada inválida, acima de 2 MB ou sem acentos do português**: o envio é recusado com
@@ -178,7 +185,8 @@ diferentes e confirmar que ambos abrem a página pública.
 - **FR-003**: A página MUST exibir os itens agrupados por categoria, na ordem de categorias e de
   itens definida pelo administrador; cada categoria exibe nome e ícone.
 - **FR-004**: Na lista, cada item MUST ser exibido como um card compacto com foto pequena, nome,
-  preço em reais no formato brasileiro (ex.: "R$ 12,50"; preço zero exibido como "Cortesia"),
+  preço em reais no formato brasileiro (ex.: "R$ 12,50"; preço zero exibido como "Cortesia";
+  preço não informado não é exibido),
   etiquetas e descrição limitada a 2 linhas.
 - **FR-004a**: Cada item MAY ter uma ou mais etiquetas de uma lista fixa — Alcoólico, Sem glúten,
   Sem lactose, Vegano, Novo — exibidas no card e no detalhe do item com texto e ícone. Itens com
@@ -232,7 +240,7 @@ diferentes e confirmar que ambos abrem a página pública.
   enviada não puder ser carregada pelo hóspede, a página MUST exibir o texto com uma fonte
   padrão legível, nunca texto invisível.
 - **FR-018**: O sistema MUST validar o conteúdo antes de publicar — campos obrigatórios (nome do
-  item, preço maior ou igual a zero, nome da categoria) e contraste mínimo entre texto e fundo — e
+  item, preço maior ou igual a zero quando informado, nome da categoria) e contraste mínimo entre texto e fundo — e
   bloquear a publicação com mensagens claras indicando o que corrigir.
 - **FR-019**: O sistema MUST aceitar fotos JPEG, PNG ou WebP de até 10 MB e exibi-las ao
   hóspede otimizadas para celular. Fotos HEIC do iPhone MUST funcionar no envio pelo navegador
@@ -261,7 +269,7 @@ diferentes e confirmar que ambos abrem a página pública.
 - **Fonte**: da lista padrão do sistema ou enviada pelo administrador (nome e arquivo); usada
   pelo tema para títulos e/ou textos.
 - **Categoria**: nome, ícone, posição na ordem, visível/oculta; contém itens.
-- **Item**: nome, descrição, preço (em reais), foto (opcional), categoria, etiquetas (zero ou
+- **Item**: nome, descrição, preço (em reais, opcional), foto (opcional), categoria, etiquetas (zero ou
   mais), posição na ordem dentro da categoria, visível/oculto.
 - **Etiqueta**: lista fixa definida pelo sistema — Alcoólico, Sem glúten, Sem lactose, Vegano,
   Novo — cada uma com nome e ícone; "Alcoólico" aciona o aviso legal de consumo de álcool.

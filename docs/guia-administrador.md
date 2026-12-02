@@ -35,6 +35,7 @@ preciso saber programar.
 2. Clique na categoria (ex.: *Bebidas*) para abri-la e depois no item.
 3. Altere o que precisar:
    - **Preço**: use ponto para os centavos, ex.: `12.50`. Preço `0` aparece como "Cortesia".
+     Deixe **em branco** para não mostrar o preço ao hóspede.
    - **Foto**: clique em *Escolher uma imagem* e envie do celular ou do computador (JPEG, PNG ou
      WebP, até 10 MB; fotos do iPhone funcionam normalmente). Prefira foto **horizontal** e
      **bem iluminada**.

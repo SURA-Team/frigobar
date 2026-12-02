@@ -61,6 +61,18 @@ describe('schema do conteúdo', () => {
     expect(resultado.success).toBe(true);
   });
 
+  it('aceita item sem preço (ausente ou vazio, como o painel grava) e preço 0', () => {
+    const semPreco: Json = { ...itemValido };
+    delete semPreco.preco;
+    for (const item of [semPreco, { ...itemValido, preco: '' }, { ...itemValido, preco: null }]) {
+      const resultado = catalogoSchema.safeParse(catalogoComItem(item));
+      expect(resultado.success).toBe(true);
+      expect(resultado.data?.categorias[0]?.itens[0]?.preco).toBeUndefined();
+    }
+    const cortesia = catalogoSchema.safeParse(catalogoComItem({ ...itemValido, preco: 0 }));
+    expect(cortesia.data?.categorias[0]?.itens[0]?.preco).toBe(0);
+  });
+
   it('rejeita categoria com nome duplicado sem diferenciar maiúsculas/acentos', () => {
     const resultado = catalogoSchema.safeParse({
       categorias: [

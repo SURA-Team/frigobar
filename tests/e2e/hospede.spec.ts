@@ -22,6 +22,9 @@ test('formata preços em reais e preço zero como Cortesia (cenário 2)', async 
   await expect(page.getByRole('button', { name: /Bombom de boas-vindas/ })).toContainText(
     'Cortesia',
   );
+  const semPreco = page.getByRole('button', { name: /Mix de castanhas/ });
+  await expect(semPreco).not.toContainText('R$');
+  await expect(semPreco).not.toContainText('Cortesia');
 });
 
 test('atalho de categoria leva até ela (cenário 3)', async ({ page }) => {
