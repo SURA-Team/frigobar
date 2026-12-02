@@ -1,7 +1,9 @@
+import { CATALOGO_VAZIO } from './textos';
+
 export function EmptyState() {
   return (
     <p className="vazio" role="status">
-      No momento não há itens disponíveis. Fale com a recepção.
+      {CATALOGO_VAZIO}
     </p>
   );
 }

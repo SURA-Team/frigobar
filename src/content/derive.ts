@@ -1,10 +1,13 @@
 /** Valores derivados do catálogo (não armazenados): slugs, filtros de visibilidade e álcool. */
 import type { Catalogo, Categoria, Item } from './schema';
 
+/** Remove acentos e cedilha (decompõe com NFD e tira as marcas combinantes). */
+export function semAcentos(texto: string): string {
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
 export function slugificar(texto: string): string {
-  const slug = texto
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  const slug = semAcentos(texto)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');

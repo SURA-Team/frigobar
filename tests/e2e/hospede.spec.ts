@@ -234,3 +234,59 @@ test('declara o ícone da página em PNG para aba, Android e iPhone (feature 003
 test('mostra o título da página definido no painel (feature 003, US3)', async ({ page }) => {
   await expect(page).toHaveTitle('Menu · Andrade Hotéis');
 });
+
+test('no toque não há setas na barra, mesmo com categorias escondidas (feature 004, SC-007)', async ({
+  page,
+}) => {
+  const barra = page.getByRole('navigation', { name: 'Categorias' });
+  // getByRole ignora elementos com display: none; as setas existem no DOM, mas ocultas.
+  const setas = barra.locator('.atalhos__seta');
+  await expect(setas).toHaveCount(2);
+  await expect(setas.first()).toBeHidden();
+  await expect(setas.last()).toBeHidden();
+  await barra.locator('ul').evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await expect(barra).toHaveAttribute('data-antes', 'true');
+  await expect(setas.first()).toBeHidden();
+  await expect(setas.last()).toBeHidden();
+});
+
+test.describe('busca (feature 004, história 2)', () => {
+  const campo = (page: Page) => page.getByRole('searchbox', { name: 'Buscar itens' });
+  const lupa = (page: Page) => page.getByRole('button', { name: 'Buscar itens' });
+  const cards = (page: Page) => page.locator('main .card');
+
+  test('lupa abre o campo; busca, detalhe e voltar; termo fora da URL', async ({ page }) => {
+    await expect(campo(page)).toBeHidden();
+    await lupa(page).click();
+    await expect(campo(page)).toBeVisible();
+    await expect(campo(page)).toBeFocused();
+    await expect(page.getByRole('navigation', { name: 'Categorias' })).toBeHidden();
+
+    await campo(page).fill('agua');
+    await expect(cards(page)).toHaveCount(2);
+    await expect(page.getByText('2 itens encontrados')).toBeVisible();
+
+    await page.getByRole('button', { name: /Água com gás 500 ml/ }).click();
+    await expect(dialogo(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialogo(page)).toBeHidden();
+    await expect(cards(page)).toHaveCount(2);
+    await expect(campo(page)).toHaveValue('agua');
+    expect(page.url()).not.toContain('agua');
+
+    await page.getByRole('button', { name: 'Fechar busca' }).click();
+    await expect(page.getByRole('navigation', { name: 'Categorias' })).toBeVisible();
+    await expect(page.locator('main section h2')).toHaveText(['Bebidas', 'Snacks', 'Chocolates']);
+    expect(page.url()).not.toContain('agua');
+  });
+
+  test('buscar com a página rolada leva aos resultados (research R9)', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await lupa(page).click();
+    await campo(page).fill('castanha');
+    await expect(cards(page)).toHaveCount(2);
+    await expect(cards(page).first()).toBeInViewport();
+  });
+});

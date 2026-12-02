@@ -72,3 +72,30 @@ cores, ícones, fotos) são editáveis por administradores.
 - `scripts/icones-pagina.ts` gera 3 PNG (32/192 transparentes, 180 com `cores.fundo` para o
   iPhone) e o `optimize-images.ts` grava `src/generated/icones-pagina.json`, que só o plugin lê
   (fora do bundle). O SVG enviado nunca é publicado.
+
+## Decisões técnicas (feature 004 — ver `specs/004-navegacao-busca/plan.md`)
+
+- Texto de sistema (rótulos de interface, mensagens de estado) pode ficar no código só em
+  `src/components/textos.ts` (constituição v1.0.1, Princípio III). O aviso de álcool continua em
+  `src/icons/tags.ts`.
+- Busca em `src/content/busca.ts` (funções puras): índice com nome + descrição + rótulos das
+  etiquetas + nome da categoria; cada palavra precisa ser trecho do texto; sem acento, caixa e
+  pontuação. Preço e selo ficam fora. O termo nunca vai para a URL nem para o histórico.
+- Topo fixo `BarraTopo` (busca + `CategoryNav`). Modos estreito/largo **só por container
+  query**; as regras do modo estreito ficam dentro de `@container pagina (max-width: 719.98px)`,
+  senão vencem o modo largo por especificidade e escondem o campo no computador.
+- A presença do `CategoryNav` é decidida pelo `App` (mais de uma categoria no catálogo
+  completo); durante a busca ele recebe só as categorias com resultado.
+- Setas só com `(hover: hover) and (pointer: fine)`; estado em `data-antes`/`data-depois` no
+  `<nav>`, recalculado por `scroll` (rAF) + `ResizeObserver` na lista **e em cada `<li>`** (a
+  fonte do tema muda a largura dos atalhos). Meça **dentro** do callback do observer: medir na
+  montagem ou num rAF depois dele forçava ~76 ms de layout no carregamento.
+  `document.fonts.ready` não serve (resolve antes de a fonte chegar).
+- Esmaecimento da barra = `::before`/`::after` com gradiente de `--cor-fundo`, ligados por
+  opacidade. Não use `mask-image` no contêiner com rolagem (repinta a lista).
+- Arrasto com Pointer Events, só `pointerType === 'mouse'`, limite de 6 px, clique cancelado em
+  fase de captura. A lista **não** pode ter `scroll-behavior` no CSS.
+- O `html` tem `scroll-behavior: smooth`: para rolar a janela sem animação use
+  `behavior: 'instant'`, não `'auto'`.
+- `tests/setup.ts` simula `scrollIntoView`, `scrollBy` e captura de ponteiro (ausentes no jsdom).
+  Testes que abrem o `<dialog>` do detalhe usam `fireEvent`, não `userEvent`.

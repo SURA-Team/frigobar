@@ -158,9 +158,9 @@ a {
   max-width: 36ch;
 }
 
-/* ---------- Atalhos de categoria ---------- */
+/* ---------- Topo fixo: busca + atalhos de categoria (feature 004) ---------- */
 
-.atalhos {
+.barra-topo {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -168,16 +168,121 @@ a {
   border-bottom: 1px solid var(--borda);
 }
 
+/* O recuo vertical fica na lista (e no formulário), para o contorno de foco não ser cortado
+   pelo overflow da lista. */
+.barra-topo__conteudo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding-inline: calc(var(--gutter) - 6px);
+}
+
+.atalhos {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sem `scroll-behavior` aqui: com ele, o arrasto (scrollLeft a cada movimento) ficaria animado e
+   atrasado em relação ao cursor. A suavidade das setas vem do scrollBy (research R5). */
 .atalhos__lista {
   display: flex;
   gap: 8px;
   margin: 0;
-  padding: 10px var(--gutter);
+  padding: 10px 6px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
-  max-width: 640px;
-  margin-inline: auto;
+  scroll-padding-inline: 48px;
+}
+
+/* Esmaecimento na borda com categorias escondidas, em qualquer aparelho (FR-005). São faixas
+   com gradiente da cor de fundo sobre as bordas, ligadas só por opacidade: trabalho do
+   compositor, sem repintar a lista. Uma `mask-image` na lista faria repintá-la ao aparecer e a
+   cada quadro de rolagem (research R3). */
+.atalhos::before,
+.atalhos::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 32px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.atalhos::before {
+  left: 0;
+  background: linear-gradient(to right, var(--cor-fundo), transparent);
+}
+
+.atalhos::after {
+  right: 0;
+  background: linear-gradient(to left, var(--cor-fundo), transparent);
+}
+
+.atalhos[data-antes='true']::before,
+.atalhos[data-depois='true']::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atalhos::before,
+  .atalhos::after {
+    transition: none;
+  }
+}
+
+/* Setas: só com mouse/trackpad como ponteiro principal (research R2). */
+.atalhos__seta {
+  display: none;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-principal);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.atalhos__seta--antes {
+  left: 0;
+}
+
+.atalhos__seta--depois {
+  right: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atalhos[data-antes='true'] .atalhos__seta--antes,
+  .atalhos[data-depois='true'] .atalhos__seta--depois {
+    display: inline-flex;
+  }
+
+  .atalhos[data-antes='true'] .atalhos__lista,
+  .atalhos[data-depois='true'] .atalhos__lista {
+    cursor: grab;
+  }
+
+  .atalhos[data-arrastando='true'] .atalhos__lista {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .atalhos__seta:hover {
+    border-color: color-mix(in srgb, var(--cor-principal) 45%, transparent);
+  }
 }
 
 .atalhos__lista::-webkit-scrollbar {
@@ -201,6 +306,140 @@ a {
 .atalhos__link svg {
   color: var(--cor-principal);
   flex-shrink: 0;
+}
+
+/* ---------- Busca (feature 004) ----------
+   Base = modo largo (campo sempre aberto). O modo estreito fica todo dentro da sua container
+   query: container query não soma especificidade, então uma regra com `data-busca-aberta` fora
+   dela venceria o modo largo e esconderia o campo no computador (análise F1). */
+
+.busca {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 10px;
+}
+
+.busca__caixa {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.busca__icone {
+  position: absolute;
+  left: 14px;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.busca__campo {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 44px 8px 40px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  /* 16px ou mais: o Safari do iOS não dá zoom ao focar (research R10). */
+  font-size: max(16px, 1rem);
+}
+
+.busca__campo::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+.busca__campo::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.busca__abrir,
+.busca__fechar,
+.busca__limpar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cor-principal);
+  cursor: pointer;
+}
+
+.busca__abrir,
+.busca__fechar {
+  display: none;
+}
+
+.busca__limpar {
+  position: absolute;
+  right: 0;
+}
+
+.busca-contagem {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+.busca-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.busca-vazia p {
+  margin: 0;
+}
+
+.busca-vazia__botao {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-principal);
+  color: var(--cor-sobre-principal);
+  font: inherit;
+  cursor: pointer;
+}
+
+@container pagina (max-width: 719.98px) {
+  .busca__abrir {
+    display: inline-flex;
+  }
+
+  .barra-topo[data-busca-aberta='false'] .busca {
+    display: none;
+  }
+
+  .barra-topo[data-busca-aberta='true'] .busca {
+    flex: 1;
+  }
+
+  .barra-topo[data-busca-aberta='true'] .busca__fechar {
+    display: inline-flex;
+  }
+
+  .barra-topo[data-busca-aberta='true'] .busca__abrir,
+  .barra-topo[data-busca-aberta='true'] .atalhos {
+    display: none;
+  }
+}
+
+@container pagina (min-width: 720px) {
+  .busca {
+    flex: 0 0 18rem;
+  }
 }
 
 /* ---------- Seções e cards ---------- */
@@ -518,7 +757,7 @@ a {
   }
 
   .container,
-  .atalhos__lista {
+  .barra-topo__conteudo {
     max-width: 1200px;
   }
 
