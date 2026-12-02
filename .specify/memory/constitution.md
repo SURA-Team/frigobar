@@ -34,9 +34,21 @@ ponto de falha.
   o build e nunca chega à produção.
 - O visual MUST ser controlado por design tokens (variáveis CSS) derivados da configuração de
   tema, de modo que trocar uma cor ou fonte não exija alterar componentes.
+- **Texto de sistema** é a única exceção à primeira regra. São textos de interface (rótulos de
+  botões e campos; mensagens de estado como catálogo vazio, busca sem resultado e contagens) e
+  avisos legais fixos (ex.: aviso de bebida alcoólica). Eles não são conteúdo do hotel e PODEM
+  ficar no código, desde que:
+  - estejam centralizados num módulo de textos, nunca espalhados dentro de componentes;
+  - estejam em português do Brasil;
+  - a spec que os criar os registre nas Premissas.
+- Nome do hotel, boas-vindas, itens, preços, categorias, etiquetas, contatos, informações
+  gerais, rodapé, cores, fontes, ícones e fotos nunca são texto de sistema: continuam MUST vir
+  do conteúdo validado.
 
 **Racional**: é o que viabiliza a edição por administradores (Princípio IV) e mantém o código
-estável enquanto o conteúdo muda com frequência.
+estável enquanto o conteúdo muda com frequência. O texto de sistema descreve o funcionamento da
+página, e não o hotel. Centralizado, pode virar campo do painel no futuro trocando um único
+arquivo.
 
 ### IV. Edição por administradores, sem programar
 
@@ -113,4 +125,4 @@ MUST ter testes automatizados. TDD estrito não é exigido.
 - Revisões de PR MUST verificar aderência aos princípios. Orientações operacionais do dia a dia
   ficam em `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-26
+**Version**: 1.0.1 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-02
