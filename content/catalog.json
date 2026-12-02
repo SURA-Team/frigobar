@@ -1,4 +1,11 @@
 {
+  "selos": [
+    {
+      "id": "wu7lucaf",
+      "nome": "MIX24",
+      "imagem": "uploads/mix24_logo-1.jpg"
+    }
+  ],
   "categorias": [
     {
       "icone": "glass-water",
@@ -23,74 +30,101 @@
           "visivel": true,
           "nome": "Água com gás 500ml",
           "preco": "",
-          "foto": "uploads/agua-com-gas-500ml.png"
+          "foto": "uploads/agua-com-gas-500ml.png",
+          "selo": "wu7lucaf",
+          "etiquetas": [
+            "com-gas"
+          ]
         },
         {
           "visivel": true,
           "nome": "Água sem gás 500ml",
           "preco": "",
-          "foto": "uploads/agua-sem-gas-500ml.png"
+          "foto": "uploads/agua-sem-gas-500ml.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Água sem gás 1,5l",
           "preco": "",
-          "foto": "uploads/agua-sem-gas-1-5l.png"
+          "foto": "uploads/agua-sem-gas-1-5l.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Bebida Whey 250ml",
           "preco": "",
-          "foto": "uploads/bebida-whey-250ml.png"
+          "foto": "uploads/bebida-whey-250ml.png",
+          "selo": "wu7lucaf",
+          "etiquetas": [
+            "proteico"
+          ]
         },
         {
           "visivel": true,
           "nome": "Chá Matte Leão Natural 300ml",
           "descricao": "Apenas nas unidades do Rio de Janeiro",
           "preco": "",
-          "foto": "uploads/cha-matte-leao-natural-300ml.png"
+          "foto": "uploads/cha-matte-leao-natural-300ml.png",
+          "selo": "wu7lucaf",
+          "etiquetas": [
+            "algumas-unidades"
+          ]
         },
         {
           "visivel": true,
           "nome": "Coca-Cola original 350ml",
           "preco": "",
-          "foto": "uploads/coca-cola-original-350ml.png"
+          "foto": "uploads/coca-cola-original-350ml.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Cola-Cola zero 350ml",
           "preco": "",
-          "foto": "uploads/coca-cola-zero-350ml.png"
+          "foto": "uploads/coca-cola-zero-350ml.png",
+          "etiquetas": [
+            "zero-acucar"
+          ],
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Energético 250/473ml",
           "preco": "",
-          "foto": "uploads/energetico.png"
+          "foto": "uploads/energetico.png",
+          "etiquetas": [
+            "cafeina"
+          ],
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Fanta Laranja 350ml",
           "preco": "",
-          "foto": "uploads/fanta-laranja-350ml.png"
+          "foto": "uploads/fanta-laranja-350ml.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Guaraná Antarctica 350ml",
           "preco": "",
-          "foto": "uploads/guarana-antarctica-350ml.png"
+          "foto": "uploads/guarana-antarctica-350ml.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Isotônico 500ml",
           "preco": "",
-          "foto": "uploads/isotonico-500ml.png"
+          "foto": "uploads/isotonico-500ml.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Suco de uva 290ml",
           "preco": "",
-          "foto": "uploads/suco-de-uva-290ml.png"
+          "foto": "uploads/suco-de-uva-290ml.png",
+          "selo": "wu7lucaf"
         }
       ]
     },
@@ -106,7 +140,8 @@
           "etiquetas": [
             "alcoolico"
           ],
-          "foto": "uploads/cervejas.png"
+          "foto": "uploads/cervejas.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
@@ -115,7 +150,8 @@
           "etiquetas": [
             "alcoolico"
           ],
-          "foto": "uploads/smirnoff-ice-269ml.png"
+          "foto": "uploads/smirnoff-ice-269ml.png",
+          "selo": "wu7lucaf"
         }
       ]
     },
@@ -128,25 +164,29 @@
           "visivel": true,
           "nome": "Chocolate em barra 80g",
           "preco": "",
-          "foto": "uploads/chocolate-barra-80g.png"
+          "foto": "uploads/chocolate-barra-80g.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Tablete de chocolate 20g",
           "preco": "",
-          "foto": "uploads/chocolate-tablete-20g.png"
+          "foto": "uploads/chocolate-tablete-20g.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Chicletes",
           "preco": "",
-          "foto": "uploads/chicletes.png"
+          "foto": "uploads/chicletes.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Barra de cereal",
           "preco": "",
-          "foto": "uploads/barra-de-cereal.png"
+          "foto": "uploads/barra-de-cereal.png",
+          "selo": "wu7lucaf"
         }
       ]
     },
@@ -159,26 +199,34 @@
           "visivel": true,
           "nome": "Biscoitos",
           "preco": "",
-          "foto": "uploads/biscoitos.png"
+          "foto": "uploads/biscoitos.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Biscoito Globo ",
           "descricao": "Apenas nas unidades do Rio de Janeiro",
           "preco": "",
-          "foto": "uploads/biscoito-globo.png"
+          "foto": "uploads/biscoito-globo.png",
+          "etiquetas": [
+            "sem-gluten",
+            "algumas-unidades"
+          ],
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Doritos",
           "preco": "",
-          "foto": "uploads/doritos.png"
+          "foto": "uploads/doritos.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Pringles",
           "preco": "",
-          "foto": "uploads/pringles.png"
+          "foto": "uploads/pringles.png",
+          "selo": "wu7lucaf"
         }
       ]
     },
@@ -190,13 +238,18 @@
           "visivel": true,
           "nome": "Cup noodles",
           "preco": "",
-          "foto": "uploads/cup-noodles.png"
+          "foto": "uploads/cup-noodles.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Pipoca micro-ondas",
           "preco": "",
-          "foto": "uploads/pipoca-micro-ondas.png"
+          "foto": "uploads/pipoca-micro-ondas.png",
+          "selo": "wu7lucaf",
+          "etiquetas": [
+            "sem-gluten"
+          ]
         }
       ],
       "nome": "Mercearia"
@@ -209,50 +262,58 @@
           "visivel": true,
           "nome": "Absorvente",
           "preco": "",
-          "foto": "uploads/absorvente.png"
+          "foto": "uploads/absorvente.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Shampoo",
           "preco": "",
-          "foto": "uploads/shampoo.png"
+          "foto": "uploads/shampoo.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Condicionador",
           "preco": "",
-          "foto": "uploads/condicionador.png"
+          "foto": "uploads/condicionador.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Creme dental",
           "preco": "",
-          "foto": "uploads/creme-dental.png"
+          "foto": "uploads/creme-dental.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Desodorante",
           "preco": "",
-          "foto": "uploads/desodorante.png"
+          "foto": "uploads/desodorante.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Escova dental",
           "preco": "",
-          "foto": "uploads/escova-dental.png"
+          "foto": "uploads/escova-dental.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Fio dental",
           "preco": "",
-          "foto": "uploads/fio-dental.png"
+          "foto": "uploads/fio-dental.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Protetor solar",
           "descricao": "Apenas em algumas unidades.",
           "preco": "",
-          "foto": "uploads/protetor-solar.png"
+          "foto": "uploads/protetor-solar.png",
+          "selo": "wu7lucaf"
         }
       ],
       "nome": "Higiene"
@@ -266,25 +327,29 @@
           "visivel": true,
           "nome": "Adaptador de tomada universal",
           "preco": "",
-          "foto": "uploads/adaptador-tomada-universal.png"
+          "foto": "uploads/adaptador-tomada-universal.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Carregador Tipo C",
           "preco": "",
-          "foto": "uploads/carregador-tipo-c.png"
+          "foto": "uploads/carregador-tipo-c.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Chinelo Havaianas",
           "preco": "",
-          "foto": "uploads/chinelo-havaianas.png"
+          "foto": "uploads/chinelo-havaianas.png",
+          "selo": "wu7lucaf"
         },
         {
           "visivel": true,
           "nome": "Fone de ouvido",
           "preco": "",
-          "foto": "uploads/fone-de-ouvido.png"
+          "foto": "uploads/fone-de-ouvido.png",
+          "selo": "wu7lucaf"
         }
       ]
     }
