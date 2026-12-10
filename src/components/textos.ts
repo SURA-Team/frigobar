@@ -41,3 +41,8 @@ export function textoQuantidade(n: number): string {
 export function textoVerTodos(n: number): string {
   return `Ver os ${n} itens`;
 }
+
+/** Nome acessível do botão: com a categoria, para distinguir os vários "Ver os N itens". */
+export function textoVerTodosDe(n: number, categoria: string): string {
+  return `${textoVerTodos(n)} de ${categoria}`;
+}

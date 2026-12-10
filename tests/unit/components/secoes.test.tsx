@@ -50,6 +50,9 @@ describe('página por seções', () => {
     expect(faixa.querySelector('img')).toHaveAttribute('alt', 'Loja Parceira');
     const quarto = container.querySelector('[data-secao="quarto"]')!;
     expect(quarto.querySelector('.pilula')).toHaveTextContent('No seu quarto');
+    // Leitor de tela: só a categoria é região (a seção sem título não repete o nome).
+    expect(screen.getAllByRole('region', { name: 'Snacks' })).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'No quarto' })).toBeNull();
     expect(quarto.querySelector('.categoria__descricao')).toHaveTextContent(
       'Itens que já estão no seu quarto.',
     );
@@ -59,11 +62,11 @@ describe('página por seções', () => {
     render(<App conteudo={comBebidasGrandes()} modoPreview />);
     expect(cardsDe('bebidas')).toHaveLength(6);
     expect(screen.getByText('9 itens')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Ver os 9 itens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver os 9 itens de Bebidas' }));
     const cards = cardsDe('bebidas');
     expect(cards).toHaveLength(9);
     expect(cards[6]).toHaveFocus();
-    expect(screen.queryByRole('button', { name: 'Ver os 9 itens' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Ver os 9 itens/ })).toBeNull();
   });
 
   it('na busca, todos os resultados aparecem e a faixa some', async () => {

@@ -25,8 +25,9 @@ export function SecaoGrupo({ grupo, onAbrir, buscaAtiva, itemAberto }: SecaoGrup
       data-apresentacao={grupo.apresentacao}
       data-secao={grupo.chave}
       style={variaveisSecao(grupo.cores) as CSSProperties}
+      // Sem título na faixa, a seção não vira região: a categoria dentro dela já é uma região com
+      // o mesmo nome (o leitor de tela anunciava "Frigobar" duas vezes).
       aria-labelledby={comTitulo ? idTitulo : undefined}
-      aria-label={!comTitulo && secao ? secao.nome : undefined}
     >
       {comFaixa && secao && (
         <div className="secao__faixa">

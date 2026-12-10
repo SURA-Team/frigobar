@@ -10,7 +10,7 @@ import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
 import { ItemCard } from './ItemCard';
 import { idCategoria } from './rolagem';
-import { textoQuantidade, textoVerTodos } from './textos';
+import { textoQuantidade, textoVerTodos, textoVerTodosDe } from './textos';
 
 export interface CategorySectionProps {
   categoria: CategoriaComSlug;
@@ -101,6 +101,7 @@ export function CategorySection({
         <button
           type="button"
           className="categoria__ver-todos"
+          aria-label={textoVerTodosDe(total, categoria.nome)}
           onClick={() => {
             focarRevelado.current = true;
             setExpandida(true);
