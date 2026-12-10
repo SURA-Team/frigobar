@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { validarConteudo } from '../../scripts/validate-content';
+import { analisarConteudo, validarConteudo } from '../../scripts/validate-content';
 import { DIR_FIXTURES } from './helpers';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -145,17 +145,37 @@ describe('validarConteudo', () => {
     expect(validar()[0]!.mensagem).toBe('Use arquivo de fonte WOFF2, WOFF, TTF ou OTF.');
   });
 
-  it('reporta contraste insuficiente', () => {
+  it('contraste insuficiente só avisa, não é erro (feature 006, constituição v2.0.0)', () => {
     const tema = ler('theme.json');
     tema.cores.texto = '#999999';
+    tema.cores.textoBotao = tema.cores.principal;
     gravar('theme.json', tema);
-    expect(validar()).toEqual([
-      {
-        arquivo: 'theme.json',
-        campo: 'cores',
-        mensagem: expect.stringContaining('Texto sobre o fundo'),
-      },
+    expect(validar()).toEqual([]);
+    const { avisos } = analisarConteudo({ dirConteudo, dirUploads });
+    expect(avisos).toEqual([
+      expect.stringMatching(
+        /^Aviso de contraste \(theme\.json\): Texto sobre o fundo: contraste 2,85:1/,
+      ),
+      expect.stringContaining('Texto dos botões sobre a cor dos botões: contraste 1,00:1'),
     ]);
+  });
+
+  it('seção com texto forçado abaixo do mínimo gera aviso no log', () => {
+    const catalogo = ler('catalog.json');
+    catalogo.secoes[0].cor = '#E82429';
+    catalogo.secoes[0].textoSobreCor = 'branco';
+    gravar('catalog.json', catalogo);
+    expect(validar()).toEqual([]);
+    expect(analisarConteudo({ dirConteudo, dirUploads }).avisos).toEqual([
+      expect.stringContaining('seção "Loja Parceira": texto sobre a cor 4,45:1'),
+    ]);
+  });
+
+  it('cor em formato inválido continua sendo erro', () => {
+    const tema = ler('theme.json');
+    tema.cores.botao = 'vermelho';
+    gravar('theme.json', tema);
+    expect(validar()).toEqual([expect.objectContaining({ arquivo: 'theme.json' })]);
   });
 
   it('reporta JSON inválido e erros de vários arquivos juntos', () => {

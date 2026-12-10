@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  avisosDoRascunho,
   campoAmigavel,
   errosDoRascunho,
   mesclarConteudo,
@@ -76,12 +77,31 @@ describe('errosDoRascunho', () => {
     expect(erros[1]!.mensagem).toContain('Já existe uma categoria chamada "Bebidas"');
   });
 
-  it('acusa violação de contraste', () => {
+  it('contraste baixo não é erro: vira aviso só no arquivo em que importa (feature 006)', () => {
     const tema = lerFixture<Json>('theme.json');
     tema.cores.texto = '#999999';
-    const erros = errosDoRascunho('tema', tema);
-    expect(erros).toHaveLength(1);
-    expect(erros[0]!.mensagem).toContain('Texto sobre o fundo');
+    expect(errosDoRascunho('tema', tema)).toEqual([]);
+    const conteudo = mesclarConteudo(conteudoPublicado, tema, 'tema');
+    expect(avisosDoRascunho(conteudo, 'tema')).toEqual([
+      expect.stringMatching(/^Texto sobre o fundo: contraste 2,85:1, abaixo do mínimo de 4,50:1/),
+    ]);
+    expect(avisosDoRascunho(conteudo, 'site')).toEqual([]);
+    expect(avisosDoRascunho(conteudo, 'catalogo')).toEqual([]);
+  });
+
+  it('campos novos do tema: válidos entram, vazios e inválidos viram padrão', () => {
+    const tema = lerFixture<Json>('theme.json');
+    Object.assign(tema.cores, {
+      botao: '#E82429',
+      textoBotao: '#FFFFFF',
+      etiqueta: '',
+      textoEtiqueta: 'vermelho',
+      intensidadeVeu: '40',
+    });
+    const { cores } = mesclarConteudo(conteudoPublicado, tema, 'tema').tema;
+    expect(cores).toMatchObject({ botao: '#E82429', textoBotao: '#FFFFFF', intensidadeVeu: 40 });
+    expect(cores.etiqueta).toBeUndefined();
+    expect(cores.textoEtiqueta).toBeUndefined();
   });
 
   it('descreve o campo de forma amigável para o administrador', () => {

@@ -25,9 +25,9 @@
   --areia-campo: color-mix(in srgb, var(--cor-secundaria) 20%, var(--cor-fundo));
   --superficie-aviso: color-mix(in srgb, var(--cor-texto) 6%, var(--cor-fundo));
   /* Cores da seção (feature 005): o padrão é o tema; cada seção sobrescreve no seu contêiner. */
-  --cor-secao: var(--cor-principal);
+  --cor-secao: var(--cor-botao, var(--cor-principal));
   --cor-secao-apoio: var(--cor-secundaria);
-  --cor-sobre-secao: var(--cor-sobre-principal);
+  --cor-sobre-secao: var(--cor-sobre-botao, var(--cor-sobre-principal));
   --cor-secao-rotulo: var(--cor-principal);
   color-scheme: light;
 }
@@ -113,12 +113,12 @@ a {
   padding-inline: var(--gutter);
 }
 
-/* ---------- Cabeçalho (feature 005: alinhado à esquerda, véu na cor principal) ---------- */
+/* ---------- Cabeçalho (feature 005: alinhado à esquerda; cores do véu e do texto na 006) ---------- */
 
 .cabecalho {
   position: relative;
-  background: var(--cor-principal);
-  color: var(--cor-sobre-principal);
+  background: var(--cor-veu);
+  color: var(--cor-texto-cabecalho);
   overflow: hidden;
 }
 
@@ -133,12 +133,12 @@ a {
   object-fit: cover;
 }
 
-/* Véu sobre a foto de capa para garantir contraste do texto. */
+/* Véu sobre a foto de capa (cor e intensidade do tema, feature 006; padrão: principal a 88%). */
 .cabecalho__capa::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--cor-principal) 88%, transparent);
+  background: color-mix(in srgb, var(--cor-veu) var(--intensidade-veu), transparent);
 }
 
 .cabecalho__conteudo {
@@ -420,8 +420,8 @@ a {
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--cor-principal);
-  color: var(--cor-sobre-principal);
+  background: var(--cor-botao);
+  color: var(--cor-sobre-botao);
   font: inherit;
   cursor: pointer;
 }
@@ -813,8 +813,8 @@ a {
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: var(--cor-destaque);
-  color: var(--cor-sobre-destaque);
+  background: var(--cor-etiqueta);
+  color: var(--cor-sobre-etiqueta);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 16px;
@@ -827,8 +827,8 @@ a {
 
 /* "Novo" e "Festivo" usam a cor principal (FR-010a da 002); contraste já validado no tema. */
 .etiqueta--principal {
-  background: var(--cor-principal);
-  color: var(--cor-sobre-principal);
+  background: var(--cor-etiqueta-especial);
+  color: var(--cor-sobre-etiqueta-especial);
 }
 
 /* ---------- Detalhe do item: painel da base (feature 005, R5) ---------- */
@@ -1000,8 +1000,8 @@ a {
   padding: 10px 16px;
   border: none;
   border-radius: var(--raio);
-  background: var(--cor-principal);
-  color: var(--cor-sobre-principal);
+  background: var(--cor-botao);
+  color: var(--cor-sobre-botao);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;

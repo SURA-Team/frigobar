@@ -289,7 +289,7 @@ export function camposIdentidadeVisual(): CmsField[] {
       name: 'cores',
       label: 'Cores',
       widget: 'paleta',
-      hint: 'Principal: títulos, botões e as etiquetas Novo e Festivo. Destaque: demais etiquetas. O sistema confere o contraste. As cores de cada seção (ex.: o vermelho e o laranja da MIX 24) ficam em Catálogo → Seções.',
+      hint: 'Principal: títulos e, se não escolher outra, botões e etiquetas Novo/Festivo. Destaque: demais etiquetas. Em "Botões, etiquetas e cabeçalho" dá para escolher cor e texto de cada um. Contraste abaixo do mínimo mostra ⚠, mas dá para publicar. As cores de cada seção (ex.: MIX 24) ficam em Catálogo → Seções.',
     } as CmsField,
     {
       name: 'fontes',
@@ -437,7 +437,7 @@ export function colecoes(): CmsCollection[] {
       name: 'identidade-visual',
       label: 'Identidade visual',
       description:
-        'Cores e fontes da página. O contraste das cores é conferido automaticamente. Cores das seções (ex.: MIX 24): em Catálogo → Seções.',
+        'Cores e fontes da página. O contraste é conferido e avisado, sem impedir publicar. Cores das seções (ex.: MIX 24): em Catálogo → Seções.',
       format: 'json',
       editor: { preview: true },
       files: [

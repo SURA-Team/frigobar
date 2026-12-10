@@ -129,3 +129,18 @@ cores, ícones, fotos) são editáveis por administradores.
 - `**negrito**` nas informações gerais: `src/content/negrito.ts` gera partes de texto, nunca HTML.
 - `tests/setup.ts` também simula `scrollTo` (ausente no jsdom).
 
+## Decisões técnicas (feature 006 — ver `specs/006-cores-personalizaveis/plan.md`)
+
+- Constituição v2.0.0: contraste abaixo do AA **avisa e nunca bloqueia** (painel e log do build);
+  formato inválido continua erro. Texto "Automático" é sempre o padrão. Fixtures seguem o AA.
+- `tema.cores` ganhou campos opcionais (`botao`, `textoBotao`, `etiqueta`, `textoEtiqueta`,
+  `etiquetaEspecial`, `textoEtiquetaEspecial`, `veu`, `textoCabecalho`, `intensidadeVeu`). Vazio
+  = cor de antes ou texto automático. `resolverCoresTema` (em `src/theme/contrast.ts`) resolve tudo
+  e `tokens.ts` publica `--cor-botao`, `--cor-sobre-botao`, `--cor-etiqueta(-especial)`,
+  `--cor-sobre-etiqueta(-especial)`, `--cor-veu`, `--intensidade-veu`, `--cor-texto-cabecalho`.
+  No CSS, use essas variáveis (não `--cor-principal`) para botões, etiquetas e cabeçalho.
+- `verificarContrasteTema` tem 7 regras; `avisosDoRascunho(conteudo, arquivo)` junta tema e seções
+  para o bloco amarelo da pré-visualização (`site` não mostra avisos; `catalogo` só seções).
+  `analisarConteudo` (validate-content) devolve `{ erros, avisos }`.
+- Seção sem cor própria usa a cor e o texto dos botões do tema.
+

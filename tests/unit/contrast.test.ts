@@ -24,13 +24,23 @@ describe('contraste WCAG', () => {
 
   it('aprova a paleta de teste', () => {
     expect(validarContrasteTema(coresOk)).toEqual([]);
-    expect(verificarContrasteTema(coresOk)).toHaveLength(4);
+    expect(verificarContrasteTema(coresOk).map((v) => v.regra)).toEqual([
+      'texto-fundo',
+      'principal-fundo',
+      'botao-fundo',
+      'sobre-botao',
+      'sobre-etiqueta',
+      'sobre-etiqueta-especial',
+      'texto-cabecalho',
+    ]);
   });
 
-  it('reprova texto #999999 sobre fundo #FFFFFF com mensagem em português', () => {
+  it('avisa texto #999999 sobre fundo #FFFFFF com mensagem em português', () => {
     const violacoes = validarContrasteTema({ ...coresOk, texto: '#999999' });
     expect(violacoes.map((v) => v.regra)).toEqual(['texto-fundo']);
-    expect(violacoes[0]!.mensagem).toMatch(/^Texto sobre o fundo: contraste 2,85:1, mínimo 4,50:1/);
+    expect(violacoes[0]!.mensagem).toMatch(
+      /^Texto sobre o fundo: contraste 2,85:1, abaixo do mínimo de 4,50:1/,
+    );
   });
 
   it('gera mensagem própria para cada regra reprovada', () => {
@@ -40,16 +50,20 @@ describe('contraste WCAG', () => {
       fundo: '#808080',
       texto: '#8A8A8A',
     });
-    expect(violacoes.map((v) => v.regra).sort()).toEqual(['principal-fundo', 'texto-fundo']);
-    expect(violacoes[0]!.mensagem).not.toBe(violacoes[1]!.mensagem);
+    expect(violacoes.map((v) => v.regra).sort()).toEqual([
+      'botao-fundo',
+      'principal-fundo',
+      'texto-fundo',
+    ]);
+    expect(new Set(violacoes.map((v) => v.mensagem)).size).toBe(3);
     expect(violacoes.find((v) => v.regra === 'principal-fundo')!.mensagem).toMatch(
-      /^Cor principal sobre o fundo .*: contraste .* mínimo 3,00:1/,
+      /^Cor principal sobre o fundo .*: contraste .* abaixo do mínimo de 3,00:1/,
     );
   });
 
   it('texto automático (preto ou branco) sempre atinge 4,5:1 sobre qualquer cor', () => {
-    // O pior caso teórico é ~4,58:1, por isso as regras "sobre-principal" e "sobre-destaque"
-    // funcionam como garantia: nenhuma cor escolhida pelo administrador as reprova.
+    // O pior caso teórico é ~4,58:1: com os textos em "Automático", as regras "sobre-*" nunca
+    // avisam, qualquer que seja a cor de fundo escolhida.
     for (let v = 0; v <= 255; v += 1) {
       const hex = `#${v.toString(16).padStart(2, '0').repeat(3)}`;
       expect(razaoContraste(melhorTextoSobre(hex), hex)).toBeGreaterThanOrEqual(4.5);
