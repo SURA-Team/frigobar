@@ -1,4 +1,24 @@
 {
+  "secoes": [
+    {
+      "id": "loja",
+      "nome": "Loja Parceira",
+      "apresentacao": "grade",
+      "titulo": "Conveniência parceira",
+      "descricao": "Bebidas e petiscos. Consulte a recepção.",
+      "logo": "uploads/logo.svg",
+      "cor": "#E62429",
+      "corApoio": "#F37B20",
+      "aviso": "Valores e disponibilidade: consulte a recepção.",
+      "selo": "mix24abc"
+    },
+    {
+      "id": "quarto",
+      "nome": "No quarto",
+      "apresentacao": "lista",
+      "destaque": "No seu quarto"
+    }
+  ],
   "selos": [
     {
       "id": "mix24abc",
@@ -52,7 +72,8 @@
             "proteico",
             "algumas-unidades"
           ],
-          "visivel": true
+          "visivel": true,
+          "disponibilidade": "Apenas nas unidades do Rio de Janeiro"
         },
         {
           "nome": "Cerveja long neck",
@@ -74,7 +95,8 @@
           ],
           "visivel": false
         }
-      ]
+      ],
+      "secao": "loja"
     },
     {
       "nome": "Snacks",
@@ -102,7 +124,9 @@
           "selo": "parceiro2",
           "visivel": true
         }
-      ]
+      ],
+      "secao": "quarto",
+      "descricao": "Itens que já estão no seu quarto."
     },
     {
       "nome": "Chocolates",
@@ -138,7 +162,8 @@
           ],
           "visivel": true
         }
-      ]
+      ],
+      "secao": "removida"
     }
   ]
 }

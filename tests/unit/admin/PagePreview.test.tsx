@@ -43,18 +43,39 @@ describe('PagePreview', () => {
     },
   );
 
-  it('mostra o selo recém-enviado (blob) no card antes de publicar (FR-009a)', () => {
+  it('mostra o logotipo de seção recém-enviado (blob) na faixa antes de publicar (feature 005)', () => {
     const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
-    catalogo.selos.push({ id: 'novo1', nome: 'Selo Novo', imagem: 'uploads/selo-novo.png' });
-    catalogo.categorias[0].itens[1].selo = 'novo1';
+    catalogo.secoes[0].logo = 'uploads/logo-secao-novo.png';
     const props = {
       entry: entrada('catalogo', catalogo),
       getAsset: (caminho: string) =>
-        caminho === 'uploads/selo-novo.png' ? { url: 'blob:selo-novo' } : null,
+        caminho === 'uploads/logo-secao-novo.png' ? { url: 'blob:logo-secao' } : null,
     } as unknown as Parameters<typeof PagePreview>[0];
-    render(<PagePreview {...props} />);
-    const card = screen.getByRole('button', { name: /Refrigerante lata/ });
-    expect(card.querySelector('img.selo')).toHaveAttribute('src', 'blob:selo-novo');
-    expect(card.querySelector('img.selo')).toHaveAttribute('alt', 'Selo Novo');
+    const { container } = render(<PagePreview {...props} />);
+    const logo = container.querySelector('.secao__logo img, img.secao__logo');
+    expect(logo).toHaveAttribute('src', 'blob:logo-secao');
+    expect(logo).toHaveAttribute('alt', 'Loja Parceira');
+    // Selos não aparecem mais nos cards (feature 005, FR-012).
+    expect(container.querySelector('.card img.selo')).toBeNull();
+  });
+
+  it('avisa (sem impedir publicar) quando o texto forçado da seção fica abaixo de 4,5:1', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.secoes[0].cor = '#E82429';
+    catalogo.secoes[0].textoSobreCor = 'branco';
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: () => null,
+    } as unknown as Parameters<typeof PagePreview>[0];
+    const { container } = render(<PagePreview {...props} />);
+    expect(container.querySelector('.preview-avisos')).toHaveTextContent(
+      'Seção “Loja Parceira”: contraste de 4,45:1 do texto sobre a cor e de 4,45:1 do nome',
+    );
+    expect(container.querySelector('.preview-erros')).toBeNull();
+    expect(
+      container
+        .querySelector<HTMLElement>('[data-secao="loja"]')!
+        .style.getPropertyValue('--cor-sobre-secao'),
+    ).toBe('#FFFFFF');
   });
 });

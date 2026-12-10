@@ -62,9 +62,67 @@ describe('configuração do CMS', () => {
     expect(preco).toMatchObject({ widget: 'number', min: 0, max: 9999.99, required: false });
   });
 
+  it('seções (feature 005): primeiro campo do catálogo, até 10, com todos os campos do data-model', () => {
+    const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
+    const secoes = campo(campos, 'secoes');
+    expect(secoes).toMatchObject({ widget: 'list', max: 10, required: false });
+    expect(secoes.fields.map((c: { name: string }) => c.name)).toEqual([
+      'id',
+      'nome',
+      'apresentacao',
+      'destaque',
+      'titulo',
+      'descricao',
+      'logo',
+      'cor',
+      'corApoio',
+      'textoSobreCor',
+      'aviso',
+      'selo',
+    ]);
+    expect(campo(secoes.fields, 'id').widget).toBe('identificador');
+    expect(campo(secoes.fields, 'apresentacao')).toMatchObject({
+      widget: 'select',
+      default: 'grade',
+    });
+    expect(campo(secoes.fields, 'cor').widget).toBe('color');
+    expect(campo(secoes.fields, 'textoSobreCor')).toMatchObject({
+      widget: 'select',
+      default: 'auto',
+    });
+    expect(campo(secoes.fields, 'logo').pattern[0]).toBe(PADROES.logo);
+    expect(campo(secoes.fields, 'selo')).toMatchObject({ widget: 'selo', required: false });
+    const limites: Record<string, number> = {
+      nome: 30,
+      destaque: 24,
+      titulo: 60,
+      descricao: 200,
+      aviso: 300,
+    };
+    for (const [nome, max] of Object.entries(limites)) {
+      const regex = new RegExp(campo(secoes.fields, nome).pattern[0]);
+      expect(regex.test('x'.repeat(max)), nome).toBe(true);
+      expect(regex.test('x'.repeat(max + 1)), nome).toBe(false);
+    }
+
+    const categorias = campo(campos, 'categorias');
+    expect(campo(categorias.fields, 'secao')).toMatchObject({ widget: 'secao', required: false });
+    const nomeCurto = new RegExp(campo(categorias.fields, 'nomeCurto').pattern[0]);
+    expect(nomeCurto.test('x'.repeat(20))).toBe(true);
+    expect(nomeCurto.test('x'.repeat(21))).toBe(false);
+    const descricao = new RegExp(campo(categorias.fields, 'descricao').pattern[0]);
+    expect(descricao.test('x'.repeat(200))).toBe(true);
+    expect(descricao.test('x'.repeat(201))).toBe(false);
+    const disponibilidade = new RegExp(
+      campo(campo(categorias.fields, 'itens').fields, 'disponibilidade').pattern[0],
+    );
+    expect(disponibilidade.test('x'.repeat(200))).toBe(true);
+    expect(disponibilidade.test('x'.repeat(201))).toBe(false);
+  });
+
   it('selos (feature 002): lista antes das categorias, até 10, nome de 40, imagem como logo', () => {
     const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
-    expect(campos.map((c) => c.name)).toEqual(['selos', 'categorias']);
+    expect(campos.map((c) => c.name)).toEqual(['secoes', 'selos', 'categorias']);
     const selos = campo(campos, 'selos');
     expect(selos).toMatchObject({ widget: 'list', max: 10 });
     expect(campo(selos.fields, 'id').widget).toBe('identificador');

@@ -1,11 +1,16 @@
+import { TextoComNegrito } from './TextoComNegrito';
+import { TITULO_INFORMACOES } from './textos';
+
 export function GeneralInfo({ texto }: { texto?: string }) {
   if (!texto?.trim()) return null;
   return (
-    <section className="info container" aria-labelledby="info-titulo">
+    <section className="info" aria-labelledby="info-titulo">
       <h2 id="info-titulo" className="info__titulo">
-        Informações
+        {TITULO_INFORMACOES}
       </h2>
-      <p className="info__texto">{texto}</p>
+      <p className="info__texto">
+        <TextoComNegrito texto={texto} />
+      </p>
     </section>
   );
 }

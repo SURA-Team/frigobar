@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { BarraTopo } from './components/BarraTopo';
 import { Busca } from './components/Busca';
 import { CategoryNav } from './components/CategoryNav';
-import { CategorySection } from './components/CategorySection';
-import { ContactBlock } from './components/ContactBlock';
 import { EmptyState } from './components/EmptyState';
 import { Footer } from './components/Footer';
-import { GeneralInfo } from './components/GeneralInfo';
 import { Header } from './components/Header';
-import { ItemDetail } from './components/ItemDetail';
+import { ItemDetail, type ItemAberto } from './components/ItemDetail';
 import { ContagemBusca, SemResultados } from './components/ResultadoBusca';
 import { rolarParaCategoria } from './components/rolagem';
+import { SecaoGrupo } from './components/SecaoGrupo';
+import { useCategoriaAtiva } from './components/useCategoriaAtiva';
 import { useItemAberto } from './components/useItemAberto';
 import { criarIndiceBusca, filtrarCatalogo, termosDaBusca } from './content/busca';
-import { atribuirSlugs, categoriasExibidas } from './content/derive';
+import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from './content/derive';
 import type { Conteudo } from './content/schema';
 
 export interface AppProps {
@@ -24,45 +22,63 @@ export interface AppProps {
   modoPreview?: boolean;
 }
 
-/** Elemento sendo exibido (a lupa fica com display: none em tela larga). */
-const visivel = (el: HTMLElement | null): el is HTMLElement =>
-  !!el && el.getClientRects().length > 0;
-
 export function App({ conteudo, modoPreview = false }: AppProps) {
-  const { site, catalogo } = conteudo;
+  const { site, catalogo, tema } = conteudo;
   const categorias = useMemo(() => categoriasExibidas(atribuirSlugs(catalogo)), [catalogo]);
+  const grupos = useMemo(
+    () => agruparPorSecao(categorias, catalogo.secoes, tema.cores),
+    [categorias, catalogo.secoes, tema.cores],
+  );
 
+  // Item → categoria e grupo, para o detalhe (pílula da seção, aviso, cores).
   const itensPorSlug = useMemo(() => {
-    const mapa = new Map<
-      string,
-      {
-        item: (typeof categorias)[number]['itens'][number];
-        icone: (typeof categorias)[number]['icone'];
+    const mapa = new Map<string, ItemAberto>();
+    for (const grupo of grupos) {
+      for (const categoria of grupo.categorias) {
+        for (const item of categoria.itens) mapa.set(item.slug, { item, categoria, grupo });
       }
-    >();
-    for (const categoria of categorias) {
-      for (const item of categoria.itens) mapa.set(item.slug, { item, icone: categoria.icone });
     }
     return mapa;
-  }, [categorias]);
+  }, [grupos]);
 
   const slugs = useMemo(() => new Set(itensPorSlug.keys()), [itensPorSlug]);
   const { aberto, abrir, fechar } = useItemAberto(slugs, !modoPreview);
-  const selecionado = aberto ? itensPorSlug.get(aberto) : undefined;
+  const selecionado = aberto ? (itensPorSlug.get(aberto) ?? null) : null;
 
   // Busca (feature 004). O termo vive só aqui: nunca vai para a URL nem para o histórico.
   const [consulta, setConsulta] = useState('');
-  const [buscaAberta, setBuscaAberta] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
-  const lupa = useRef<HTMLButtonElement>(null);
   const principal = useRef<HTMLElement>(null);
-  const indice = useMemo(() => criarIndiceBusca(categorias), [categorias]);
+  const nav = useRef<HTMLElement>(null);
+  const nomeDaSecao = useMemo(() => {
+    const mapa = new Map<string, string>();
+    for (const grupo of grupos) {
+      if (!grupo.secao) continue;
+      for (const categoria of grupo.categorias) mapa.set(categoria.slug, grupo.secao.nome);
+    }
+    return mapa;
+  }, [grupos]);
+  const indice = useMemo(
+    () => criarIndiceBusca(categorias, nomeDaSecao),
+    [categorias, nomeDaSecao],
+  );
   const termos = useMemo(() => termosDaBusca(consulta), [consulta]);
   const resultado = useMemo(
     () => filtrarCatalogo(categorias, indice, termos),
     [categorias, indice, termos],
   );
   const buscaAtiva = termos.length > 0;
+  const gruposExibidos = useMemo(
+    () =>
+      buscaAtiva ? agruparPorSecao(resultado.categorias, catalogo.secoes, tema.cores) : grupos,
+    [buscaAtiva, resultado.categorias, catalogo.secoes, tema.cores, grupos],
+  );
+
+  const slugsNaBarra = useMemo(
+    () => gruposExibidos.flatMap((g) => g.categorias.map((c) => c.slug)),
+    [gruposExibidos],
+  );
+  const ativa = useCategoriaAtiva(slugsNaBarra, nav);
 
   // Link direto para uma categoria (#cat/<slug>).
   useEffect(() => {
@@ -72,7 +88,7 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
   }, [modoPreview]);
 
   // Com a página rolada além do início do catálogo, os resultados encolhidos deixariam o
-  // hóspede olhando o rodapé: leva o catálogo para logo abaixo do topo fixo (research R9).
+  // hóspede olhando o rodapé: leva o catálogo para logo abaixo do topo fixo (research R9 da 004).
   useEffect(() => {
     const main = principal.current;
     if (!buscaAtiva || !main) return;
@@ -82,21 +98,6 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
     // 'instant': o `html` tem scroll-behavior: smooth, e 'auto' herdaria a animação.
     if (distancia < 0) window.scrollBy({ top: distancia, behavior: 'instant' });
   }, [consulta, buscaAtiva]);
-
-  function abrirBusca() {
-    // Síncrono dentro do toque: o Safari do iOS só abre o teclado assim (research R10).
-    flushSync(() => setBuscaAberta(true));
-    campo.current?.focus();
-  }
-
-  function fecharBusca() {
-    flushSync(() => {
-      setConsulta('');
-      setBuscaAberta(false);
-    });
-    // Em tela larga a lupa não aparece: o foco fica no campo.
-    if (visivel(lupa.current)) lupa.current.focus();
-  }
 
   function limparBusca() {
     setConsulta('');
@@ -108,17 +109,12 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
     <div className="pagina">
       <Header site={site} />
       {categorias.length > 0 && (
-        <BarraTopo buscaAberta={buscaAberta}>
-          <Busca
-            consulta={consulta}
-            onConsulta={setConsulta}
-            onAbrir={abrirBusca}
-            onFechar={fecharBusca}
-            refCampo={campo}
-            refLupa={lupa}
-          />
+        <BarraTopo>
+          <Busca consulta={consulta} onConsulta={setConsulta} refCampo={campo} />
           {/* Presença decidida pelo catálogo completo, para não sumir enquanto se digita (R11). */}
-          {categorias.length > 1 && <CategoryNav categorias={resultado.categorias} />}
+          {categorias.length > 1 && (
+            <CategoryNav grupos={gruposExibidos} ativa={ativa} refNav={nav} />
+          )}
         </BarraTopo>
       )}
       <main className="container catalogo" id="conteudo" ref={principal}>
@@ -130,23 +126,21 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
             {buscaAtiva && resultado.total === 0 ? (
               <SemResultados consulta={consulta} onLimpar={limparBusca} />
             ) : (
-              resultado.categorias.map((categoria) => (
-                <CategorySection key={categoria.slug} categoria={categoria} onAbrir={abrir} />
+              gruposExibidos.map((grupo) => (
+                <SecaoGrupo
+                  key={grupo.chave}
+                  grupo={grupo}
+                  onAbrir={abrir}
+                  buscaAtiva={buscaAtiva}
+                  itemAberto={aberto}
+                />
               ))
             )}
           </>
         )}
       </main>
-      <div className="extras">
-        <GeneralInfo texto={site.informacoesGerais} />
-        <ContactBlock contatos={site.contatos} />
-      </div>
-      <Footer texto={site.rodape} />
-      <ItemDetail
-        item={selecionado?.item ?? null}
-        iconeCategoria={selecionado?.icone ?? 'package'}
-        onFechar={fechar}
-      />
+      <Footer site={site} />
+      <ItemDetail aberto={selecionado} onFechar={fechar} />
     </div>
   );
 }

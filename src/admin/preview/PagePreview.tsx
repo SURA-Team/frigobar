@@ -1,6 +1,7 @@
 import type { PreviewTemplateComponentProps } from 'decap-cms-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../../App';
+import { avisosContrasteSecoes } from '../../content/derive';
 import { conteudoPublicado } from '../../content/load';
 import type { Conteudo } from '../../content/schema';
 import { manifestoImagens } from '../../images/manifest';
@@ -14,6 +15,9 @@ import {
 } from './mesclarConteudo';
 
 type Props = Pick<PreviewTemplateComponentProps, 'entry' | 'getAsset' | 'document'>;
+
+const razao = (valor: number) =>
+  `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}:1`;
 
 /** URL para exibir um arquivo do conteúdo no preview (blob se o upload ainda não foi publicado). */
 function criarResolvedor(getAsset: Props['getAsset']) {
@@ -39,6 +43,7 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
       fotoCapa: trocar(conteudo.site.fotoCapa),
     },
     catalogo: {
+      secoes: conteudo.catalogo.secoes.map((secao) => ({ ...secao, logo: trocar(secao.logo) })),
       // Imagem do selo recém-enviada (ainda não publicada) aparece via blob, como as fotos.
       selos: conteudo.catalogo.selos.map((selo) => ({ ...selo, imagem: trocar(selo.imagem)! })),
       categorias: conteudo.catalogo.categorias.map((categoria) => ({
@@ -94,6 +99,11 @@ export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
     [dados, arquivo, resolver],
   );
   const erros = useMemo(() => errosDoRascunho(arquivo, dados), [arquivo, dados]);
+  // Texto da seção forçado (branco/preto) abaixo de 4,5:1: avisa, mas não impede publicar.
+  const avisos = useMemo(
+    () => avisosContrasteSecoes(conteudo.catalogo.secoes, conteudo.tema.cores),
+    [conteudo.catalogo.secoes, conteudo.tema.cores],
+  );
   const [modo, setModo] = useState<Modo>('celular');
   const { ref, escala } = useEscalaComputador(modo === 'computador');
 
@@ -125,6 +135,21 @@ export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
           <ul>
             {erros.map((erro, i) => (
               <li key={i}>{descreverParaAdmin(erro)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {avisos.length > 0 && (
+        <div className="preview-avisos" role="status">
+          <strong>Atenção ao contraste:</strong>
+          <ul>
+            {avisos.map((aviso) => (
+              <li key={aviso.indice}>
+                Seção “{aviso.nome}”: contraste de {razao(aviso.razao)} do texto sobre a cor e de{' '}
+                {razao(aviso.razaoRotulo)} do nome da seção sobre o fundo; o mínimo de leitura é
+                4,5:1. Pode ficar difícil de ler para quem enxerga pouco. Para o sistema ajustar as
+                cores, use “Automático” em Texto sobre a cor.
+              </li>
             ))}
           </ul>
         </div>

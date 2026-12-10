@@ -99,3 +99,33 @@ cores, ícones, fotos) são editáveis por administradores.
   `behavior: 'instant'`, não `'auto'`.
 - `tests/setup.ts` simula `scrollIntoView`, `scrollBy` e captura de ponteiro (ausentes no jsdom).
   Testes que abrem o `<dialog>` do detalhe usam `fireEvent`, não `userEvent`.
+
+## Decisões técnicas (feature 005 — ver `specs/005-novo-visual-secoes/plan.md`)
+
+- Seções em `catalog.json` (`secoes[]`, até 10, ordem = ordem na página); a categoria guarda só
+  o `id` (`secao`), escolhido pelo widget `secao` (o mesmo `SeloControl` com `lista: secoes`).
+  Seção órfã ou ausente = grupo final em grade com as cores do tema; o build não falha.
+- `agruparPorSecao` (em `src/content/derive.ts`) monta os grupos; as cores da seção viram
+  variáveis CSS (`--cor-secao`, `--cor-secao-apoio`, `--cor-sobre-secao`, `--cor-secao-rotulo`)
+  no `style` do `<section>` e do `<dialog>`. Texto sobre a cor (`textoSobreCor`): automático
+  (branco se ≥ 4,5:1, senão o de maior contraste) ou forçado no painel (branco/preto). Forçado
+  abaixo de 4,5:1 gera aviso na pré-visualização (`avisosContrasteSecoes`), sem impedir publicar.
+  A MIX 24 usa o `#E82429` do Figma com texto branco (4,45:1), por decisão do hotel.
+- Selo não aparece mais no card; no detalhe só se for diferente do `selo` da seção (resolvido em
+  `atribuirSlugs`).
+- Grade: 6 itens + "Ver os N itens" (`ITENS_INICIAIS_GRADE`); na busca, sem limite; ao expandir,
+  o foco vai ao 7º card. Lista não tem limite.
+- Chip ativo por rolagem em `useCategoriaAtiva` (scroll + rAF, sem medir na montagem, usa o
+  `ownerDocument` para funcionar no iframe do CMS). A barra traz o chip à vista com `scrollTo`
+  horizontal na lista, nunca `scrollIntoView`.
+- Busca sempre visível (sem lupa); Esc só limpa quando há texto.
+- Barra sem setas (como no Figma): com mouse, arrasto e roda (vertical vira horizontal só enquanto
+  a barra tem para onde rolar). As notas de setas da 004 valem só para o esmaecimento. A linha do
+  chip ativo considera o `scroll-margin-top` da categoria, senão o clique num chip não o acende
+  no computador. No modo largo, a barra tem recuo simétrico para o campo ficar centrado nos chips.
+- Painel local com a 8081 ocupada: `PORT` e `VITE_CMS_PORTA_LOCAL` (ver `docs/configuracao-cms.md`).
+- Detalhe: `<dialog>` em painel na base (estreito) ou janela de 560 px (largo); clique com alvo
+  no próprio `<dialog>` (fundo) fecha.
+- `**negrito**` nas informações gerais: `src/content/negrito.ts` gera partes de texto, nunca HTML.
+- `tests/setup.ts` também simula `scrollTo` (ausente no jsdom).
+

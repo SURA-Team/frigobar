@@ -1,58 +1,76 @@
+import { ChevronRight } from 'lucide-react';
+import type { Ref } from 'react';
 import type { ItemComSlug } from '../content/derive';
 import { formatarPreco } from '../content/format';
 import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { IconeCategoria } from './IconeCategoria';
-import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
+
+export type VarianteCard = 'linha' | 'grade';
 
 export interface ItemCardProps {
   item: ItemComSlug;
   iconeCategoria: IconeId;
   onAbrir: (slug: string, origem: HTMLElement) => void;
+  /** `linha`: seção em lista (Frigobar); `grade`: seção em grade (feature 005). */
+  variante?: VarianteCard;
+  refBotao?: Ref<HTMLButtonElement>;
 }
 
 /**
- * Card compacto: foto pequena, nome, preço, etiquetas, selo e descrição em até 2 linhas
- * (FR-004 da 001; selo: FR-005 da 002).
+ * Card do item. Em linha: foto pequena, nome, descrição em até 2 linhas, preço e seta. Em grade:
+ * foto grande, nome, preço e etiquetas. O selo nunca aparece no card (feature 005, R9).
  */
-export function ItemCard({ item, iconeCategoria, onAbrir }: ItemCardProps) {
+export function ItemCard({
+  item,
+  iconeCategoria,
+  onAbrir,
+  variante = 'grade',
+  refBotao,
+}: ItemCardProps) {
   const idDescricao = `desc-${item.slug}`;
+  const linha = variante === 'linha';
+  const comDescricao = linha && !!item.descricao;
   return (
     <button
+      ref={refBotao}
       type="button"
-      className="card"
+      className={`card card--${variante}`}
       data-slug={item.slug}
       aria-haspopup="dialog"
-      aria-describedby={item.descricao ? idDescricao : undefined}
+      aria-describedby={comDescricao ? idDescricao : undefined}
       onClick={(e) => onAbrir(item.slug, e.currentTarget)}
     >
       {item.foto ? (
-        // O nome já está no card: a miniatura é decorativa para leitores de tela.
-        <Picture src={item.foto} alt="" className="card__foto" sizes="88px" />
+        // O nome já está no card: a foto é decorativa para leitores de tela.
+        <Picture
+          src={item.foto}
+          alt=""
+          className="card__foto"
+          sizes={linha ? '72px' : '(min-width: 720px) 240px, 50vw'}
+        />
       ) : (
         <span className="card__sem-foto" data-testid="sem-foto">
-          <IconeCategoria icone={iconeCategoria} tamanho={28} />
+          <IconeCategoria icone={iconeCategoria} tamanho={linha ? 24 : 36} />
         </span>
       )}
       <span className="card__corpo">
-        <span className="card__topo">
-          <span className="card__nome">{item.nome}</span>
-          {item.preco !== undefined && <span className="preco">{formatarPreco(item.preco)}</span>}
-        </span>
-        {(item.etiquetas.length > 0 || item.seloExibido) && (
-          // Etiquetas e, depois delas, o selo (FR-005). Sem nenhum dos dois, a linha não existe.
-          <span className="card__marcas">
-            <TagList etiquetas={item.etiquetas} inline />
-            {item.seloExibido && <SeloItem selo={item.seloExibido} />}
-          </span>
-        )}
-        {item.descricao && (
+        <span className="card__nome">{item.nome}</span>
+        {comDescricao && (
           <span id={idDescricao} className="card__descricao">
             {item.descricao}
           </span>
         )}
+        {!linha && item.preco !== undefined && (
+          <span className="preco">{formatarPreco(item.preco)}</span>
+        )}
+        {!linha && <TagList etiquetas={item.etiquetas} inline />}
       </span>
+      {linha && item.preco !== undefined && (
+        <span className="preco">{formatarPreco(item.preco)}</span>
+      )}
+      {linha && <ChevronRight className="card__seta" size={16} aria-hidden="true" />}
     </button>
   );
 }

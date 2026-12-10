@@ -11,21 +11,38 @@ import { Footer } from '../../../src/components/Footer';
 import { GeneralInfo } from '../../../src/components/GeneralInfo';
 import { Header } from '../../../src/components/Header';
 import { ItemCard } from '../../../src/components/ItemCard';
-import { ItemDetail } from '../../../src/components/ItemDetail';
+import { ItemDetail, type ItemAberto } from '../../../src/components/ItemDetail';
 import { larguraExibidaSelo } from '../../../src/components/SeloItem';
 import { TagBadge } from '../../../src/components/TagBadge';
-import { atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
+import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
 
-const { site, catalogo } = conteudoPublicado;
+const { site, catalogo, tema } = conteudoPublicado;
 const categorias = categoriasExibidas(atribuirSlugs(catalogo));
+const grupos = agruparPorSecao(categorias, catalogo.secoes, tema.cores);
 const todosItens = categorias.flatMap((c) => c.itens);
 const item = (nome: string) => todosItens.find((i) => i.nome.startsWith(nome))!;
+
+/** Item aberto no detalhe, com a categoria e o grupo (seção) dele. */
+function aberto(nome: string, base = item(nome)): ItemAberto {
+  for (const grupo of grupos) {
+    for (const categoria of grupo.categorias) {
+      if (categoria.itens.some((i) => i.slug === base.slug))
+        return { item: base, categoria, grupo };
+    }
+  }
+  throw new Error(`Item fora do fixture: ${nome}`);
+}
 
 describe('ItemCard', () => {
   it('corta a descrição em 2 linhas e usa miniatura decorativa', () => {
     const { container } = render(
-      <ItemCard item={item('Chocolate 70%')} iconeCategoria="candy" onAbrir={() => {}} />,
+      <ItemCard
+        item={item('Chocolate 70%')}
+        iconeCategoria="candy"
+        onAbrir={() => {}}
+        variante="linha"
+      />,
     );
     expect(container.querySelector('.card__descricao')).toHaveTextContent('Chocolate amargo');
     const comFoto = render(
@@ -56,18 +73,14 @@ describe('ItemCard', () => {
 
 describe('ItemDetail', () => {
   it('mostra foto com alt = nome, descrição completa e aviso de álcool', () => {
-    const { container } = render(
-      <ItemDetail item={item('Cerveja')} iconeCategoria="cup-soda" onFechar={() => {}} />,
-    );
+    const { container } = render(<ItemDetail aberto={aberto('Cerveja')} onFechar={() => {}} />);
     expect(container.querySelector('dialog img')).toHaveAttribute('alt', 'Cerveja long neck');
     expect(screen.getByRole('note')).toHaveTextContent('Venda proibida para menores de 18 anos.');
   });
 
   it('Esc (evento cancel) e o botão Fechar pedem o fechamento', () => {
     const onFechar = vi.fn();
-    const { container } = render(
-      <ItemDetail item={item('Batata')} iconeCategoria="popcorn" onFechar={onFechar} />,
-    );
+    const { container } = render(<ItemDetail aberto={aberto('Batata')} onFechar={onFechar} />);
     fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(onFechar).toHaveBeenCalledTimes(2);
@@ -75,67 +88,49 @@ describe('ItemDetail', () => {
 
   it('não mostra preço no detalhe quando o item não tem preço', () => {
     const { container } = render(
-      <ItemDetail item={item('Mix de castanhas')} iconeCategoria="popcorn" onFechar={() => {}} />,
+      <ItemDetail aberto={aberto('Mix de castanhas')} onFechar={() => {}} />,
     );
     expect(container.querySelector('.preco')).toBeNull();
   });
 
   it('não mostra aviso de álcool para item comum', () => {
-    render(<ItemDetail item={item('Batata')} iconeCategoria="popcorn" onFechar={() => {}} />);
+    render(<ItemDetail aberto={aberto('Batata')} onFechar={() => {}} />);
     expect(screen.queryByRole('note')).toBeNull();
   });
 });
 
-describe('selo do item (feature 002)', () => {
+describe('selo do item (feature 002; regra da 005)', () => {
   const card = (nome: string) =>
     render(<ItemCard item={item(nome)} iconeCategoria="cup-soda" onAbrir={() => {}} />);
+  const detalhe = (nome: string) =>
+    render(<ItemDetail aberto={aberto(nome)} onFechar={() => {}} />).container;
 
-  it('card com selo e sem etiquetas: selo sozinho na linha de marcas, alt = nome do selo', () => {
-    const { container } = card('Água mineral');
-    const marcas = container.querySelector('.card__marcas')!;
-    expect(marcas).not.toBeNull();
-    const selo = within(marcas as HTMLElement).getByRole('img', { name: 'mix24' });
-    expect(selo).toHaveClass('selo');
-    expect(marcas.querySelector('.etiquetas')).toBeNull();
-    expect(screen.getByRole('button', { name: /Água mineral.*mix24/ })).toBeInTheDocument();
+  it('o card nunca mostra selo (a seção identifica a marca)', () => {
+    expect(card('Mix de castanhas').container.querySelector('.selo')).toBeNull();
+    expect(card('Água mineral').container.querySelector('.selo')).toBeNull();
   });
 
-  it('card com etiquetas e selo: o selo vem depois das etiquetas', () => {
-    const { container } = card('Mix de castanhas');
-    const filhos = [...container.querySelector('.card__marcas')!.children];
-    expect(filhos.map((f) => f.className)).toEqual(['etiquetas', 'selo']);
-    expect(filhos[1]).toHaveAttribute('alt', 'Parceiro Dois');
+  it('detalhe: selo diferente do selo da seção aparece junto das etiquetas', () => {
+    const marcas = detalhe('Mix de castanhas').querySelector('.detalhe__marcas') as HTMLElement;
+    expect(within(marcas).getByRole('list', { name: 'Etiquetas' })).toHaveTextContent('Vegano');
+    expect(within(marcas).getByRole('img', { name: 'Parceiro Dois' })).toHaveClass('selo');
   });
 
-  // Nenhum item do fixture fica sem selo e sem etiquetas: a variante é montada aqui.
-  const semMarcas = () => ({ ...item('Chocolate ao leite'), etiquetas: [] });
-
-  it('card sem selo e sem etiquetas não cria linha vazia', () => {
-    const { container } = render(
-      <ItemCard item={semMarcas()} iconeCategoria="candy" onAbrir={() => {}} />,
-    );
-    expect(container.querySelector('.card__marcas')).toBeNull();
-  });
-
-  it('item com selo removido aparece sem selo', () => {
-    const { container } = card('Batata');
+  it('detalhe: o selo da marca da seção não se repete; aviso de álcool mantido', () => {
+    const container = detalhe('Cerveja');
     expect(container.querySelector('.selo')).toBeNull();
-    expect(container.querySelector('.card__marcas .etiquetas')).not.toBeNull();
-  });
-
-  it('detalhe: etiquetas e selo na mesma linha, aviso de álcool mantido', () => {
-    const { container } = render(
-      <ItemDetail item={item('Cerveja')} iconeCategoria="cup-soda" onFechar={() => {}} />,
-    );
-    const marcas = container.querySelector('.detalhe__marcas') as HTMLElement;
-    expect(within(marcas).getByRole('list', { name: 'Etiquetas' })).toHaveTextContent('Alcoólico');
-    expect(within(marcas).getByRole('img', { name: 'mix24' })).toHaveClass('selo');
     expect(within(container).getByRole('note')).toHaveTextContent('Venda proibida');
   });
 
+  it('item com selo removido aparece sem selo', () => {
+    expect(detalhe('Batata').querySelector('.selo')).toBeNull();
+  });
+
+  // Nenhum item do fixture fica sem selo e sem etiquetas: a variante é montada aqui.
   it('detalhe sem selo e sem etiquetas não cria a linha', () => {
+    const semMarcas = { ...item('Chocolate ao leite'), etiquetas: [] };
     const { container } = render(
-      <ItemDetail item={semMarcas()} iconeCategoria="candy" onFechar={() => {}} />,
+      <ItemDetail aberto={aberto('Chocolate ao leite', semMarcas)} onFechar={() => {}} />,
     );
     expect(container.querySelector('.detalhe__marcas')).toBeNull();
   });
@@ -161,7 +156,7 @@ describe('etiquetas novas (feature 002)', () => {
     ['com-gas', 'Com gás'],
     ['cafeina', 'Contém cafeína'],
     ['proteico', 'Proteico'],
-    ['algumas-unidades', 'Só em algumas unidades'],
+    ['algumas-unidades', 'Algumas unidades'],
   ] as const)('%s mostra o rótulo "%s" com ícone decorativo', (id, rotulo) => {
     const { container } = render(<TagBadge etiqueta={id} />);
     const etiqueta = container.querySelector('.etiqueta')!;
@@ -182,7 +177,7 @@ describe('etiquetas novas (feature 002)', () => {
 
   it('etiquetas novas não geram aviso legal', () => {
     const { container } = render(
-      <ItemDetail item={item('Refrigerante')} iconeCategoria="cup-soda" onFechar={() => {}} />,
+      <ItemDetail aberto={aberto('Refrigerante')} onFechar={() => {}} />,
     );
     const lista = within(container).getByRole('list', { name: 'Etiquetas' });
     expect(lista).toHaveTextContent('Zero açúcar');
@@ -251,23 +246,27 @@ describe('GeneralInfo', () => {
 });
 
 describe('Footer', () => {
-  it('exibe o rodapé e some quando vazio', () => {
-    render(<Footer texto="Andrade Hotéis" />);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent('Andrade Hotéis');
-    expect(render(<Footer texto="  " />).container).toBeEmptyDOMElement();
+  it('reúne informações, contatos e rodapé num bloco; some quando os três estão vazios', () => {
+    render(<Footer site={site} />);
+    const rodape = screen.getByRole('contentinfo');
+    expect(within(rodape).getByRole('heading', { name: 'Informações' })).toBeInTheDocument();
+    expect(within(rodape).getByRole('link', { name: 'Conversar no WhatsApp' })).toBeInTheDocument();
+    expect(rodape).toHaveTextContent('Andrade Hotéis');
+    const vazio = { ...site, informacoesGerais: undefined, rodape: '  ', contatos: {} };
+    expect(render(<Footer site={vazio} />).container).toBeEmptyDOMElement();
   });
 });
 
 describe('CategoryNav', () => {
   it('não aparece com uma única categoria exibida (regra decidida pelo App)', () => {
-    const umaCategoria = { selos: catalogo.selos, categorias: catalogo.categorias.slice(0, 1) };
+    const umaCategoria = { ...catalogo, categorias: catalogo.categorias.slice(0, 1) };
     render(<App conteudo={{ ...conteudoPublicado, catalogo: umaCategoria }} modoPreview />);
     expect(screen.queryByRole('navigation', { name: 'Categorias' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 2, name: 'Bebidas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bebidas' })).toBeInTheDocument();
   });
 
   it('um link #cat/<slug> por categoria exibida', () => {
-    render(<CategoryNav categorias={categorias} />);
+    render(<CategoryNav grupos={grupos} />);
     const links = within(screen.getByRole('navigation')).getAllByRole('link');
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
       '#cat/bebidas',
@@ -280,18 +279,20 @@ describe('CategoryNav', () => {
 describe('App', () => {
   it('renderiza categorias, informações, contatos e rodapé do conteúdo', () => {
     render(<App conteudo={conteudoPublicado} modoPreview />);
+    // Bebidas fica dentro da faixa da seção (título h2 da faixa, categoria h3).
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Bebidas',
+      'Conveniência parceira',
       'Snacks',
       'Chocolates',
       'Informações',
       'Fale com a recepção',
     ]);
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Bebidas');
   });
 
   it('com todos os itens ocultos mostra o estado vazio, sem atalhos nem seções', () => {
     const oculto = {
-      selos: catalogo.selos,
+      ...catalogo,
       categorias: catalogo.categorias.map((c) => ({
         ...c,
         itens: c.itens.map((i) => ({ ...i, visivel: false })),

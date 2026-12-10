@@ -43,6 +43,8 @@ if (!local && !urlAuth) {
   CMS.registerWidget('icone', comoWidget(IconControl));
   CMS.registerWidget('identificador', comoWidget(IdentificadorControl));
   CMS.registerWidget('selo', comoWidget(SeloControl));
+  // Mesmo controle, lendo `secoes` do rascunho (opção de campo `lista`, feature 005).
+  CMS.registerWidget('secao', comoWidget(SeloControl));
   for (const arquivo of ['catalogo', 'identidade-visual', 'textos-contatos']) {
     CMS.registerPreviewTemplate(arquivo, PagePreview);
   }

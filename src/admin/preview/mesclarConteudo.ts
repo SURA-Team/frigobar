@@ -37,8 +37,40 @@ const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const hex = (v: unknown, padrao: string) =>
   typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) ? v : padrao;
 
+const cor = (v: unknown): string | undefined =>
+  typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) ? v : undefined;
+const IDS_VALIDOS = /^[a-z0-9]{1,40}$/;
+
 function normalizarCatalogo(dados: Bruto): Catalogo {
+  // Nome repetido gera erro à parte; na pré-visualização a seção aparece mesmo assim.
+  const secoes: Catalogo['secoes'] = lista(dados.secoes)
+    .filter(ehObjeto)
+    .flatMap((secao) => {
+      const id = texto(secao.id);
+      const nome = texto(secao.nome);
+      if (!id || !IDS_VALIDOS.test(id) || !nome) return [];
+      return [
+        {
+          id,
+          nome: nome.trim(),
+          apresentacao: secao.apresentacao === 'lista' ? 'lista' : 'grade',
+          destaque: texto(secao.destaque)?.trim(),
+          titulo: texto(secao.titulo)?.trim(),
+          descricao: texto(secao.descricao)?.trim(),
+          logo: texto(secao.logo),
+          cor: cor(secao.cor),
+          corApoio: cor(secao.corApoio),
+          textoSobreCor:
+            secao.textoSobreCor === 'branco' || secao.textoSobreCor === 'preto'
+              ? secao.textoSobreCor
+              : 'auto',
+          aviso: texto(secao.aviso)?.trim(),
+          selo: texto(secao.selo),
+        } satisfies Catalogo['secoes'][number],
+      ];
+    });
   return {
+    secoes,
     // Selo ainda incompleto (sem id, nome ou imagem) não aparece; o erro é mostrado à parte.
     selos: lista(dados.selos)
       .filter(ehObjeto)
@@ -52,6 +84,9 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
       .filter(ehObjeto)
       .map((categoria) => ({
         nome: texto(categoria.nome) ?? '',
+        nomeCurto: texto(categoria.nomeCurto)?.trim(),
+        descricao: texto(categoria.descricao)?.trim(),
+        secao: texto(categoria.secao),
         icone: ICONE_IDS.includes(categoria.icone as IconeId)
           ? (categoria.icone as IconeId)
           : ICONE_PADRAO,
@@ -75,6 +110,7 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
                 ),
               ],
               selo: texto(item.selo),
+              disponibilidade: texto(item.disponibilidade)?.trim(),
               visivel: item.visivel !== false,
             };
           }),
@@ -157,6 +193,17 @@ export function mesclarConteudo(
 }
 
 const ROTULOS_CAMPO: Record<string, string> = {
+  secoes: 'Seção',
+  apresentacao: 'apresentação',
+  destaque: 'pílula de destaque',
+  titulo: 'título da faixa',
+  cor: 'cor',
+  corApoio: 'cor de apoio',
+  textoSobreCor: 'texto sobre a cor',
+  aviso: 'aviso do detalhe',
+  secao: 'seção',
+  nomeCurto: 'nome curto',
+  disponibilidade: 'disponibilidade',
   selos: 'Selo',
   id: 'identificador',
   imagem: 'imagem',

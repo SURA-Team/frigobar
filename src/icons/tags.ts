@@ -53,7 +53,7 @@ export const ETIQUETAS: Record<EtiquetaId, DefinicaoEtiqueta> = {
   'com-gas': { rotulo: 'Com gás', icone: Bubbles },
   cafeina: { rotulo: 'Contém cafeína', icone: Coffee },
   proteico: { rotulo: 'Proteico', icone: Dumbbell },
-  'algumas-unidades': { rotulo: 'Só em algumas unidades', icone: MapPin },
+  'algumas-unidades': { rotulo: 'Algumas unidades', icone: MapPin },
   festivo: { rotulo: 'Festivo', icone: PartyPopper, cor: 'principal' },
 };
 

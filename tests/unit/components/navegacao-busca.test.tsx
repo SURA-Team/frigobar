@@ -9,11 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
 import { CategoryNav } from '../../../src/components/CategoryNav';
 import { ATRASO_ANUNCIO_MS } from '../../../src/components/ResultadoBusca';
-import { atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
+import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
 
-const { catalogo } = conteudoPublicado;
+const { catalogo, tema } = conteudoPublicado;
 const categorias = categoriasExibidas(atribuirSlugs(catalogo));
+const grupos = agruparPorSecao(categorias, catalogo.secoes, tema.cores);
 
 function medidas(
   el: HTMLElement,
@@ -29,7 +30,7 @@ function medidas(
 }
 
 function montarBarra() {
-  render(<CategoryNav categorias={categorias} />);
+  render(<CategoryNav grupos={grupos} />);
   const nav = screen.getByRole('navigation', { name: 'Categorias' });
   const lista = nav.querySelector('ul')!;
   return { nav, lista };
@@ -42,7 +43,7 @@ async function comMedidas(medida: Record<string, number>) {
   return barra;
 }
 
-describe('CategoryNav — setas e arrasto', () => {
+describe('CategoryNav — esmaecimento, roda e arrasto', () => {
   it('sem overflow: nada escondido', async () => {
     const { nav } = await comMedidas({ scrollWidth: 300, clientWidth: 300, scrollLeft: 0 });
     await waitFor(() => expect(nav).toHaveAttribute('data-depois', 'false'));
@@ -62,18 +63,22 @@ describe('CategoryNav — setas e arrasto', () => {
     });
   });
 
-  it('setas com os nomes do contrato, fora da ordem de Tab, rolando no sentido certo', async () => {
-    const { lista } = await comMedidas({ scrollWidth: 600, clientWidth: 300, scrollLeft: 150 });
-    const scrollBy = vi.fn();
-    lista.scrollBy = scrollBy;
-    const anterior = screen.getByRole('button', { name: 'Categorias anteriores' });
-    const proxima = screen.getByRole('button', { name: 'Próximas categorias' });
-    expect(anterior).toHaveAttribute('tabindex', '-1');
-    expect(proxima).toHaveAttribute('tabindex', '-1');
-    fireEvent.click(proxima);
-    fireEvent.click(anterior);
-    expect(scrollBy.mock.calls[0]![0].left).toBeGreaterThan(0);
-    expect(scrollBy.mock.calls[1]![0].left).toBeLessThan(0);
+  it('sem setas (feature 005, como no Figma)', () => {
+    montarBarra();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('roda do mouse rola na horizontal só enquanto há para onde rolar', async () => {
+    const { lista } = await comMedidas({ scrollWidth: 600, clientWidth: 300, scrollLeft: 100 });
+    const girar = (deltaY: number) =>
+      fireEvent.wheel(lista, { deltaY, deltaX: 0, deltaMode: 0, cancelable: true });
+    expect(girar(120)).toBe(false); // cancelado: a barra rolou, a página não
+    expect(lista.scrollLeft).toBe(220);
+    lista.scrollLeft = 300;
+    expect(girar(120)).toBe(true); // no fim: a página rola normalmente
+    expect(lista.scrollLeft).toBe(300);
+    expect(girar(-50)).toBe(false);
+    expect(lista.scrollLeft).toBe(250);
   });
 
   describe('arrasto', () => {
@@ -162,7 +167,8 @@ describe('App com busca', () => {
   it('formulário de busca com campo rotulado', () => {
     montar();
     expect(screen.getByRole('search', { name: 'Buscar itens' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Buscar itens' })).toBeInTheDocument();
+    // Feature 005: o campo fica sempre à vista, sem lupa para abrir.
+    expect(screen.queryByRole('button', { name: 'Buscar itens' })).toBeNull();
   });
 
   it('"agua" deixa só as duas águas, sob Bebidas, com a contagem no plural', async () => {
@@ -189,34 +195,20 @@ describe('App com busca', () => {
     ).toBeInTheDocument();
     expect(cards()).toEqual([]);
     await usuario.click(screen.getByRole('button', { name: 'Ver todas as categorias' }));
-    expect(titulos()).toEqual(['Bebidas', 'Snacks', 'Chocolates']);
+    expect(titulos()).toEqual(['Conveniência parceira', 'Snacks', 'Chocolates']);
     expect(campo).toHaveValue('');
     expect(campo).toHaveFocus();
   });
 
-  it('Esc com texto limpa e mantém o foco; Esc com o campo vazio fecha a busca', async () => {
-    const { usuario, campo, container } = montar();
-    await usuario.click(screen.getByRole('button', { name: 'Buscar itens' }));
-    const barra = container.querySelector('.barra-topo')!;
-    expect(barra).toHaveAttribute('data-busca-aberta', 'true');
-    expect(campo).toHaveFocus();
+  it('Esc com texto limpa e mantém o foco; Esc com o campo vazio não faz nada', async () => {
+    const { usuario, campo } = montar();
     await usuario.type(campo, 'agua');
     await usuario.keyboard('{Escape}');
     expect(campo).toHaveValue('');
     expect(campo).toHaveFocus();
-    expect(barra).toHaveAttribute('data-busca-aberta', 'true');
     await usuario.keyboard('{Escape}');
-    expect(barra).toHaveAttribute('data-busca-aberta', 'false');
-  });
-
-  it('voltar ("Fechar busca") limpa e fecha', async () => {
-    const { usuario, campo, container } = montar();
-    await usuario.click(screen.getByRole('button', { name: 'Buscar itens' }));
-    await usuario.type(campo, 'agua');
-    await usuario.click(screen.getByRole('button', { name: 'Fechar busca' }));
     expect(campo).toHaveValue('');
-    expect(container.querySelector('.barra-topo')).toHaveAttribute('data-busca-aberta', 'false');
-    expect(titulos()).toEqual(['Bebidas', 'Snacks', 'Chocolates']);
+    expect(screen.queryByRole('button', { name: 'Fechar busca' })).toBeNull();
   });
 
   it('"Limpar busca" só existe com texto, limpa e foca o campo', async () => {
@@ -260,7 +252,7 @@ describe('App com busca', () => {
 
   it('catálogo com uma categoria: busca presente, sem barra de categorias', () => {
     const umaCategoria = {
-      selos: conteudoPublicado.catalogo.selos,
+      ...conteudoPublicado.catalogo,
       categorias: conteudoPublicado.catalogo.categorias.slice(0, 1),
     };
     montar({ ...conteudoPublicado, catalogo: umaCategoria });

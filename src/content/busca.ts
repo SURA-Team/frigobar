@@ -3,9 +3,10 @@
  * já filtrado por `categoriasExibidas`: itens ocultos nunca entram no índice.
  *
  * Regra: um item aparece quando cada palavra da consulta é trecho do texto do item (nome,
- * descrição, rótulos das etiquetas e nome da categoria), ignorando caixa, acentos, cedilha e
- * pontuação. Como o nome da categoria faz parte do texto, buscar a categoria traz todos os
- * itens dela. Preço e selo ficam fora.
+ * descrição, disponibilidade, rótulos das etiquetas, nome e nome curto da categoria e nome da
+ * seção — os três últimos desde a 005), ignorando caixa, acentos, cedilha e pontuação. Como o
+ * nome da categoria faz parte do texto, buscar a categoria traz todos os itens dela. Preço e
+ * selo ficam fora.
  */
 import { ETIQUETAS } from '../icons/tags';
 import { semAcentos, type CategoriaComSlug } from './derive';
@@ -26,15 +27,24 @@ export function termosDaBusca(consulta: string): string[] {
 /** Índice slug do item → texto normalizado. */
 export type IndiceBusca = ReadonlyMap<string, string>;
 
-export function criarIndiceBusca(categorias: CategoriaComSlug[]): IndiceBusca {
+/**
+ * @param nomeDaSecao nome da seção de cada categoria (pelo slug da categoria), quando houver.
+ */
+export function criarIndiceBusca(
+  categorias: CategoriaComSlug[],
+  nomeDaSecao: ReadonlyMap<string, string> = new Map(),
+): IndiceBusca {
   const indice = new Map<string, string>();
   for (const categoria of categorias) {
     for (const item of categoria.itens) {
       const partes = [
         item.nome,
         item.descricao ?? '',
+        item.disponibilidade ?? '',
         ...item.etiquetas.map((id) => ETIQUETAS[id].rotulo),
         categoria.nome,
+        categoria.nomeCurto ?? '',
+        nomeDaSecao.get(categoria.slug) ?? '',
       ];
       indice.set(item.slug, normalizarParaBusca(partes.join(' ')));
     }

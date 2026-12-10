@@ -24,7 +24,7 @@ export const PADROES = {
   ramal: /^\d{1,6}$/,
   urlHttps: /^https:\/\/\S+$/,
   corHex: /^#[0-9A-Fa-f]{6}$/,
-  /** Identificador do selo, gerado pelo painel (widget `identificador`). */
+  /** Identificador do selo ou da seção, gerado pelo painel (widget `identificador`). */
   idSelo: /^[a-z0-9]{1,40}$/,
 } as const;
 
@@ -42,6 +42,8 @@ export const MENSAGENS = {
   corHex: 'Use uma cor no formato #RRGGBB, ex.: #1F3A5F.',
   idSelo:
     'Identificador do selo inválido (use de 1 a 40 letras minúsculas ou números). Remova o selo e cadastre de novo.',
+  idSecao:
+    'Identificador da seção inválido (use de 1 a 40 letras minúsculas ou números). Remova a seção e cadastre de novo.',
 } as const;
 
 /** Todo caminho de mídia no conteúdo é relativo e começa com esta pasta (`public_folder` do CMS). */
@@ -190,6 +192,47 @@ export const seloSchema = z.strictObject({
   imagem: caminhoMidia(PADROES.logo, MENSAGENS.logo),
 });
 
+/** Apresentações possíveis de uma seção (feature 005). */
+export const APRESENTACOES = ['lista', 'grade'] as const;
+/** Cor do texto sobre a cor da seção: automática (contraste) ou escolhida no painel. */
+export const TEXTOS_SOBRE_COR = ['auto', 'branco', 'preto'] as const;
+
+/**
+ * Seção da página (feature 005): agrupa categorias com identidade visual própria (ex.: Frigobar,
+ * MIX 24). As categorias apontam para a seção pelo `id`; ids órfãos são aceitos e ignorados.
+ */
+export const secaoSchema = z.strictObject({
+  id: z.string(MENSAGENS.idSecao).regex(PADROES.idSelo, MENSAGENS.idSecao),
+  nome: z
+    .string('Informe o nome da seção.')
+    .trim()
+    .min(1, 'Informe o nome da seção.')
+    .max(30, 'O nome da seção deve ter até 30 caracteres.'),
+  apresentacao: z
+    .preprocess(
+      (v) => (v === '' || v === null ? undefined : v),
+      z.enum(APRESENTACOES, 'Escolha lista ou grade.').optional(),
+    )
+    .transform((v) => v ?? 'grade'),
+  destaque: textoOpcional(z.string().max(24, 'A pílula de destaque deve ter até 24 caracteres.')),
+  titulo: textoOpcional(z.string().max(60, 'O título da faixa deve ter até 60 caracteres.')),
+  descricao: textoOpcional(
+    z.string().max(200, 'A descrição da faixa deve ter até 200 caracteres.'),
+  ),
+  logo: opcional(caminhoMidia(PADROES.logo, MENSAGENS.logo)),
+  cor: opcional(cor),
+  corApoio: opcional(cor),
+  textoSobreCor: z
+    .preprocess(
+      (v) => (v === '' || v === null ? undefined : v),
+      z.enum(TEXTOS_SOBRE_COR, 'Escolha automático, branco ou preto.').optional(),
+    )
+    .transform((v) => v ?? 'auto'),
+  aviso: textoOpcional(z.string().max(300, 'O aviso do detalhe deve ter até 300 caracteres.')),
+  /** `id` do selo da marca da seção: itens com esse selo não o repetem no detalhe. */
+  selo: opcional(z.string()),
+});
+
 export const itemSchema = z.strictObject({
   nome: z
     .string()
@@ -211,6 +254,10 @@ export const itemSchema = z.strictObject({
    * `selos` (selo removido) é aceito e ignorado na exibição (research R4 da feature 002).
    */
   selo: opcional(z.string()),
+  /** Ex.: "Apenas nas unidades do Rio de Janeiro" (feature 005). */
+  disponibilidade: textoOpcional(
+    z.string().max(200, 'A disponibilidade deve ter até 200 caracteres.'),
+  ),
   visivel: z.boolean().default(true),
 });
 
@@ -220,7 +267,14 @@ export const categoriaSchema = z.strictObject({
     .trim()
     .min(1, 'Informe o nome da categoria.')
     .max(40, 'O nome da categoria deve ter até 40 caracteres.'),
+  /** Texto do chip na barra (feature 005). Ausente = nome. */
+  nomeCurto: textoOpcional(z.string().max(20, 'O nome curto deve ter até 20 caracteres.')),
+  descricao: textoOpcional(
+    z.string().max(200, 'A descrição da categoria deve ter até 200 caracteres.'),
+  ),
   icone: z.enum(ICONE_IDS, 'Escolha um ícone da lista.'),
+  /** `id` da seção (feature 005). Ausente, vazio ou órfão = grupo final sem seção. */
+  secao: opcional(z.string()),
   visivel: z.boolean().default(true),
   itens: z.array(itemSchema).max(80, 'Cada categoria pode ter até 80 itens.').default([]),
 });
@@ -232,6 +286,7 @@ export function normalizarNome(nome: string): string {
 
 export const catalogoSchema = z
   .strictObject({
+    secoes: z.array(secaoSchema).max(10, 'O catálogo pode ter até 10 seções.').default([]),
     selos: z.array(seloSchema).max(10, 'O catálogo pode ter até 10 selos.').default([]),
     categorias: z
       .array(categoriaSchema)
@@ -239,6 +294,31 @@ export const catalogoSchema = z
       .default([]),
   })
   .superRefine((catalogo, ctx) => {
+    const nomesSecao = new Map<string, number>();
+    const idsSecao = new Set<string>();
+    catalogo.secoes.forEach((secao, indice) => {
+      const chave = normalizarNome(secao.nome);
+      const anterior = nomesSecao.get(chave);
+      if (anterior !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['secoes', indice, 'nome'],
+          message: `Já existe uma seção chamada "${catalogo.secoes[anterior]?.nome}". Use outro nome.`,
+        });
+      } else {
+        nomesSecao.set(chave, indice);
+      }
+      if (idsSecao.has(secao.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['secoes', indice, 'id'],
+          message: 'Duas seções com o mesmo identificador; remova uma delas e cadastre de novo.',
+        });
+      } else {
+        idsSecao.add(secao.id);
+      }
+    });
+
     const nomesSelo = new Map<string, number>();
     const idsSelo = new Set<string>();
     catalogo.selos.forEach((selo, indice) => {
@@ -289,6 +369,9 @@ export type Catalogo = z.infer<typeof catalogoSchema>;
 export type Categoria = z.infer<typeof categoriaSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type Selo = z.infer<typeof seloSchema>;
+export type Secao = z.infer<typeof secaoSchema>;
+export type Apresentacao = (typeof APRESENTACOES)[number];
+export type TextoSobreCor = (typeof TEXTOS_SOBRE_COR)[number];
 
 export interface Conteudo {
   site: Site;

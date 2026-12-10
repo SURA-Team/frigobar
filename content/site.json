@@ -1,11 +1,11 @@
 {
   "nomeHotel": "Menu",
   "tituloPagina": "Menu · Andrade Hotéis",
-  "boasVindas": "Seja bem-vindo! Confira os itens disponíveis em nossos hotéis, verifique com a recepção a disponibilidade e valores.",
+  "boasVindas": "Confira os itens disponíveis no hotel. Valores e disponibilidade com a recepção.",
   "logo": "uploads/group-10.png",
   "iconePagina": "uploads/favicon.png",
   "fotoCapa": "uploads/fundo-header-1-cesta.png",
-  "informacoesGerais": "Os itens consumidos são cobrados no check-out.\nEm caso de dúvidas, fale com a recepção.",
+  "informacoesGerais": "Os produtos consumidos do **frigobar** são cobrados no check-out. Os produtos **MIX 24** são comercializados no formato de autoatendimento, com pagamento antecipado, realizado antes da retirada dos produtos.\nEm caso de dúvidas, fale com a recepção.",
   "rodape": "Andrade Hotéis",
   "contatos": {
     "ramal": ""
