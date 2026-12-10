@@ -35,7 +35,7 @@ async function buscar(page: Page, termo: string) {
 test('busca com resultados sem violações de acessibilidade (feature 004)', async ({ page }) => {
   await page.goto('./');
   await buscar(page, 'agua');
-  await expect(page.getByText('2 itens encontrados')).toBeVisible();
+  await expect(page.locator('.busca-contagem')).toHaveText('2 itens encontrados');
   const resultado = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(resultado.violations).toEqual([]);
 });

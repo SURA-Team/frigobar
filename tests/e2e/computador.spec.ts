@@ -53,17 +53,31 @@ test('detalhe do item em janela centralizada de até 560px (feature 005)', async
   await expect(dialogo).toBeHidden();
 });
 
-test.describe('barra de categorias com mouse (feature 004, história 1)', () => {
+test('clicar num chip já o marca como ativo, sem rolar mais (feature 005)', async ({ page }) => {
+  const barra = page.getByRole('navigation', { name: 'Categorias' });
+  for (const nome of ['Snacks', 'Bebidas']) {
+    const chip = barra.getByRole('link', { name: nome });
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-current', 'true');
+  }
+});
+
+test.describe('barra de categorias com mouse (feature 004; sem setas desde a 005)', () => {
   const barra = (page: Page) => page.getByRole('navigation', { name: 'Categorias' });
   const lista = (page: Page) => barra(page).locator('ul');
-  const anterior = (page: Page) => page.getByRole('button', { name: 'Categorias anteriores' });
-  const proxima = (page: Page) => page.getByRole('button', { name: 'Próximas categorias' });
 
   test('em 1280px tudo cabe: sem setas nem esmaecimento', async ({ page }) => {
     await expect(barra(page)).toHaveAttribute('data-antes', 'false');
     await expect(barra(page)).toHaveAttribute('data-depois', 'false');
-    await expect(anterior(page)).toBeHidden();
-    await expect(proxima(page)).toBeHidden();
+    await expect(barra(page).getByRole('button')).toHaveCount(0);
+  });
+
+  test('campo de busca centrado na mesma linha dos chips (feature 005)', async ({ page }) => {
+    const campo = await caixa(page.getByRole('searchbox', { name: 'Buscar itens' }));
+    const chip = await caixa(barra(page).getByRole('link', { name: 'Bebidas' }));
+    expect(Math.abs(campo.y + campo.height / 2 - (chip.y + chip.height / 2))).toBeLessThanOrEqual(
+      1,
+    );
   });
 
   test.describe('janela estreita, sem toque', () => {
@@ -72,15 +86,22 @@ test.describe('barra de categorias com mouse (feature 004, história 1)', () => 
       await page.goto('./');
     });
 
-    test('setas só no lado com categorias escondidas; a da direita leva ao fim', async ({
+    test('a roda do mouse sobre a barra rola as categorias; no fim, a página volta a rolar', async ({
       page,
     }) => {
-      await expect(proxima(page)).toBeVisible();
-      await expect(anterior(page)).toBeHidden();
-      await proxima(page).click();
+      await expect(barra(page).getByRole('button')).toHaveCount(0);
+      const caixaBarra = await caixa(lista(page));
+      await page.mouse.move(
+        caixaBarra.x + caixaBarra.width / 2,
+        caixaBarra.y + caixaBarra.height / 2,
+      );
+      const antes = await page.evaluate(() => window.scrollY);
+      await page.mouse.wheel(0, 2000);
       await expect(barra(page)).toHaveAttribute('data-depois', 'false');
-      await expect(anterior(page)).toBeVisible();
-      await expect(proxima(page)).toBeHidden();
+      await expect(barra(page)).toHaveAttribute('data-antes', 'true');
+      expect(await page.evaluate(() => window.scrollY)).toBe(antes);
+      await page.mouse.wheel(0, 300);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(antes);
       await barra(page).getByRole('link', { name: 'Chocolates' }).click();
       await expect(page).toHaveURL(/#cat\/chocolates$/);
     });

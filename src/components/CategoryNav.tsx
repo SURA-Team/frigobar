@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Fragment,
   useEffect,
@@ -11,12 +10,9 @@ import {
 import { variaveisSecao, type GrupoExibido } from '../content/derive';
 import { IconeCategoria } from './IconeCategoria';
 import { preferirMovimentoReduzido, rolarParaCategoria } from './rolagem';
-import { SETA_ANTERIOR, SETA_PROXIMA } from './textos';
 import { useArrastarParaRolar } from './useArrastarParaRolar';
 import { useRolagemHorizontal } from './useRolagemHorizontal';
 
-/** Área reservada às duas setas: o avanço deixa parte do último atalho à vista (research R4). */
-const AREA_SETAS_PX = 96;
 /** Folga ao trazer o chip ativo para a vista (espaço do esmaecimento e das setas). */
 const FOLGA_ATIVO_PX = 48;
 
@@ -34,8 +30,8 @@ export interface CategoryNavProps {
  * seção antes dos chips dela. O chip da categoria em vista fica preenchido com a cor da seção e a
  * barra rola sozinha até ele. Quem decide se a barra aparece é o `App` (R11 da 004).
  *
- * Com mouse (feature 004): setas nos lados com categorias escondidas e arrastar para rolar. Em
- * qualquer aparelho, a borda cortada fica esmaecida. Setas e esmaecimento são CSS sobre os
+ * Com mouse: arrastar ou girar a roda sobre a barra rola as categorias (as setas da 004 saíram
+ * na 005, como no Figma). Em qualquer aparelho, a borda cortada fica esmaecida, por CSS sobre os
  * atributos `data-*` do `<nav>` (contrato interface-publica.md §5 da 004).
  */
 export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
@@ -78,16 +74,7 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
     }
   }
 
-  function rolar(sentido: 1 | -1) {
-    const el = lista.current;
-    if (!el) return;
-    el.scrollBy({
-      left: sentido * Math.max(el.clientWidth - AREA_SETAS_PX, 1),
-      behavior: preferirMovimentoReduzido() ? 'auto' : 'smooth',
-    });
-  }
-
-  // O atalho que recebe foco pelo teclado fica inteiro, fora da área das setas (FR-008 da 004).
+  // O atalho que recebe foco pelo teclado fica inteiro à vista (FR-008 da 004).
   function aoFocar(evento: FocusEvent<HTMLAnchorElement>) {
     evento.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -101,16 +88,6 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
       data-depois={bool(depois)}
       data-arrastando={bool(arrastando)}
     >
-      {/* Fora da ordem de Tab: cada atalho já é alcançável pelo teclado (FR-008 da 004). */}
-      <button
-        type="button"
-        tabIndex={-1}
-        className="atalhos__seta atalhos__seta--antes"
-        aria-label={SETA_ANTERIOR}
-        onClick={() => rolar(-1)}
-      >
-        <ChevronLeft aria-hidden size={20} />
-      </button>
       <ul className="atalhos__lista" ref={lista}>
         {grupos.map((grupo, indice) => {
           const estilo = variaveisSecao(grupo.cores) as CSSProperties;
@@ -145,15 +122,6 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
           );
         })}
       </ul>
-      <button
-        type="button"
-        tabIndex={-1}
-        className="atalhos__seta atalhos__seta--depois"
-        aria-label={SETA_PROXIMA}
-        onClick={() => rolar(1)}
-      >
-        <ChevronRight aria-hidden size={20} />
-      </button>
     </nav>
   );
 }

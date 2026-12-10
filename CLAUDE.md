@@ -118,6 +118,11 @@ cores, ícones, fotos) são editáveis por administradores.
   `ownerDocument` para funcionar no iframe do CMS). A barra traz o chip à vista com `scrollTo`
   horizontal na lista, nunca `scrollIntoView`.
 - Busca sempre visível (sem lupa); Esc só limpa quando há texto.
+- Barra sem setas (como no Figma): com mouse, arrasto e roda (vertical vira horizontal só enquanto
+  a barra tem para onde rolar). As notas de setas da 004 valem só para o esmaecimento. A linha do
+  chip ativo considera o `scroll-margin-top` da categoria, senão o clique num chip não o acende
+  no computador. No modo largo, a barra tem recuo simétrico para o campo ficar centrado nos chips.
+- Painel local com a 8081 ocupada: `PORT` e `VITE_CMS_PORTA_LOCAL` (ver `docs/configuracao-cms.md`).
 - Detalhe: `<dialog>` em painel na base (estreito) ou janela de 560 px (largo); clique com alvo
   no próprio `<dialog>` (fundo) fecha.
 - `**negrito**` nas informações gerais: `src/content/negrito.ts` gera partes de texto, nunca HTML.

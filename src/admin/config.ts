@@ -112,12 +112,12 @@ function campoSecoes(): CmsField {
       campoCor(
         'cor',
         'Cor da seção',
-        'Opcional. Fundo da faixa, chip ativo da barra e pílula do detalhe. Em branco, usa a cor principal. O texto sobre ela fica preto ou branco automaticamente.',
+        'Opcional. Fundo da faixa, botão da categoria selecionada na barra do topo (ex.: Bebidas), nome da seção na barra e pílula do detalhe do item. Em branco, usa a cor principal. O texto sobre ela fica preto ou branco automaticamente.',
       ),
       campoCor(
         'corApoio',
         'Cor de apoio',
-        'Opcional. Grafismo da faixa e ícones das categorias. Em branco, usa a cor da seção.',
+        'Opcional. Grafismo da faixa (ex.: o laranja da MIX 24), ícones das categorias e borda dos cards ao passar o mouse. Em branco, usa a cor da seção.',
       ),
       campoTexto('aviso', 'Aviso no detalhe do item', 300, {
         multilinha: true,
@@ -276,7 +276,7 @@ export function camposIdentidadeVisual(): CmsField[] {
       name: 'cores',
       label: 'Cores',
       widget: 'paleta',
-      hint: 'Principal: títulos, botões e as etiquetas Novo e Festivo. Destaque: demais etiquetas. O sistema confere o contraste.',
+      hint: 'Principal: títulos, botões e as etiquetas Novo e Festivo. Destaque: demais etiquetas. O sistema confere o contraste. As cores de cada seção (ex.: o vermelho e o laranja da MIX 24) ficam em Catálogo → Seções.',
     } as CmsField,
     {
       name: 'fontes',
@@ -423,7 +423,8 @@ export function colecoes(): CmsCollection[] {
     {
       name: 'identidade-visual',
       label: 'Identidade visual',
-      description: 'Cores e fontes da página. O contraste das cores é conferido automaticamente.',
+      description:
+        'Cores e fontes da página. O contraste das cores é conferido automaticamente. Cores das seções (ex.: MIX 24): em Catálogo → Seções.',
       format: 'json',
       editor: { preview: true },
       files: [
@@ -472,7 +473,9 @@ export function criarConfig({ local, urlAuth }: OpcoesConfig): CmsConfig {
 
   if (local) {
     // decap-server não reproduz rascunhos/Pull Requests: salvar grava direto em content/.
-    config.local_backend = true;
+    // VITE_CMS_PORTA_LOCAL: porta do decap-server quando a 8081 está ocupada (ex.: Expo).
+    const porta = import.meta.env.VITE_CMS_PORTA_LOCAL;
+    config.local_backend = porta ? { url: `http://localhost:${porta}/api/v1` } : true;
     config.publish_mode = 'simple';
   } else {
     config.publish_mode = 'editorial_workflow';

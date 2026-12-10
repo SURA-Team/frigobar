@@ -110,3 +110,10 @@ Subdomínio escolhido: `menu.andradehoteis.com.br` (DNS na KingHost).
 
 `npm run cms:local` abre o painel em `http://localhost:5173/frigobar/admin/` sem login, gravando
 direto em `content/` (sem rascunhos). Veja o [quickstart](../specs/001-pagina-publica-frigobar/quickstart.md).
+
+Se a porta 8081 já estiver ocupada (por exemplo, por um app Expo), rode o servidor do painel em
+outra porta e avise o painel. No PowerShell:
+
+```powershell
+$env:PORT = '8082'; $env:VITE_CMS_PORTA_LOCAL = '8082'; npm run cms:local
+```

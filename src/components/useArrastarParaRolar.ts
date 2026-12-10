@@ -4,7 +4,8 @@ import { useEffect, useState, type RefObject } from 'react';
 export const LIMITE_ARRASTO_PX = 6;
 
 /**
- * Arrastar com o mouse rola a lista na horizontal (research R5 da 004). Toque e caneta ficam
+ * Arrastar com o mouse (research R5 da 004) ou girar a roda sobre ela (feature 005) rola a lista
+ * na horizontal. Toque e caneta ficam
  * com a rolagem nativa. O clique que encerra um arrasto é cancelado, para o arrasto não abrir
  * o atalho em que começou ou terminou.
  */
@@ -58,6 +59,19 @@ export function useArrastarParaRolar(ref: RefObject<HTMLElement | null>): {
 
     const aoArrastarNativo = (e: DragEvent) => e.preventDefault();
 
+    // Roda do mouse (vertical) sobre a barra rola as categorias na horizontal (feature 005, sem
+    // setas). Só enquanto houver para onde rolar naquele sentido; no fim da barra, a página rola.
+    // Trackpad com gesto horizontal e Shift + roda já rolam sozinhos.
+    const aoGirarRoda = (e: WheelEvent) => {
+      if (e.shiftKey || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const passo = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1);
+      const maximo = el.scrollWidth - el.clientWidth;
+      const podeRolar = passo > 0 ? el.scrollLeft < maximo - 1 : el.scrollLeft > 1;
+      if (maximo <= 0 || !podeRolar) return;
+      e.preventDefault();
+      el.scrollLeft += passo;
+    };
+
     el.addEventListener('pointerdown', aoPressionar);
     el.addEventListener('pointermove', aoMover);
     el.addEventListener('pointerup', terminar);
@@ -65,6 +79,7 @@ export function useArrastarParaRolar(ref: RefObject<HTMLElement | null>): {
     el.addEventListener('lostpointercapture', terminar);
     el.addEventListener('click', aoClicar, true);
     el.addEventListener('dragstart', aoArrastarNativo);
+    el.addEventListener('wheel', aoGirarRoda, { passive: false });
     return () => {
       el.removeEventListener('pointerdown', aoPressionar);
       el.removeEventListener('pointermove', aoMover);
@@ -73,6 +88,7 @@ export function useArrastarParaRolar(ref: RefObject<HTMLElement | null>): {
       el.removeEventListener('lostpointercapture', terminar);
       el.removeEventListener('click', aoClicar, true);
       el.removeEventListener('dragstart', aoArrastarNativo);
+      el.removeEventListener('wheel', aoGirarRoda);
     };
   }, [ref]);
 

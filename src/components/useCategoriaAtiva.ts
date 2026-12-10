@@ -3,6 +3,8 @@ import { idCategoria } from './rolagem';
 
 /** Folga abaixo do topo fixo: a categoria vira ativa um pouco antes de encostar nele. */
 const FOLGA_PX = 24;
+/** Tolerância de arredondamento (posições fracionárias depois da rolagem suave). */
+const TOLERANCIA_PX = 2;
 
 /**
  * Categoria no topo da área de leitura (feature 005, research R4): a última cuja borda de cima
@@ -34,7 +36,14 @@ export function useCategoriaAtiva(
       quadro = 0;
       if (!doc || !janela || lista.length === 0) return;
       const topo = doc.querySelector('.barra-topo');
-      const linha = (topo?.getBoundingClientRect().bottom ?? 0) + FOLGA_PX;
+      const primeira = doc.getElementById(idCategoria(lista[0]!));
+      // O atalho rola a categoria até o `scroll-margin-top` dela: essa posição tem de contar como
+      // "em vista", senão o chip só acende depois de rolar mais um pouco (no computador a margem
+      // passava 1 px da linha).
+      const margem = primeira ? parseFloat(janela.getComputedStyle(primeira).scrollMarginTop) : 0;
+      const linha =
+        Math.max((topo?.getBoundingClientRect().bottom ?? 0) + FOLGA_PX, margem || 0) +
+        TOLERANCIA_PX;
       let encontrada = lista[0];
       for (const slug of lista) {
         const secao = doc.getElementById(idCategoria(slug));

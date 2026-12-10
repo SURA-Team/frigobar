@@ -15,8 +15,6 @@ export const LIMPAR_BUSCA = 'Limpar busca';
 export const VER_TODAS = 'Ver todas as categorias';
 
 /** Setas da barra de categorias (feature 004). */
-export const SETA_ANTERIOR = 'Categorias anteriores';
-export const SETA_PROXIMA = 'Próximas categorias';
 
 export function textoContagem(n: number): string {
   return n === 1 ? '1 item encontrado' : `${n} itens encontrados`;

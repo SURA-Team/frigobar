@@ -43,7 +43,7 @@ async function comMedidas(medida: Record<string, number>) {
   return barra;
 }
 
-describe('CategoryNav — setas e arrasto', () => {
+describe('CategoryNav — esmaecimento, roda e arrasto', () => {
   it('sem overflow: nada escondido', async () => {
     const { nav } = await comMedidas({ scrollWidth: 300, clientWidth: 300, scrollLeft: 0 });
     await waitFor(() => expect(nav).toHaveAttribute('data-depois', 'false'));
@@ -63,18 +63,22 @@ describe('CategoryNav — setas e arrasto', () => {
     });
   });
 
-  it('setas com os nomes do contrato, fora da ordem de Tab, rolando no sentido certo', async () => {
-    const { lista } = await comMedidas({ scrollWidth: 600, clientWidth: 300, scrollLeft: 150 });
-    const scrollBy = vi.fn();
-    lista.scrollBy = scrollBy;
-    const anterior = screen.getByRole('button', { name: 'Categorias anteriores' });
-    const proxima = screen.getByRole('button', { name: 'Próximas categorias' });
-    expect(anterior).toHaveAttribute('tabindex', '-1');
-    expect(proxima).toHaveAttribute('tabindex', '-1');
-    fireEvent.click(proxima);
-    fireEvent.click(anterior);
-    expect(scrollBy.mock.calls[0]![0].left).toBeGreaterThan(0);
-    expect(scrollBy.mock.calls[1]![0].left).toBeLessThan(0);
+  it('sem setas (feature 005, como no Figma)', () => {
+    montarBarra();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('roda do mouse rola na horizontal só enquanto há para onde rolar', async () => {
+    const { lista } = await comMedidas({ scrollWidth: 600, clientWidth: 300, scrollLeft: 100 });
+    const girar = (deltaY: number) =>
+      fireEvent.wheel(lista, { deltaY, deltaX: 0, deltaMode: 0, cancelable: true });
+    expect(girar(120)).toBe(false); // cancelado: a barra rolou, a página não
+    expect(lista.scrollLeft).toBe(220);
+    lista.scrollLeft = 300;
+    expect(girar(120)).toBe(true); // no fim: a página rola normalmente
+    expect(lista.scrollLeft).toBe(300);
+    expect(girar(-50)).toBe(false);
+    expect(lista.scrollLeft).toBe(250);
   });
 
   describe('arrasto', () => {

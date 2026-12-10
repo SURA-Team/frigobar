@@ -100,8 +100,12 @@ Campos de cada seção:
 - **Título**, **Descrição** e **Logotipo da faixa**: preencha qualquer um deles para a seção
   ganhar uma faixa colorida no início (ex.: a faixa vermelha da MIX 24). Use o logotipo na
   versão que fica legível sobre a cor da seção (ex.: branco).
-- **Cor da seção** e **Cor de apoio**: fundo da faixa, botão da categoria em vista na barra e
-  pílula do detalhe; a de apoio colore o grafismo da faixa e os ícones das categorias. Em
+- **Cor da seção** e **Cor de apoio**: clique no quadradinho para escolher a cor ou digite o
+  código (ex.: `#E62429`). A cor da seção pinta o fundo da faixa, o botão da categoria
+  selecionada na barra do topo (ex.: *Bebidas* fica vermelho na MIX 24), o nome da seção na
+  barra e a pílula do detalhe do item. A de apoio colore o grafismo da faixa (o laranja da MIX
+  24) e os ícones das categorias. As cores gerais da página (verde da Andrade Hotéis) ficam em
+  **Identidade visual**. Em
   branco, a seção usa a cor principal da identidade visual. O texto sobre a cor fica branco ou
   preto sozinho, o que for legível. Se a cor não tiver contraste com o fundo da página, os textos
   pequenos usam a cor do texto no lugar dela.

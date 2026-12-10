@@ -212,21 +212,17 @@ test('mostra o título da página definido no painel (feature 003, US3)', async 
   await expect(page).toHaveTitle('Menu · Andrade Hotéis');
 });
 
-test('no toque não há setas na barra, mesmo com categorias escondidas (feature 004, SC-007)', async ({
+test('barra sem setas, com esmaecimento na borda cortada (feature 005, como no Figma)', async ({
   page,
 }) => {
   const barra = page.getByRole('navigation', { name: 'Categorias' });
-  // getByRole ignora elementos com display: none; as setas existem no DOM, mas ocultas.
-  const setas = barra.locator('.atalhos__seta');
-  await expect(setas).toHaveCount(2);
-  await expect(setas.first()).toBeHidden();
-  await expect(setas.last()).toBeHidden();
+  await expect(barra.getByRole('button')).toHaveCount(0);
+  await expect(barra).toHaveAttribute('data-depois', 'true');
   await barra.locator('ul').evaluate((el) => {
     el.scrollLeft = el.scrollWidth;
   });
   await expect(barra).toHaveAttribute('data-antes', 'true');
-  await expect(setas.first()).toBeHidden();
-  await expect(setas.last()).toBeHidden();
+  await expect(barra).toHaveAttribute('data-depois', 'false');
 });
 
 test.describe('busca (feature 004, história 2; campo sempre à vista desde a 005)', () => {
@@ -240,7 +236,7 @@ test.describe('busca (feature 004, história 2; campo sempre à vista desde a 00
 
     await campo(page).fill('agua');
     await expect(cards(page)).toHaveCount(2);
-    await expect(page.getByText('2 itens encontrados')).toBeVisible();
+    await expect(page.locator('.busca-contagem')).toHaveText('2 itens encontrados');
     // Na busca, a faixa da seção some.
     await expect(page.locator('.secao__faixa')).toHaveCount(0);
 
