@@ -1,25 +1,41 @@
-import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { ehAlcoolico, type ItemComSlug } from '../content/derive';
+import { ConciergeBell, MapPin, X } from 'lucide-react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import {
+  ehAlcoolico,
+  variaveisSecao,
+  type CategoriaComSlug,
+  type GrupoExibido,
+  type ItemComSlug,
+} from '../content/derive';
 import { formatarPreco } from '../content/format';
-import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
 import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
+import { FECHAR, ROTULO_DISPONIBILIDADE } from './textos';
+
+export interface ItemAberto {
+  item: ItemComSlug;
+  categoria: CategoriaComSlug;
+  grupo: Pick<GrupoExibido, 'secao' | 'cores'>;
+}
 
 export interface ItemDetailProps {
   /** Item aberto; `null` fecha o diálogo. */
-  item: ItemComSlug | null;
-  iconeCategoria: IconeId;
-  /** Pedido de fechamento (botão Fechar, Esc). Quem controla o histórico decide como fechar. */
+  aberto: ItemAberto | null;
+  /** Pedido de fechamento (botão, fundo, Esc). Quem controla o histórico decide como fechar. */
   onFechar: () => void;
 }
 
-/** Detalhe do item em <dialog> nativo (FR-004b). O histórico é controlado por `useItemAberto`. */
-export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) {
+/**
+ * Detalhe do item em <dialog> nativo (FR-004b da 001): painel que sobe da base no celular e
+ * janela centralizada em tela larga (feature 005, R5). O histórico é controlado por
+ * `useItemAberto`.
+ */
+export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const item = aberto?.item ?? null;
 
   useEffect(() => {
     const dialogo = ref.current;
@@ -35,11 +51,13 @@ export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) 
   }, [item]);
 
   const idTitulo = 'detalhe-titulo';
+  const secao = aberto?.grupo.secao;
   return (
     <dialog
       ref={ref}
       className="detalhe"
       aria-labelledby={item ? idTitulo : undefined}
+      style={aberto ? (variaveisSecao(aberto.grupo.cores) as CSSProperties) : undefined}
       onCancel={(e) => {
         // Esc: em vez de fechar direto, segue o mesmo caminho do botão (volta no histórico).
         e.preventDefault();
@@ -49,9 +67,29 @@ export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) 
         // O navegador pode fechar mesmo com preventDefault (Esc repetido); sincroniza o estado.
         if (item) onFechar();
       }}
+      onClick={(e) => {
+        // O conteúdo fica em `.detalhe__painel`: clique no próprio <dialog> é no fundo (R5).
+        if (e.target === e.currentTarget) onFechar();
+      }}
     >
-      {item && (
-        <>
+      {aberto && item && (
+        <div className="detalhe__painel">
+          <span className="detalhe__puxador" aria-hidden="true" />
+          <div className="detalhe__topo">
+            <p className="detalhe__origem">
+              {secao && <span className="pilula pilula--secao">{secao.nome}</span>}
+              <span className="detalhe__categoria">{aberto.categoria.nome}</span>
+            </p>
+            <button
+              type="button"
+              className="detalhe__fechar"
+              aria-label={FECHAR}
+              onClick={onFechar}
+              autoFocus
+            >
+              <X size={18} aria-hidden="true" focusable="false" />
+            </button>
+          </div>
           {item.foto ? (
             <Picture
               src={item.foto}
@@ -62,33 +100,41 @@ export function ItemDetail({ item, iconeCategoria, onFechar }: ItemDetailProps) 
             />
           ) : (
             <div className="detalhe__sem-foto" aria-hidden="true">
-              <IconeCategoria icone={iconeCategoria} tamanho={64} />
+              <IconeCategoria icone={aberto.categoria.icone} tamanho={64} />
             </div>
           )}
-          <div className="detalhe__corpo">
-            <div className="detalhe__topo">
-              <h2 id={idTitulo} className="detalhe__nome">
-                {item.nome}
-              </h2>
-              {item.preco !== undefined && (
-                <span className="preco">{formatarPreco(item.preco)}</span>
-              )}
+          <h2 id={idTitulo} className="detalhe__nome">
+            {item.nome}
+          </h2>
+          {item.preco !== undefined && (
+            <span className="preco detalhe__preco">{formatarPreco(item.preco)}</span>
+          )}
+          {(item.etiquetas.length > 0 || item.seloExibido) && (
+            // Etiquetas à esquerda e selo à direita (FR-006 da 002); o selo só quando não é o
+            // da marca da seção (R9 da 005).
+            <div className="detalhe__marcas">
+              <TagList etiquetas={item.etiquetas} />
+              {item.seloExibido && <SeloItem selo={item.seloExibido} />}
             </div>
-            {(item.etiquetas.length > 0 || item.seloExibido) && (
-              // Etiquetas à esquerda e selo à direita, na mesma linha (FR-006 da 002).
-              <div className="detalhe__marcas">
-                <TagList etiquetas={item.etiquetas} />
-                {item.seloExibido && <SeloItem selo={item.seloExibido} />}
-              </div>
-            )}
-            {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
-            {ehAlcoolico(item) && <AlcoholNotice />}
-            <button type="button" className="botao botao--fechar" onClick={onFechar} autoFocus>
-              <X size={18} aria-hidden="true" focusable="false" />
-              Fechar
-            </button>
-          </div>
-        </>
+          )}
+          {item.disponibilidade && (
+            <div className="detalhe__caixa detalhe__disponibilidade">
+              <MapPin size={20} aria-hidden="true" focusable="false" />
+              <p>
+                <span className="detalhe__rotulo">{ROTULO_DISPONIBILIDADE}</span>
+                <span className="detalhe__valor">{item.disponibilidade}</span>
+              </p>
+            </div>
+          )}
+          {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
+          {ehAlcoolico(item) && <AlcoholNotice />}
+          {secao?.aviso && (
+            <div className="detalhe__caixa detalhe__aviso-secao">
+              <ConciergeBell size={20} aria-hidden="true" focusable="false" />
+              <p>{secao.aviso}</p>
+            </div>
+          )}
+        </div>
       )}
     </dialog>
   );

@@ -217,7 +217,8 @@ apagar um nome obrigatório e conferir o erro.
 - **Seção em grade com só o título**: a faixa aparece só com o título (e descrição, se houver).
 - **Logotipo largo ou alto demais**: cabe numa área máxima de 156 px de largura e 104 px de altura,
   mantendo a proporção.
-- **Cor da seção clara** (ex.: amarelo): texto sobre ela fica preto automaticamente; o rótulo da
+- **Cor da seção**: o texto sobre ela é branco sempre que o contraste atinge 4,5:1; senão, preto
+  ou branco, o de maior contraste. Com cor clara (ex.: amarelo), fica preto; o rótulo da
   seção na barra, se a cor não tiver contraste suficiente com o fundo da página, usa a cor do
   texto.
 - **Sem cor de apoio**: o grafismo da faixa e os ícones das categorias usam a própria cor da seção.
@@ -376,8 +377,10 @@ apagar um nome obrigatório e conferir o erro.
 - A barra de status ("9:41") nas telas do Figma é do celular, não da página.
 - A nota "Snacks, Mercearia, Higiene e Diversos seguem o mesmo padrão" do Figma confirma que todas
   as categorias da MIX 24 usam a grade.
-- A migração do conteúdo (FR-024) usa os textos e cores do Figma (vermelho #E82429, laranja
-  #F37B20) e o logotipo branco da MIX 24 exportado do Figma; depois disso o hotel pode mudar tudo
+- A migração do conteúdo (FR-024) usa os textos e cores do Figma (laranja #F37B20) e o vermelho
+  #E62429, visualmente igual ao #E82429 do Figma: este dá 4,45:1 com texto branco, abaixo do
+  mínimo de 4,5:1, e a página trocaria o texto da faixa, do chip e da pílula para preto. Usa
+  também o logotipo branco da MIX 24 exportado do Figma; depois disso o hotel pode mudar tudo
   pelo painel.
 - O administrador continua usando o mesmo painel e o mesmo fluxo de rascunho/publicação; nenhum
   serviço novo é necessário.

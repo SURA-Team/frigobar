@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   INTERVALO_MS,
   SeloControl,
+  TEXTO_SECAO_REMOVIDA,
   TEXTO_SELO_REMOVIDO,
+  TEXTO_SEM_SECOES,
   TEXTO_SEM_SELOS,
 } from '../../../src/admin/widgets/SeloWidget';
 
@@ -103,5 +105,54 @@ describe('SeloWidget', () => {
     renderizar(undefined, { selos: [] });
     expect(screen.getAllByRole('radio')).toHaveLength(1);
     expect(screen.getByText(TEXTO_SEM_SELOS)).toBeInTheDocument();
+  });
+});
+
+describe('SecaoWidget (feature 005: mesmo controle com lista "secoes")', () => {
+  type Secao = { id?: string; nome?: string };
+  function renderizarSecao(value: string | undefined, secoes: Secao[]) {
+    const onChange = vi.fn();
+    const getEntry = () => ({
+      getIn: (caminho: string[]) =>
+        caminho.join('.') === 'data.secoes' ? { toJS: () => secoes } : undefined,
+    });
+    const field = { get: (chave: string) => (chave === 'lista' ? 'secoes' : undefined) };
+    render(
+      <SeloControl
+        onChange={onChange}
+        getEntry={getEntry}
+        getAsset={() => null}
+        forID="secao"
+        field={field}
+        value={value}
+      />,
+    );
+    return { onChange };
+  }
+
+  it('lista "Nenhuma" e as seções do rascunho, e grava o id escolhido', () => {
+    const { onChange } = renderizarSecao('', [
+      { id: 'frigo001', nome: 'Frigobar' },
+      { id: 'mix24001', nome: 'MIX 24' },
+      { nome: 'Sem id ainda' },
+    ]);
+    screen.getByRole('radiogroup', { name: 'Seção da categoria' });
+    expect(screen.getAllByRole('radio').map((o) => o.textContent)).toEqual([
+      'Nenhuma',
+      'Frigobar',
+      'MIX 24',
+    ]);
+    fireEvent.click(screen.getByRole('radio', { name: 'MIX 24' }));
+    expect(onChange).toHaveBeenLastCalledWith('mix24001');
+  });
+
+  it('seção removida avisa; sem seções orienta onde cadastrar', () => {
+    renderizarSecao('apagada1', [{ id: 'frigo001', nome: 'Frigobar' }]);
+    expect(screen.getByRole('alert')).toHaveTextContent(TEXTO_SECAO_REMOVIDA);
+  });
+
+  it('sem seções cadastradas orienta onde cadastrar', () => {
+    renderizarSecao(undefined, []);
+    expect(screen.getByText(TEXTO_SEM_SECOES)).toBeInTheDocument();
   });
 });

@@ -9,11 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
 import { CategoryNav } from '../../../src/components/CategoryNav';
 import { ATRASO_ANUNCIO_MS } from '../../../src/components/ResultadoBusca';
-import { atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
+import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
 
-const { catalogo } = conteudoPublicado;
+const { catalogo, tema } = conteudoPublicado;
 const categorias = categoriasExibidas(atribuirSlugs(catalogo));
+const grupos = agruparPorSecao(categorias, catalogo.secoes, tema.cores);
 
 function medidas(
   el: HTMLElement,
@@ -29,7 +30,7 @@ function medidas(
 }
 
 function montarBarra() {
-  render(<CategoryNav categorias={categorias} />);
+  render(<CategoryNav grupos={grupos} />);
   const nav = screen.getByRole('navigation', { name: 'Categorias' });
   const lista = nav.querySelector('ul')!;
   return { nav, lista };
@@ -162,7 +163,8 @@ describe('App com busca', () => {
   it('formulário de busca com campo rotulado', () => {
     montar();
     expect(screen.getByRole('search', { name: 'Buscar itens' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Buscar itens' })).toBeInTheDocument();
+    // Feature 005: o campo fica sempre à vista, sem lupa para abrir.
+    expect(screen.queryByRole('button', { name: 'Buscar itens' })).toBeNull();
   });
 
   it('"agua" deixa só as duas águas, sob Bebidas, com a contagem no plural', async () => {
@@ -189,34 +191,20 @@ describe('App com busca', () => {
     ).toBeInTheDocument();
     expect(cards()).toEqual([]);
     await usuario.click(screen.getByRole('button', { name: 'Ver todas as categorias' }));
-    expect(titulos()).toEqual(['Bebidas', 'Snacks', 'Chocolates']);
+    expect(titulos()).toEqual(['Conveniência parceira', 'Snacks', 'Chocolates']);
     expect(campo).toHaveValue('');
     expect(campo).toHaveFocus();
   });
 
-  it('Esc com texto limpa e mantém o foco; Esc com o campo vazio fecha a busca', async () => {
-    const { usuario, campo, container } = montar();
-    await usuario.click(screen.getByRole('button', { name: 'Buscar itens' }));
-    const barra = container.querySelector('.barra-topo')!;
-    expect(barra).toHaveAttribute('data-busca-aberta', 'true');
-    expect(campo).toHaveFocus();
+  it('Esc com texto limpa e mantém o foco; Esc com o campo vazio não faz nada', async () => {
+    const { usuario, campo } = montar();
     await usuario.type(campo, 'agua');
     await usuario.keyboard('{Escape}');
     expect(campo).toHaveValue('');
     expect(campo).toHaveFocus();
-    expect(barra).toHaveAttribute('data-busca-aberta', 'true');
     await usuario.keyboard('{Escape}');
-    expect(barra).toHaveAttribute('data-busca-aberta', 'false');
-  });
-
-  it('voltar ("Fechar busca") limpa e fecha', async () => {
-    const { usuario, campo, container } = montar();
-    await usuario.click(screen.getByRole('button', { name: 'Buscar itens' }));
-    await usuario.type(campo, 'agua');
-    await usuario.click(screen.getByRole('button', { name: 'Fechar busca' }));
     expect(campo).toHaveValue('');
-    expect(container.querySelector('.barra-topo')).toHaveAttribute('data-busca-aberta', 'false');
-    expect(titulos()).toEqual(['Bebidas', 'Snacks', 'Chocolates']);
+    expect(screen.queryByRole('button', { name: 'Fechar busca' })).toBeNull();
   });
 
   it('"Limpar busca" só existe com texto, limpa e foca o campo', async () => {
@@ -260,7 +248,7 @@ describe('App com busca', () => {
 
   it('catálogo com uma categoria: busca presente, sem barra de categorias', () => {
     const umaCategoria = {
-      selos: conteudoPublicado.catalogo.selos,
+      ...conteudoPublicado.catalogo,
       categorias: conteudoPublicado.catalogo.categorias.slice(0, 1),
     };
     montar({ ...conteudoPublicado, catalogo: umaCategoria });

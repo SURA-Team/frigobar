@@ -54,8 +54,90 @@ function campoTexto(
   } as CmsField;
 }
 
+/** Campo de cor da seção: seletor do Decap, gravado como #RRGGBB (feature 005). */
+function campoCor(nome: string, rotulo: string, dica: string): CmsField {
+  return {
+    name: nome,
+    label: rotulo,
+    widget: 'color',
+    required: false,
+    allowInput: true,
+    pattern: [PADROES.corHex, MENSAGENS.corHex],
+    hint: dica,
+  } as CmsField;
+}
+
+/** Lista "Seções" (feature 005): zonas da página com identidade visual própria. */
+function campoSecoes(): CmsField {
+  return {
+    name: 'secoes',
+    label: 'Seções',
+    label_singular: 'seção',
+    widget: 'list',
+    summary: '{{fields.nome}} ({{fields.apresentacao}})',
+    max: 10,
+    collapsed: true,
+    required: false,
+    hint: 'Partes da página, na ordem em que aparecem (ex.: Frigobar, MIX 24). Arraste para mudar a ordem e escolha a seção em cada categoria.',
+    fields: [
+      { name: 'id', label: 'Identificador', widget: 'identificador' } as CmsField,
+      campoTexto('nome', 'Nome da seção', 30, {
+        obrigatorio: true,
+        hint: 'Aparece na barra de categorias e no detalhe do item. Ex.: MIX 24',
+      }),
+      {
+        name: 'apresentacao',
+        label: 'Apresentação',
+        widget: 'select',
+        default: 'grade',
+        required: false,
+        options: [
+          { value: 'lista', label: 'Lista (bloco destacado, um item por linha, com preço)' },
+          { value: 'grade', label: 'Grade (duas colunas com fotos grandes)' },
+        ],
+        hint: 'Na grade, cada categoria mostra 6 itens e o botão "Ver os N itens".',
+      } as CmsField,
+      campoTexto('destaque', 'Pílula de destaque', 24, {
+        hint: 'Opcional. Aparece ao lado do título das categorias em lista. Ex.: No seu quarto',
+      }),
+      campoTexto('titulo', 'Título da faixa', 60, {
+        hint: 'Opcional. Com título, descrição ou logotipo, a seção ganha uma faixa colorida no início. Ex.: Conveniência MIX 24',
+      }),
+      campoTexto('descricao', 'Descrição da faixa', 200, { multilinha: true }),
+      campoImagem('logo', 'Logotipo da faixa', {
+        logo: true,
+        required: false,
+        hint: 'Opcional. JPEG, PNG, WebP ou SVG; de preferência na versão que aparece sobre a cor da seção (ex.: branca).',
+      }),
+      campoCor(
+        'cor',
+        'Cor da seção',
+        'Opcional. Fundo da faixa, chip ativo da barra e pílula do detalhe. Em branco, usa a cor principal. O texto sobre ela fica preto ou branco automaticamente.',
+      ),
+      campoCor(
+        'corApoio',
+        'Cor de apoio',
+        'Opcional. Grafismo da faixa e ícones das categorias. Em branco, usa a cor da seção.',
+      ),
+      campoTexto('aviso', 'Aviso no detalhe do item', 300, {
+        multilinha: true,
+        hint: 'Opcional. Aparece no fim do detalhe de todos os itens da seção. Ex.: Valores e disponibilidade: consulte a recepção.',
+      }),
+      {
+        name: 'selo',
+        label: 'Selo da marca',
+        widget: 'selo',
+        required: false,
+        default: '',
+        hint: 'Opcional. Itens desta seção com este selo não repetem o selo no detalhe (a seção já mostra a marca).',
+      } as CmsField,
+    ],
+  } as CmsField;
+}
+
 export function camposCatalogo(): CmsField[] {
   return [
+    campoSecoes(),
     {
       // Antes de "Categorias": o selo é cadastrado aqui e escolhido em cada item (feature 002).
       name: 'selos',
@@ -92,6 +174,22 @@ export function camposCatalogo(): CmsField[] {
           obrigatorio: true,
           hint: 'Ex.: Bebidas, Snacks, Chocolates. Não repita nomes.',
         }),
+        campoTexto('nomeCurto', 'Nome curto', 20, {
+          hint: 'Opcional. Usado no botão da barra de categorias. Em branco, usa o nome. Ex.: Bebidas',
+        }),
+        {
+          name: 'secao',
+          label: 'Seção',
+          widget: 'secao',
+          lista: 'secoes',
+          required: false,
+          default: '',
+          hint: 'Parte da página onde a categoria aparece. Nenhuma = no fim, sem faixa.',
+        } as CmsField,
+        campoTexto('descricao', 'Descrição', 200, {
+          multilinha: true,
+          hint: 'Opcional. Aparece abaixo do nome da categoria. Ex.: Itens que já estão no frigobar do seu quarto.',
+        }),
         {
           name: 'icone',
           label: 'Ícone',
@@ -121,7 +219,11 @@ export function camposCatalogo(): CmsField[] {
             }),
             campoTexto('descricao', 'Descrição', 500, {
               multilinha: true,
-              hint: 'Opcional. Aparece em até 2 linhas na lista e completa ao tocar no item.',
+              hint: 'Opcional. Nas seções em lista aparece em até 2 linhas; completa ao tocar no item.',
+            }),
+            campoTexto('disponibilidade', 'Disponibilidade', 200, {
+              multilinha: true,
+              hint: 'Opcional. Aparece numa caixa no detalhe do item. Ex.: Apenas nas unidades do Rio de Janeiro',
             }),
             {
               name: 'preco',
@@ -242,7 +344,7 @@ export function camposTextosContatos(): CmsField[] {
     }),
     campoTexto('informacoesGerais', 'Informações gerais', 2000, {
       multilinha: true,
-      hint: 'Ex.: forma de cobrança, observações. As quebras de linha são mantidas.',
+      hint: 'Ex.: forma de cobrança, observações. As quebras de linha são mantidas. Para negrito, use dois asteriscos: **frigobar**.',
     }),
     campoTexto('rodape', 'Rodapé', 200),
     {
@@ -306,7 +408,7 @@ export function colecoes(): CmsCollection[] {
     {
       name: 'catalogo',
       label: 'Catálogo',
-      description: 'Selos, categorias e itens do frigobar, com preços, fotos e etiquetas.',
+      description: 'Seções, selos, categorias e itens do frigobar, com preços, fotos e etiquetas.',
       format: 'json',
       editor: { preview: true },
       files: [

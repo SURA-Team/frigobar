@@ -133,6 +133,19 @@ Dois campos opcionais, editados em **Textos e contatos**:
 
 Detalhes e decisões: [../../002-selo-etiquetas-itens/contracts/content-files.md](../../002-selo-etiquetas-itens/contracts/content-files.md).
 
+### Seções, nome curto e disponibilidade (feature 005)
+
+- `secoes` é opcional (padrão `[]`), com até 10 seções, na ordem de exibição. Cada seção tem
+  `id` (gerado pelo painel, único), `nome` (1–30, único), `apresentacao` (`lista` ou `grade`,
+  padrão `grade`) e, opcionais, `destaque` (≤ 24), `titulo` (≤ 60), `descricao` (≤ 200), `logo`
+  (`uploads/...`, JPEG/PNG/WebP/SVG), `cor` e `corApoio` (`#RRGGBB`), `aviso` (≤ 300) e `selo`
+  (id do selo da marca).
+- Na categoria: `nomeCurto` (≤ 20), `secao` (id; órfão é aceito e vai para o grupo final) e
+  `descricao` (≤ 200). No item: `disponibilidade` (≤ 200).
+- `informacoesGerais` (site) aceita `**negrito**`.
+
+Detalhes e decisões: [../../005-novo-visual-secoes/contracts/content-files.md](../../005-novo-visual-secoes/contracts/content-files.md).
+
 ## Garantias do contrato
 
 1. Conteúdo que não passa no schema **nunca** é publicado: o build falha e o GitHub Pages

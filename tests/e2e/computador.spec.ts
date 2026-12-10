@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./');
 });
 
-test('itens em grade de 3 colunas, com cards da mesma linha alinhados', async ({ page }) => {
+test('itens em grade de várias colunas, com cards da mesma linha alinhados', async ({ page }) => {
   const cards = page.locator('[id="cat/bebidas"] .card');
   // 5 itens visíveis no fixture (feature 002): confere a primeira linha da grade.
   await expect(cards).toHaveCount(5);
@@ -19,8 +19,6 @@ test('itens em grade de 3 colunas, com cards da mesma linha alinhados', async ({
   expect(c!.y).toBe(a!.y);
   expect(b!.x).toBeGreaterThan(a!.x + a!.width);
   expect(b!.height).toBe(a!.height);
-  // 3 colunas: o 4º card começa a linha seguinte.
-  expect((await caixa(cards.nth(3))).y).toBeGreaterThan(a!.y + a!.height);
 });
 
 test('conteúdo com largura máxima e sem rolagem horizontal', async ({ page }) => {
@@ -37,14 +35,16 @@ test('informações gerais ao lado dos contatos', async ({ page }) => {
   expect(contatos.x).toBeGreaterThan(info.x + info.width);
 });
 
-test('detalhe do item com a foto ao lado do texto', async ({ page }) => {
+test('detalhe do item em janela centralizada de até 560px (feature 005)', async ({ page }) => {
   await page.getByRole('button', { name: /Cerveja long neck/ }).click();
   const dialogo = page.locator('dialog.detalhe');
   await expect(dialogo).toBeVisible();
+  const janela = await caixa(dialogo);
+  expect(janela.width).toBeLessThanOrEqual(560);
+  expect(Math.abs(janela.x + janela.width / 2 - 640)).toBeLessThanOrEqual(2);
   const foto = await caixa(dialogo.locator('img.detalhe__foto'));
   const titulo = await caixa(dialogo.getByRole('heading', { name: 'Cerveja long neck' }));
-  expect(titulo.x).toBeGreaterThan(foto.x + foto.width);
-  expect(titulo.y).toBeLessThan(foto.y + foto.height);
+  expect(titulo.y).toBeGreaterThanOrEqual(foto.y + foto.height);
   await page.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
 });
@@ -82,15 +82,16 @@ test.describe('barra de categorias com mouse (feature 004, história 1)', () => 
     });
 
     test('arrastar rola a barra sem abrir a categoria', async ({ page }) => {
-      const snacks = await caixa(barra(page).getByRole('link', { name: 'Snacks' }));
-      const x = snacks.x + snacks.width / 2;
-      const y = snacks.y + snacks.height / 2;
+      // Bebidas: primeiro chip, longe da seta da direita (feature 005: rótulos e divisores).
+      const bebidas = await caixa(barra(page).getByRole('link', { name: 'Bebidas' }));
+      const x = bebidas.x + bebidas.width / 2;
+      const y = bebidas.y + bebidas.height / 2;
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x - 120, y, { steps: 10 });
       await page.mouse.up();
       expect(await lista(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-      await expect(page).not.toHaveURL(/#cat\/snacks$/);
+      await expect(page).not.toHaveURL(/#cat\/bebidas$/);
     });
   });
 });
@@ -110,19 +111,15 @@ test.describe('busca no computador (feature 004, histórias 2 e 3)', () => {
     await expect(page.locator('main .card')).toHaveCount(2);
   });
 
-  test('abrir ou fechar a busca em tela estreita não esconde nada ao alargar (análise F1)', async ({
+  test('em tela estreita o campo também fica à vista, acima dos chips (feature 005)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.getByRole('button', { name: 'Buscar itens' }).click();
-    await page.setViewportSize({ width: 1280, height: 800 });
     await expect(campo(page)).toBeVisible();
     await expect(barra(page)).toBeVisible();
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.getByRole('button', { name: 'Fechar busca' }).click();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(campo(page)).toBeVisible();
-    await expect(barra(page)).toBeVisible();
+    const c = await caixa(campo(page));
+    const b = await caixa(barra(page));
+    expect(b.y).toBeGreaterThanOrEqual(c.y + c.height);
   });
 
   test('busca por categoria: barra só com as categorias que têm resultado', async ({ page }) => {

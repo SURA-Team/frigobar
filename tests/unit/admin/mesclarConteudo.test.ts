@@ -145,4 +145,40 @@ describe('ícone e título no rascunho (feature 003)', () => {
     expect(site.tituloPagina).toBeUndefined();
     expect(site.iconePagina).toBeUndefined();
   });
+
+  it('seções do rascunho (feature 005): só com id válido e nome; cor inválida vira ausente', () => {
+    const rascunho = {
+      secoes: [
+        { id: 'frigo001', nome: ' Frigobar ', apresentacao: 'lista', destaque: 'No seu quarto' },
+        { id: 'mix24001', nome: 'MIX 24', apresentacao: 'x', cor: 'vermelho', corApoio: '#F37B20' },
+        { id: '', nome: 'Sem id' },
+        { id: 'semnome1', nome: '' },
+      ],
+      categorias: [
+        {
+          nome: 'Bebidas',
+          nomeCurto: 'Beb',
+          secao: 'mix24001',
+          descricao: 'No quarto',
+          icone: 'cup-soda',
+          itens: [{ nome: 'Chá', disponibilidade: 'Só no Rio' }],
+        },
+      ],
+    };
+    const { catalogo } = mesclarConteudo(conteudoPublicado, rascunho, 'catalogo');
+    expect(catalogo.secoes.map((s) => s.id)).toEqual(['frigo001', 'mix24001']);
+    expect(catalogo.secoes[0]).toMatchObject({
+      nome: 'Frigobar',
+      apresentacao: 'lista',
+      destaque: 'No seu quarto',
+    });
+    expect(catalogo.secoes[1]).toMatchObject({ apresentacao: 'grade', corApoio: '#F37B20' });
+    expect(catalogo.secoes[1]!.cor).toBeUndefined();
+    expect(catalogo.categorias[0]).toMatchObject({
+      nomeCurto: 'Beb',
+      secao: 'mix24001',
+      descricao: 'No quarto',
+    });
+    expect(catalogo.categorias[0]!.itens[0]!.disponibilidade).toBe('Só no Rio');
+  });
 });

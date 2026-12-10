@@ -54,23 +54,73 @@ preciso saber programar.
      - *Com gás*: bebidas gaseificadas (ex.: água com gás).
      - *Contém cafeína*: refrigerantes de cola, energéticos, chá mate.
      - *Proteico*: itens ricos em proteína (ex.: Bebida Whey).
-     - *Só em algumas unidades*: itens que não estão em todos os hotéis da rede, como o Chá Matte
-       Leão e o Biscoito Globo, no Rio, e o protetor solar.
-   - **Selo**: escolha o logotipo do parceiro que aparece no item, ou *Nenhum*. Cada item tem no
-     máximo um selo. Veja "Selos de parceiros", abaixo.
+     - *Algumas unidades*: itens que não estão em todos os hotéis da rede, como o Chá Matte
+       Leão e o Biscoito Globo, no Rio, e o protetor solar. Diga onde há o item no campo
+       **Disponibilidade**, abaixo.
+   - **Disponibilidade**: opcional, até 200 caracteres. Aparece numa caixa própria quando o
+     hóspede abre o item. Ex.: `Apenas nas unidades do Rio de Janeiro`.
+   - **Selo**: escolha o logotipo do parceiro, ou *Nenhum*. Cada item tem no máximo um selo. Veja
+     "Selos de parceiros", abaixo.
 4. Confira a pré-visualização à direita.
 5. Clique em **Salvar**. Isso cria o rascunho.
 
 Para **mudar a ordem** de categorias ou itens, arraste pelo ícone ☰.
 
+Em cada **categoria** também dá para preencher:
+
+- **Nome curto** (até 20 caracteres): o que aparece no botão da barra de categorias, no topo.
+  Ex.: categoria *Bebidas não alcoólicas*, nome curto *Bebidas*. Em branco, usa o nome.
+- **Seção**: a parte da página onde a categoria aparece (ex.: *Frigobar* ou *MIX 24*). Veja
+  "Seções da página", abaixo. Sem seção, a categoria vai para o fim da página.
+- **Descrição** (até 200 caracteres): uma frase logo abaixo do título da categoria. Ex.: `Itens
+  que já estão no frigobar do seu quarto.`
+
 > 📷 *Espaço para captura de tela: edição de um item com a pré-visualização.*
+
+---
+
+## Seções da página
+
+A página é dividida em **seções**, cada uma com a sua cara: hoje, *Frigobar* (o que já está no
+quarto) e *MIX 24* (a loja de conveniência parceira). As seções ficam no topo de **Catálogo** →
+**Catálogo do frigobar**, em **Seções** (até 10). A ordem da lista é a ordem na página: arraste
+pelo ícone ☰ para mudar.
+
+Campos de cada seção:
+
+- **Nome da seção** (obrigatório, até 30 caracteres): aparece na barra de categorias e na
+  pílula colorida do detalhe do item. Ex.: `MIX 24`.
+- **Apresentação**:
+  - *Lista*: bloco em destaque, um item por linha, com foto, nome, descrição e preço. Bom para
+    poucos itens (ex.: o Frigobar).
+  - *Grade*: duas colunas de fotos grandes. Cada categoria mostra 6 itens e o botão "Ver os N
+    itens"; na busca, todos aparecem.
+- **Pílula de destaque** (até 24 caracteres): etiqueta ao lado do título das categorias em lista.
+  Ex.: `No seu quarto`.
+- **Título**, **Descrição** e **Logotipo da faixa**: preencha qualquer um deles para a seção
+  ganhar uma faixa colorida no início (ex.: a faixa vermelha da MIX 24). Use o logotipo na
+  versão que fica legível sobre a cor da seção (ex.: branco).
+- **Cor da seção** e **Cor de apoio**: fundo da faixa, botão da categoria em vista na barra e
+  pílula do detalhe; a de apoio colore o grafismo da faixa e os ícones das categorias. Em
+  branco, a seção usa a cor principal da identidade visual. O texto sobre a cor fica branco ou
+  preto sozinho, o que for legível. Se a cor não tiver contraste com o fundo da página, os textos
+  pequenos usam a cor do texto no lugar dela.
+- **Aviso no detalhe do item** (até 300 caracteres): caixa no fim do detalhe de todos os itens da
+  seção. Ex.: `Valores e disponibilidade: consulte a recepção.`
+- **Selo da marca**: o selo cadastrado em "Selos" que representa a seção (ex.: o da *mix24*).
+  Itens da seção com esse selo não o repetem no detalhe, porque a seção já mostra a marca.
+
+Depois, abra cada categoria e escolha a **Seção** dela. Se uma seção for apagada, as categorias
+dela vão para o fim da página e o campo *Seção* mostra "Seção removida — escolha outra ou
+Nenhuma"; a publicação continua funcionando.
 
 ---
 
 ## Selos de parceiros
 
-O selo é uma imagem pequena (ex.: o logotipo da *mix24*) que aparece no item, abaixo do nome na
-lista e à direita das etiquetas quando o hóspede abre o item.
+O selo é uma imagem pequena (ex.: o logotipo da *mix24*). Ele aparece só quando o hóspede abre o
+item, à direita das etiquetas, e só se for diferente do **selo da marca** da seção do item (veja
+"Seções da página"). Os cards da lista não mostram selo.
 
 **Cadastrar um selo** (até 10):
 
@@ -129,12 +179,11 @@ caracteres, uma linha só). Exemplo: `Menu · Andrade Hotéis`. Em branco, o tí
 
 ## Busca na página
 
-O hóspede pode buscar itens digitando no campo do topo da página. No celular, o campo abre pela
-lupa ao lado das categorias; no computador, fica sempre aberto. Não há nada a configurar: a busca
-usa o que já está publicado.
+O hóspede pode buscar itens digitando no campo do topo da página, sempre à vista no celular e no
+computador. Não há nada a configurar: a busca usa o que já está publicado.
 
-A busca procura no **nome** e na **descrição** do item, nas **etiquetas** (ex.: "Sem glúten") e
-no **nome da categoria**. Acentos e maiúsculas não importam: "agua" encontra "Água". Buscar o nome
+A busca procura no **nome**, na **descrição** e na **disponibilidade** do item, nas **etiquetas**
+(ex.: "Sem glúten"), no **nome** e no **nome curto** da categoria e no **nome da seção**. Acentos e maiúsculas não importam: "agua" encontra "Água". Buscar o nome
 de uma categoria mostra todos os itens dela. Preço e selo não entram na busca, e itens ocultos
 nunca aparecem.
 
@@ -194,6 +243,8 @@ cima do seu rascunho, abra o rascunho no GitHub (link *Ver no GitHub* no painel)
 - Não repita nomes de categoria.
 - Fotos: horizontais, fundo limpo, boa luz, até 10 MB.
 - O QR code dos quartos **não muda** quando você altera itens ou preços.
+- Em **Informações gerais** (Dados do hotel), destaque palavras em negrito com dois asteriscos:
+  `**frigobar**` aparece como **frigobar**.
 
 ## Precisa de ajuda?
 

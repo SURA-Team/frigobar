@@ -21,7 +21,7 @@ que é atualizado junto com o schema.
       "titulo": "Conveniência MIX 24",
       "descricao": "Bebidas, snacks, higiene e mais. Consulte disponibilidade e valores na recepção.",
       "logo": "uploads/mix24-logo-branco.svg",
-      "cor": "#E82429",
+      "cor": "#E62429",
       "corApoio": "#F37B20",
       "aviso": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out.",
       "selo": "wu7lucaf"

@@ -28,7 +28,7 @@ decisões de produto foram respondidas pelo usuário (ver Esclarecimentos da spe
 
 - **Decisão**: `derive.ts` resolve, para cada seção, `cor` (padrão: principal do tema), `corApoio`
   (padrão: a própria `cor`; para o grupo sem seção, a secundária do tema), `corSobre` (preto ou
-  branco por `melhorTextoSobre`) e `corRotulo` (a `cor` se tiver contraste ≥ 4,5:1 com o fundo do
+  branco: branco sempre que atinge 4,5:1, como nas faixas do Figma; senão, o de maior contraste) e `corRotulo` (a `cor` se tiver contraste ≥ 4,5:1 com o fundo do
   tema, senão a cor do texto). O componente aplica como `style` com `--cor-secao`,
   `--cor-secao-apoio`, `--cor-sobre-secao` e `--cor-secao-rotulo` no contêiner da seção, no chip e
   na pílula do detalhe.
@@ -108,10 +108,15 @@ decisões de produto foram respondidas pelo usuário (ver Esclarecimentos da spe
 ## R12. Migração do conteúdo publicado
 
 - **Decisão**: editar `content/catalog.json` e `content/site.json` no próprio PR (FR-024): seções
-  `frigobar` (lista, pílula "No seu quarto") e `mix24` (grade, `#E82429`/`#F37B20`, logotipo
+  `frigobar` (lista, pílula "No seu quarto") e `mix24` (grade, `#E62429`/`#F37B20`, logotipo
   branco, título "Conveniência MIX 24", descrição e aviso do Figma, selo da marca = selo MIX24
   existente); `secao` em cada categoria; nomes curtos ("Bebidas", "Alcoólicas"...); descrição da
   categoria Frigobar; descrição "Apenas nas unidades do Rio de Janeiro" movida para
   `disponibilidade`; boas-vindas e informações com os textos do Figma.
+- **Vermelho**: o `#E82429` do Figma com texto branco dá 4,45:1, abaixo do AA (4,5:1) para o
+  texto pequeno da faixa, do chip e da pílula; com ele a página trocaria o texto para preto. A
+  migração usa `#E62429` (2 unidades a menos no canal vermelho, diferença imperceptível), que dá
+  4,52:1 e mantém o texto branco do Figma. O hotel pode voltar ao `#E82429` pelo painel; o texto
+  fica preto automaticamente.
 - **Por quê**: o visual depende das seções; publicar sem migrar mostraria tudo no grupo genérico.
   Depois do merge, o hotel muda tudo pelo painel.

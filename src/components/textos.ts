@@ -12,7 +12,6 @@ export const CATALOGO_VAZIO = 'No momento não há itens disponíveis. Fale com 
 export const ROTULO_BUSCA = 'Buscar itens';
 export const DICA_BUSCA = 'Buscar itens ou categorias';
 export const LIMPAR_BUSCA = 'Limpar busca';
-export const FECHAR_BUSCA = 'Fechar busca';
 export const VER_TODAS = 'Ver todas as categorias';
 
 /** Setas da barra de categorias (feature 004). */
@@ -26,4 +25,21 @@ export function textoContagem(n: number): string {
 /** `termo` como o hóspede digitou, sem as pontas em branco. */
 export function textoSemResultado(termo: string): string {
   return `Nenhum item encontrado para “${termo}”. Confira a grafia ou veja todas as categorias.`;
+}
+
+/** Título do bloco final (feature 005; antes ficava no componente). */
+export const TITULO_INFORMACOES = 'Informações';
+
+/** Detalhe do item (feature 005). */
+export const ROTULO_DISPONIBILIDADE = 'Disponibilidade';
+export const FECHAR = 'Fechar';
+
+/** Contagem ao lado do título da categoria em grade (feature 005). */
+export function textoQuantidade(n: number): string {
+  return n === 1 ? '1 item' : `${n} itens`;
+}
+
+/** Botão que revela os itens além dos primeiros da grade (feature 005). */
+export function textoVerTodos(n: number): string {
+  return `Ver os ${n} itens`;
 }

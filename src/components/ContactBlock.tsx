@@ -10,7 +10,7 @@ export function ContactBlock({ contatos }: { contatos: Contatos }) {
   if (!telefone && !whatsapp && !email && !ramal) return null;
 
   return (
-    <section className="contatos container" aria-labelledby="contatos-titulo">
+    <section className="contatos" aria-labelledby="contatos-titulo">
       <h2 id="contatos-titulo" className="contatos__titulo">
         Fale com a recepção
       </h2>

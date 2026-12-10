@@ -1,4 +1,24 @@
 {
+  "secoes": [
+    {
+      "id": "frigobar",
+      "nome": "Frigobar",
+      "apresentacao": "lista",
+      "destaque": "No seu quarto"
+    },
+    {
+      "id": "mix24",
+      "nome": "MIX 24",
+      "apresentacao": "grade",
+      "titulo": "Conveniência MIX 24",
+      "descricao": "Bebidas, snacks, higiene e mais. Consulte disponibilidade e valores na recepção.",
+      "logo": "uploads/mix24-logo-branco.svg",
+      "cor": "#E62429",
+      "corApoio": "#F37B20",
+      "aviso": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out.",
+      "selo": "wu7lucaf"
+    }
+  ],
   "selos": [
     {
       "id": "wu7lucaf",
@@ -19,10 +39,12 @@
           "preco": 3,
           "foto": "uploads/agua-mineral-copo-200ml.png"
         }
-      ]
+      ],
+      "secao": "frigobar",
+      "descricao": "Itens que já estão no frigobar do seu quarto."
     },
     {
-      "nome": "Bebidas não Alcoólicas",
+      "nome": "Bebidas não alcoólicas",
       "icone": "cup-soda",
       "visivel": true,
       "itens": [
@@ -63,13 +85,13 @@
         {
           "visivel": true,
           "nome": "Chá Matte Leão Natural 300ml",
-          "descricao": "Apenas nas unidades do Rio de Janeiro",
           "preco": "",
           "foto": "uploads/cha-matte-leao-natural-300ml.png",
           "selo": "wu7lucaf",
           "etiquetas": [
             "algumas-unidades"
-          ]
+          ],
+          "disponibilidade": "Apenas nas unidades do Rio de Janeiro"
         },
         {
           "visivel": true,
@@ -126,12 +148,14 @@
           "foto": "uploads/suco-de-uva-290ml.png",
           "selo": "wu7lucaf"
         }
-      ]
+      ],
+      "secao": "mix24",
+      "nomeCurto": "Bebidas"
     },
     {
       "icone": "beer",
       "visivel": true,
-      "nome": "Bebidas Alcoólicas",
+      "nome": "Bebidas alcoólicas",
       "itens": [
         {
           "visivel": true,
@@ -153,7 +177,9 @@
           "foto": "uploads/smirnoff-ice-269ml.png",
           "selo": "wu7lucaf"
         }
-      ]
+      ],
+      "secao": "mix24",
+      "nomeCurto": "Alcoólicas"
     },
     {
       "nome": "Bomboniere",
@@ -188,7 +214,8 @@
           "foto": "uploads/barra-de-cereal.png",
           "selo": "wu7lucaf"
         }
-      ]
+      ],
+      "secao": "mix24"
     },
     {
       "nome": "Snacks",
@@ -205,14 +232,14 @@
         {
           "visivel": true,
           "nome": "Biscoito Globo ",
-          "descricao": "Apenas nas unidades do Rio de Janeiro",
           "preco": "",
           "foto": "uploads/biscoito-globo.png",
           "etiquetas": [
             "sem-gluten",
             "algumas-unidades"
           ],
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "disponibilidade": "Apenas nas unidades do Rio de Janeiro"
         },
         {
           "visivel": true,
@@ -228,7 +255,8 @@
           "foto": "uploads/pringles.png",
           "selo": "wu7lucaf"
         }
-      ]
+      ],
+      "secao": "mix24"
     },
     {
       "icone": "shopping-basket",
@@ -252,7 +280,8 @@
           ]
         }
       ],
-      "nome": "Mercearia"
+      "nome": "Mercearia",
+      "secao": "mix24"
     },
     {
       "icone": "pill",
@@ -319,7 +348,8 @@
           ]
         }
       ],
-      "nome": "Higiene"
+      "nome": "Higiene",
+      "secao": "mix24"
     },
     {
       "icone": "package",
@@ -354,7 +384,8 @@
           "foto": "uploads/fone-de-ouvido.png",
           "selo": "wu7lucaf"
         }
-      ]
+      ],
+      "secao": "mix24"
     }
   ]
 }

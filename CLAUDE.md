@@ -99,3 +99,27 @@ cores, ícones, fotos) são editáveis por administradores.
   `behavior: 'instant'`, não `'auto'`.
 - `tests/setup.ts` simula `scrollIntoView`, `scrollBy` e captura de ponteiro (ausentes no jsdom).
   Testes que abrem o `<dialog>` do detalhe usam `fireEvent`, não `userEvent`.
+
+## Decisões técnicas (feature 005 — ver `specs/005-novo-visual-secoes/plan.md`)
+
+- Seções em `catalog.json` (`secoes[]`, até 10, ordem = ordem na página); a categoria guarda só
+  o `id` (`secao`), escolhido pelo widget `secao` (o mesmo `SeloControl` com `lista: secoes`).
+  Seção órfã ou ausente = grupo final em grade com as cores do tema; o build não falha.
+- `agruparPorSecao` (em `src/content/derive.ts`) monta os grupos; as cores da seção viram
+  variáveis CSS (`--cor-secao`, `--cor-secao-apoio`, `--cor-sobre-secao`, `--cor-secao-rotulo`)
+  no `style` do `<section>` e do `<dialog>`. Texto sobre a cor: branco se ≥ 4,5:1, senão o de
+  maior contraste. Por isso o vermelho da MIX 24 no conteúdo é `#E62429` (o `#E82429` do Figma
+  dá 4,45:1 com branco).
+- Selo não aparece mais no card; no detalhe só se for diferente do `selo` da seção (resolvido em
+  `atribuirSlugs`).
+- Grade: 6 itens + "Ver os N itens" (`ITENS_INICIAIS_GRADE`); na busca, sem limite; ao expandir,
+  o foco vai ao 7º card. Lista não tem limite.
+- Chip ativo por rolagem em `useCategoriaAtiva` (scroll + rAF, sem medir na montagem, usa o
+  `ownerDocument` para funcionar no iframe do CMS). A barra traz o chip à vista com `scrollTo`
+  horizontal na lista, nunca `scrollIntoView`.
+- Busca sempre visível (sem lupa); Esc só limpa quando há texto.
+- Detalhe: `<dialog>` em painel na base (estreito) ou janela de 560 px (largo); clique com alvo
+  no próprio `<dialog>` (fundo) fecha.
+- `**negrito**` nas informações gerais: `src/content/negrito.ts` gera partes de texto, nunca HTML.
+- `tests/setup.ts` também simula `scrollTo` (ausente no jsdom).
+

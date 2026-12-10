@@ -50,6 +50,18 @@ export function listarMidias(partes: {
     }
   }
 
+  // Logotipo da faixa da seção (feature 005): mesmas variantes do logotipo do hotel.
+  catalogo?.secoes.forEach((secao, i) => {
+    if (secao.logo) {
+      refs.push({
+        arquivo: 'catalog.json',
+        campo: `secoes[${i}].logo`,
+        caminho: secao.logo,
+        tipo: 'logo',
+      });
+    }
+  });
+
   // Todo selo cadastrado entra, mesmo sem item que o use: o erro aparece ao cadastrar.
   catalogo?.selos.forEach((selo, i) => {
     refs.push({
