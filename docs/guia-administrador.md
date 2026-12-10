@@ -49,7 +49,8 @@ preciso saber programar.
      - *Festivo*: produtos de temporada ou de datas comemorativas (Natal, Páscoa, Réveillon).
 
      *Novo* e *Festivo* aparecem na **cor principal** (a mesma dos botões); as demais etiquetas
-     usam a **cor de destaque**. As duas cores são escolhidas em **Identidade visual**.
+     usam a **cor de destaque**. Dá para trocar a cor e o texto de cada tipo em **Identidade
+     visual** (veja "Cores da página", abaixo).
      - *Zero açúcar*: bebidas e alimentos sem açúcar (ex.: Coca-Cola zero).
      - *Com gás*: bebidas gaseificadas (ex.: água com gás).
      - *Contém cafeína*: refrigerantes de cola, energéticos, chá mate.
@@ -105,7 +106,7 @@ Campos de cada seção:
   selecionada na barra do topo (ex.: *Bebidas* fica vermelho na MIX 24), o nome da seção na
   barra e a pílula do detalhe do item. A de apoio colore o grafismo da faixa (o laranja da MIX
   24) e os ícones das categorias. As cores gerais da página (verde da Andrade Hotéis) ficam em
-  **Identidade visual**. Em branco, a seção usa a cor principal da identidade visual. Se a cor
+  **Identidade visual**. Em branco, a seção usa a cor dos botões da identidade visual. Se a cor
   não tiver contraste com o fundo da página, os textos pequenos usam a cor do texto no lugar
   dela.
 - **Texto sobre a cor**: *Automático* deixa o sistema escolher preto ou branco, o que for mais
@@ -120,6 +121,32 @@ Campos de cada seção:
 Depois, abra cada categoria e escolha a **Seção** dela. Se uma seção for apagada, as categorias
 dela vão para o fim da página e o campo *Seção* mostra "Seção removida — escolha outra ou
 Nenhuma"; a publicação continua funcionando.
+
+---
+
+## Cores da página
+
+Em **Identidade visual** → **Cores** ficam:
+
+- **Cores principais**: principal (títulos), secundária, fundo, texto e destaque.
+- **Botões, etiquetas e cabeçalho**, para seguir a marca em cada parte:
+  - **Botões**: cor e texto dos botões (ex.: *Ver todas as categorias*), do botão da categoria
+    selecionada e da pílula das seções sem cor própria.
+  - **Etiquetas**: cor e texto das etiquetas comuns (ex.: *Com gás*, *Sem glúten*).
+  - **Etiquetas "Novo" e "Festivo"**: cor e texto dessas duas.
+  - **Cabeçalho**: cor do véu sobre a foto de capa, intensidade do véu (0 a 100%; padrão 88%) e
+    cor do texto (nome e boas-vindas).
+
+Em cada campo, deixe **Igual à principal** / **Igual ao destaque** para manter a cor de antes, ou
+**Automático** para o sistema escolher o texto mais legível (preto ou branco). Para usar uma cor
+específica, escolha **Escolher cor**.
+
+**Aviso de contraste (⚠)**: quando uma combinação fica abaixo do mínimo de leitura (WCAG AA:
+4,5:1 para texto), o painel mostra ⚠ na lista de verificação e um aviso amarelo na
+pré-visualização, com o contraste atual e o mínimo. **Dá para salvar e publicar assim**, por
+exemplo para seguir a cor de uma marca. Só lembre que alguns hóspedes podem ter dificuldade para
+ler. Cor digitada em formato errado (ex.: `vermelho` em vez de `#E82429`) continua impedindo
+salvar.
 
 ---
 

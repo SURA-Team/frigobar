@@ -37,8 +37,9 @@ export interface DefinicaoEtiqueta {
   rotulo: string;
   icone: LucideIcon;
   /**
-   * Cor de fundo, tirada do tema (FR-010a da 002). Ausente = `destaque`. O texto é preto ou
-   * branco conforme o contraste (`--cor-sobre-principal` / `--cor-sobre-destaque`).
+   * Tipo de etiqueta (FR-010a da 002): `principal` = etiqueta especial ("Novo", "Festivo"),
+   * ausente = etiqueta comum. Desde a feature 006 as cores vêm do tema: `--cor-etiqueta-especial`
+   * e `--cor-etiqueta`, com o texto escolhido no painel ou automático.
    */
   cor?: 'principal' | 'destaque';
 }

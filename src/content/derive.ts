@@ -140,11 +140,15 @@ export interface GrupoExibido {
   categorias: CategoriaComSlug[];
 }
 
+/** Cores do tema que as seções usam (a de botão é o padrão da seção sem cor, feature 006). */
+type CoresParaSecao = Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'> &
+  Partial<Pick<Cores, 'botao' | 'textoBotao'>>;
+
 export function resolverCoresSecao(
-  cores: Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'>,
+  cores: CoresParaSecao,
   secao?: Pick<Secao, 'cor' | 'corApoio'> & { textoSobreCor?: Secao['textoSobreCor'] },
 ): CoresSecao {
-  const cor = secao?.cor ?? cores.principal;
+  const cor = secao?.cor ?? cores.botao ?? cores.principal;
   const corApoio = secao?.corApoio ?? (secao?.cor ? secao.cor : cores.secundaria);
   const escolha = secao?.textoSobreCor;
   // Texto escolhido no painel = seguir a marca: o rótulo da barra também usa a cor exata (o
@@ -155,7 +159,9 @@ export function resolverCoresSecao(
   // Faixas de marca costumam usar texto branco: preferido sempre que passa no AA.
   const automatico =
     razaoContraste(cor, BRANCO) >= CONTRASTE_TEXTO ? BRANCO : melhorTextoSobre(cor);
-  const corSobre = escolha === 'branco' ? BRANCO : escolha === 'preto' ? PRETO : automatico;
+  // Seção sem cor própria em automático: usa o texto dos botões escolhido no tema, se houver.
+  const doTema = !secao?.cor && cores.textoBotao ? cores.textoBotao : automatico;
+  const corSobre = escolha === 'branco' ? BRANCO : escolha === 'preto' ? PRETO : doTema;
   return { cor, corApoio, corSobre, corRotulo };
 }
 
@@ -175,7 +181,7 @@ export interface AvisoContrasteSecao {
  */
 export function avisosContrasteSecoes(
   secoes: Pick<Secao, 'nome' | 'cor' | 'corApoio' | 'textoSobreCor'>[],
-  cores: Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'>,
+  cores: CoresParaSecao,
 ): AvisoContrasteSecao[] {
   return secoes.flatMap((secao, indice) => {
     if (!secao.textoSobreCor || secao.textoSobreCor === 'auto') return [];
@@ -205,7 +211,7 @@ export function variaveisSecao(cores: CoresSecao): Record<string, string> {
 export function agruparPorSecao(
   categorias: CategoriaComSlug[],
   secoes: Secao[],
-  cores: Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'>,
+  cores: CoresParaSecao,
 ): GrupoExibido[] {
   const porSecao = new Map<string, CategoriaComSlug[]>(secoes.map((s) => [s.id, []]));
   const semSecao: CategoriaComSlug[] = [];

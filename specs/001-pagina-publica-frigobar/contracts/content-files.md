@@ -65,7 +65,10 @@ Dois campos opcionais, editados em **Textos e contatos**:
     "secundaria": "#C8A96A",
     "fundo": "#FFFFFF",
     "texto": "#1A1A1A",
-    "destaque": "#C8A96A"
+    "destaque": "#C8A96A",
+    "botao": "",
+    "textoBotao": "",
+    "intensidadeVeu": 88
   },
   "fontes": {
     "titulos": { "origem": "padrao", "padrao": "playfair-display" },
@@ -73,6 +76,11 @@ Dois campos opcionais, editados em **Textos e contatos**:
   }
 }
 ```
+
+Desde a feature 006, `cores` aceita também `botao`, `textoBotao`, `etiqueta`, `textoEtiqueta`,
+`etiquetaEspecial`, `textoEtiquetaEspecial`, `veu`, `textoCabecalho` (`#RRGGBB` ou vazio = padrão
+ou automático) e `intensidadeVeu` (0–100, padrão 88). Contraste abaixo do mínimo só gera aviso; ver
+[../../006-cores-personalizaveis/contracts/content-files.md](../../006-cores-personalizaveis/contracts/content-files.md).
 
 ## `content/catalog.json`
 
