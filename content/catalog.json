@@ -4,7 +4,8 @@
       "id": "frigobar",
       "nome": "Frigobar",
       "apresentacao": "lista",
-      "destaque": "No seu quarto"
+      "destaque": "No seu quarto",
+      "aviso": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out."
     },
     {
       "id": "mix24",
@@ -16,7 +17,7 @@
       "cor": "#E82429",
       "corApoio": "#F37B20",
       "textoSobreCor": "branco",
-      "aviso": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out.",
+      "aviso": "Os produtos MIX 24 são comercializados no formato de autoatendimento, com pagamento antecipado, realizado antes da retirada dos produtos.",
       "selo": "wu7lucaf"
     }
   ],
