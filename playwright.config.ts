@@ -19,13 +19,20 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testIgnore: 'computador.spec.ts',
+      testIgnore: ['computador.spec.ts', 'safari.spec.ts'],
+    },
+    {
+      // Motor do Safari (iPhone): diferenças de layout que o Chromium não mostra.
+      name: 'iphone-webkit',
+      use: { ...devices['iPhone 13'] },
+      testMatch: ['safari.spec.ts'],
     },
     {
       // Versão para computador (FR-010a): layout próprio e acessibilidade.
       name: 'computador-1280',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
       testMatch: ['computador.spec.ts', 'acessibilidade.spec.ts'],
+      testIgnore: 'safari.spec.ts',
     },
   ],
   webServer: {

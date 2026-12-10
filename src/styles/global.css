@@ -216,6 +216,12 @@ a {
   scroll-padding-inline: 32px;
 }
 
+/* Os atalhos nunca encolhem: a lista rola. No Safari (iPhone) o item encolhia alguns pixels e o
+   texto do chip passava da borda. */
+.atalhos__lista > li {
+  flex: none;
+}
+
 /* Esmaecimento na borda com categorias escondidas, em qualquer aparelho (FR-005). São faixas
    com gradiente da cor de fundo sobre as bordas, ligadas só por opacidade: trabalho do
    compositor, sem repintar a lista. Uma `mask-image` na lista faria repintá-la ao aparecer e a
