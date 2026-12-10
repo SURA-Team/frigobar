@@ -7,6 +7,7 @@ import { criarIndiceBusca, filtrarCatalogo, termosDaBusca } from '../../src/cont
 import {
   agruparPorSecao,
   atribuirSlugs,
+  avisosContrasteSecoes,
   categoriasExibidas,
   resolverCoresSecao,
   temFaixa,
@@ -49,6 +50,7 @@ describe('schema das seções', () => {
     );
     const secao = resultado.secoes[0]!;
     expect(secao.apresentacao).toBe('grade');
+    expect(secao.textoSobreCor).toBe('auto');
     expect(secao.titulo).toBeUndefined();
     expect(secao.cor).toBeUndefined();
     expect(secao.logo).toBeUndefined();
@@ -65,6 +67,7 @@ describe('schema das seções', () => {
     ['descrição com 201 caracteres', { ...secaoMinima, descricao: 'x'.repeat(201) }],
     ['aviso com 301 caracteres', { ...secaoMinima, aviso: 'x'.repeat(301) }],
     ['cor inválida', { ...secaoMinima, cor: 'vermelho' }],
+    ['texto sobre a cor desconhecido', { ...secaoMinima, textoSobreCor: 'azul' }],
     ['logotipo .gif', { ...secaoMinima, logo: 'uploads/logo.gif' }],
   ])('rejeita %s', (_caso, secao) => {
     expect(catalogoSchema.safeParse(catalogo({ secoes: [secao] })).success).toBe(false);
@@ -201,6 +204,35 @@ describe('resolverCoresSecao', () => {
     const resolvidas = resolverCoresSecao(cores, { cor: '#E62429' });
     expect(resolvidas.corSobre).toBe('#FFFFFF');
     expect(razaoContraste(resolvidas.cor, resolvidas.corSobre)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('vermelho do Figma (#E82429): automático escolhe preto; "branco" força o branco da marca', () => {
+    expect(resolverCoresSecao(cores, { cor: '#E82429' }).corSobre).toBe('#000000');
+    expect(resolverCoresSecao(cores, { cor: '#E82429', textoSobreCor: 'branco' }).corSobre).toBe(
+      '#FFFFFF',
+    );
+    expect(resolverCoresSecao(cores, { cor: '#E62429', textoSobreCor: 'preto' }).corSobre).toBe(
+      '#000000',
+    );
+    // Seguindo a marca, o rótulo da barra usa a cor exata; no automático, cai para a do texto.
+    expect(resolverCoresSecao(cores, { cor: '#E82429', textoSobreCor: 'branco' }).corRotulo).toBe(
+      '#E82429',
+    );
+    expect(resolverCoresSecao(cores, { cor: '#E82429' }).corRotulo).toBe(cores.texto);
+  });
+
+  it('avisa só quando o texto escolhido fica abaixo de 4,5:1', () => {
+    const avisos = avisosContrasteSecoes(
+      [
+        { nome: 'MIX 24', cor: '#E82429', textoSobreCor: 'branco' },
+        { nome: 'Automática', cor: '#E82429', textoSobreCor: 'auto' },
+        { nome: 'Verde', cor: '#007C70', textoSobreCor: 'branco' },
+      ],
+      cores,
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]).toMatchObject({ indice: 0, nome: 'MIX 24' });
+    expect(avisos[0]!.razao).toBeCloseTo(4.45, 1);
   });
 
   it('cor clara: texto escuro sobre ela e rótulo com a cor do texto', () => {

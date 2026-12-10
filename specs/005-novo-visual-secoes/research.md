@@ -108,15 +108,16 @@ decisões de produto foram respondidas pelo usuário (ver Esclarecimentos da spe
 ## R12. Migração do conteúdo publicado
 
 - **Decisão**: editar `content/catalog.json` e `content/site.json` no próprio PR (FR-024): seções
-  `frigobar` (lista, pílula "No seu quarto") e `mix24` (grade, `#E62429`/`#F37B20`, logotipo
+  `frigobar` (lista, pílula "No seu quarto") e `mix24` (grade, `#E82429`/`#F37B20`, texto branco, logotipo
   branco, título "Conveniência MIX 24", descrição e aviso do Figma, selo da marca = selo MIX24
   existente); `secao` em cada categoria; nomes curtos ("Bebidas", "Alcoólicas"...); descrição da
   categoria Frigobar; descrição "Apenas nas unidades do Rio de Janeiro" movida para
   `disponibilidade`; boas-vindas e informações com os textos do Figma.
 - **Vermelho**: o `#E82429` do Figma com texto branco dá 4,45:1, abaixo do AA (4,5:1) para o
   texto pequeno da faixa, do chip e da pílula; com ele a página trocaria o texto para preto. A
-  migração usa `#E62429` (2 unidades a menos no canal vermelho, diferença imperceptível), que dá
-  4,52:1 e mantém o texto branco do Figma. O hotel pode voltar ao `#E82429` pelo painel; o texto
-  fica preto automaticamente.
+  migração usou primeiro `#E62429` (4,52:1). **Revisto com o usuário**: a cor da marca tem de ser
+  a do Figma, com texto branco. A seção ganhou `textoSobreCor` (automático, branco ou preto); a
+  MIX 24 usa `#E82429` com `branco`. Abaixo de 4,5:1 o painel avisa, mas não impede publicar
+  (constituição, Princípio V: "alertar ou impedir").
 - **Por quê**: o visual depende das seções; publicar sem migrar mostraria tudo no grupo genérico.
   Depois do merge, o hotel muda tudo pelo painel.

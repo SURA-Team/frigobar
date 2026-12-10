@@ -1,5 +1,5 @@
 /** Valores derivados do catálogo (não armazenados): slugs, filtros de visibilidade e álcool. */
-import { BRANCO, melhorTextoSobre, razaoContraste } from '../theme/contrast';
+import { BRANCO, PRETO, melhorTextoSobre, razaoContraste } from '../theme/contrast';
 import type { Apresentacao, Catalogo, Categoria, Cores, Item, Secao } from './schema';
 
 /** Remove acentos e cedilha (decompõe com NFD e tira as marcas combinantes). */
@@ -106,9 +106,13 @@ const CONTRASTE_TEXTO = 4.5;
 export interface CoresSecao {
   cor: string;
   corApoio: string;
-  /** Branco se atingir 4,5:1 sobre `cor` (como nas faixas do Figma); senão, o de maior contraste. */
+  /**
+   * Automático: branco se atingir 4,5:1 sobre `cor` (como nas faixas do Figma); senão, o de maior
+   * contraste. Com `textoSobreCor` branco ou preto, a escolha do painel (com aviso se ficar abaixo
+   * de 4,5:1, ver `avisosContrasteSecoes`).
+   */
   corSobre: string;
-  /** `cor` se tiver contraste com o fundo; senão, a cor do texto. */
+  /** `cor` se tiver contraste com o fundo (ou se o texto foi escolhido no painel); senão, a do texto. */
   corRotulo: string;
 }
 
@@ -138,14 +142,50 @@ export interface GrupoExibido {
 
 export function resolverCoresSecao(
   cores: Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'>,
-  secao?: Pick<Secao, 'cor' | 'corApoio'>,
+  secao?: Pick<Secao, 'cor' | 'corApoio'> & { textoSobreCor?: Secao['textoSobreCor'] },
 ): CoresSecao {
   const cor = secao?.cor ?? cores.principal;
   const corApoio = secao?.corApoio ?? (secao?.cor ? secao.cor : cores.secundaria);
-  const corRotulo = razaoContraste(cor, cores.fundo) >= CONTRASTE_TEXTO ? cor : cores.texto;
+  const escolha = secao?.textoSobreCor;
+  // Texto escolhido no painel = seguir a marca: o rótulo da barra também usa a cor exata (o
+  // aviso de contraste fica com `avisosContrasteSecoes`).
+  const seguirMarca = escolha === 'branco' || escolha === 'preto';
+  const corRotulo =
+    seguirMarca || razaoContraste(cor, cores.fundo) >= CONTRASTE_TEXTO ? cor : cores.texto;
   // Faixas de marca costumam usar texto branco: preferido sempre que passa no AA.
-  const corSobre = razaoContraste(cor, BRANCO) >= CONTRASTE_TEXTO ? BRANCO : melhorTextoSobre(cor);
+  const automatico =
+    razaoContraste(cor, BRANCO) >= CONTRASTE_TEXTO ? BRANCO : melhorTextoSobre(cor);
+  const corSobre = escolha === 'branco' ? BRANCO : escolha === 'preto' ? PRETO : automatico;
   return { cor, corApoio, corSobre, corRotulo };
+}
+
+export interface AvisoContrasteSecao {
+  indice: number;
+  nome: string;
+  /** Contraste do texto sobre a cor da seção. */
+  razao: number;
+  /** Contraste da cor da seção (rótulo na barra) sobre o fundo da página. */
+  razaoRotulo: number;
+}
+
+/**
+ * Seções em que o texto escolhido no painel (branco ou preto) fica abaixo de 4,5:1 sobre a cor.
+ * Não impede publicar (decisão do hotel: a MIX 24 usa o vermelho e o branco da marca), mas o
+ * painel avisa (constituição, Princípio V: "o editor deve alertar ou impedir").
+ */
+export function avisosContrasteSecoes(
+  secoes: Pick<Secao, 'nome' | 'cor' | 'corApoio' | 'textoSobreCor'>[],
+  cores: Pick<Cores, 'principal' | 'secundaria' | 'fundo' | 'texto'>,
+): AvisoContrasteSecao[] {
+  return secoes.flatMap((secao, indice) => {
+    if (!secao.textoSobreCor || secao.textoSobreCor === 'auto') return [];
+    const resolvidas = resolverCoresSecao(cores, secao);
+    const razao = razaoContraste(resolvidas.cor, resolvidas.corSobre);
+    const razaoRotulo = razaoContraste(resolvidas.corRotulo, cores.fundo);
+    return razao < CONTRASTE_TEXTO || razaoRotulo < CONTRASTE_TEXTO
+      ? [{ indice, nome: secao.nome, razao, razaoRotulo }]
+      : [];
+  });
 }
 
 /** Variáveis CSS de uma seção (contrato interface-publica.md §3 da 005). */

@@ -58,4 +58,24 @@ describe('PagePreview', () => {
     // Selos não aparecem mais nos cards (feature 005, FR-012).
     expect(container.querySelector('.card img.selo')).toBeNull();
   });
+
+  it('avisa (sem impedir publicar) quando o texto forçado da seção fica abaixo de 4,5:1', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.secoes[0].cor = '#E82429';
+    catalogo.secoes[0].textoSobreCor = 'branco';
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: () => null,
+    } as unknown as Parameters<typeof PagePreview>[0];
+    const { container } = render(<PagePreview {...props} />);
+    expect(container.querySelector('.preview-avisos')).toHaveTextContent(
+      'Seção “Loja Parceira”: contraste de 4,45:1 do texto sobre a cor e de 4,45:1 do nome',
+    );
+    expect(container.querySelector('.preview-erros')).toBeNull();
+    expect(
+      container
+        .querySelector<HTMLElement>('[data-secao="loja"]')!
+        .style.getPropertyValue('--cor-sobre-secao'),
+    ).toBe('#FFFFFF');
+  });
 });

@@ -378,8 +378,8 @@ apagar um nome obrigatório e conferir o erro.
 - A nota "Snacks, Mercearia, Higiene e Diversos seguem o mesmo padrão" do Figma confirma que todas
   as categorias da MIX 24 usam a grade.
 - A migração do conteúdo (FR-024) usa os textos e cores do Figma (laranja #F37B20) e o vermelho
-  #E62429, visualmente igual ao #E82429 do Figma: este dá 4,45:1 com texto branco, abaixo do
-  mínimo de 4,5:1, e a página trocaria o texto da faixa, do chip e da pílula para preto. Usa
+  #E82429 do Figma com texto branco forçado (4,45:1, logo abaixo do mínimo de 4,5:1; o painel
+  avisa e o hotel aceitou, por ser a cor da marca). Usa
   também o logotipo branco da MIX 24 exportado do Figma; depois disso o hotel pode mudar tudo
   pelo painel.
 - O administrador continua usando o mesmo painel e o mesmo fluxo de rascunho/publicação; nenhum

@@ -138,7 +138,7 @@ Detalhes e decisões: [../../002-selo-etiquetas-itens/contracts/content-files.md
 - `secoes` é opcional (padrão `[]`), com até 10 seções, na ordem de exibição. Cada seção tem
   `id` (gerado pelo painel, único), `nome` (1–30, único), `apresentacao` (`lista` ou `grade`,
   padrão `grade`) e, opcionais, `destaque` (≤ 24), `titulo` (≤ 60), `descricao` (≤ 200), `logo`
-  (`uploads/...`, JPEG/PNG/WebP/SVG), `cor` e `corApoio` (`#RRGGBB`), `aviso` (≤ 300) e `selo`
+  (`uploads/...`, JPEG/PNG/WebP/SVG), `cor` e `corApoio` (`#RRGGBB`), `textoSobreCor` (`auto`, `branco` ou `preto`), `aviso` (≤ 300) e `selo`
   (id do selo da marca).
 - Na categoria: `nomeCurto` (≤ 20), `secao` (id; órfão é aceito e vai para o grupo final) e
   `descricao` (≤ 200). No item: `disponibilidade` (≤ 200).

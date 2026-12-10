@@ -22,7 +22,7 @@ Esperado: tudo verde; o build aceita o `content/` migrado.
 
 1. `npm run build && npm run preview`; abrir no DevTools em 390 × 844.
 2. Comparar com as telas do Figma "A · Menu — rolagem completa" e "A · Detalhe do item": ordem das
-   zonas, textos, cores (verde #007C70, areia #D5BDA1, vermelho #E62429, laranja #F37B20).
+   zonas, textos, cores (verde #007C70, areia #D5BDA1, vermelho #E82429 com texto branco, laranja #F37B20).
 3. Rolar até o fim: o chip ativo muda de "Frigobar" (verde) para as categorias da MIX 24
    (vermelho) e a barra acompanha.
 4. Em "Bebidas não alcoólicas": 6 cards e "Ver os 12 itens"; tocar mostra os 12.

@@ -60,6 +60,10 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
           logo: texto(secao.logo),
           cor: cor(secao.cor),
           corApoio: cor(secao.corApoio),
+          textoSobreCor:
+            secao.textoSobreCor === 'branco' || secao.textoSobreCor === 'preto'
+              ? secao.textoSobreCor
+              : 'auto',
           aviso: texto(secao.aviso)?.trim(),
           selo: texto(secao.selo),
         } satisfies Catalogo['secoes'][number],
@@ -195,6 +199,7 @@ const ROTULOS_CAMPO: Record<string, string> = {
   titulo: 'título da faixa',
   cor: 'cor',
   corApoio: 'cor de apoio',
+  textoSobreCor: 'texto sobre a cor',
   aviso: 'aviso do detalhe',
   secao: 'seção',
   nomeCurto: 'nome curto',

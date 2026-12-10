@@ -76,6 +76,7 @@ describe('configuração do CMS', () => {
       'logo',
       'cor',
       'corApoio',
+      'textoSobreCor',
       'aviso',
       'selo',
     ]);
@@ -85,6 +86,10 @@ describe('configuração do CMS', () => {
       default: 'grade',
     });
     expect(campo(secoes.fields, 'cor').widget).toBe('color');
+    expect(campo(secoes.fields, 'textoSobreCor')).toMatchObject({
+      widget: 'select',
+      default: 'auto',
+    });
     expect(campo(secoes.fields, 'logo').pattern[0]).toBe(PADROES.logo);
     expect(campo(secoes.fields, 'selo')).toMatchObject({ widget: 'selo', required: false });
     const limites: Record<string, number> = {

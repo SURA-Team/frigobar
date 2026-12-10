@@ -107,9 +107,10 @@ cores, ícones, fotos) são editáveis por administradores.
   Seção órfã ou ausente = grupo final em grade com as cores do tema; o build não falha.
 - `agruparPorSecao` (em `src/content/derive.ts`) monta os grupos; as cores da seção viram
   variáveis CSS (`--cor-secao`, `--cor-secao-apoio`, `--cor-sobre-secao`, `--cor-secao-rotulo`)
-  no `style` do `<section>` e do `<dialog>`. Texto sobre a cor: branco se ≥ 4,5:1, senão o de
-  maior contraste. Por isso o vermelho da MIX 24 no conteúdo é `#E62429` (o `#E82429` do Figma
-  dá 4,45:1 com branco).
+  no `style` do `<section>` e do `<dialog>`. Texto sobre a cor (`textoSobreCor`): automático
+  (branco se ≥ 4,5:1, senão o de maior contraste) ou forçado no painel (branco/preto). Forçado
+  abaixo de 4,5:1 gera aviso na pré-visualização (`avisosContrasteSecoes`), sem impedir publicar.
+  A MIX 24 usa o `#E82429` do Figma com texto branco (4,45:1), por decisão do hotel.
 - Selo não aparece mais no card; no detalhe só se for diferente do `selo` da seção (resolvido em
   `atribuirSlugs`).
 - Grade: 6 itens + "Ver os N itens" (`ITENS_INICIAIS_GRADE`); na busca, sem limite; ao expandir,

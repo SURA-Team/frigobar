@@ -56,6 +56,25 @@ body {
   padding-left: 18px;
 }
 
+/* Aviso que não impede publicar (contraste do texto escolhido para uma seção). */
+.preview-avisos {
+  width: 100%;
+  max-width: 390px;
+  padding: 12px 14px;
+  border: 2px solid #b54708;
+  border-radius: 10px;
+  background: #fffaeb;
+  color: #7a2e0e;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+.preview-avisos ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
 /* Moldura de computador: a página é renderizada com 1280px e reduzida com `zoom` (R15). */
 .preview-computador {
   flex-shrink: 0;

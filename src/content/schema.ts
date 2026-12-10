@@ -194,6 +194,8 @@ export const seloSchema = z.strictObject({
 
 /** Apresentações possíveis de uma seção (feature 005). */
 export const APRESENTACOES = ['lista', 'grade'] as const;
+/** Cor do texto sobre a cor da seção: automática (contraste) ou escolhida no painel. */
+export const TEXTOS_SOBRE_COR = ['auto', 'branco', 'preto'] as const;
 
 /**
  * Seção da página (feature 005): agrupa categorias com identidade visual própria (ex.: Frigobar,
@@ -220,6 +222,12 @@ export const secaoSchema = z.strictObject({
   logo: opcional(caminhoMidia(PADROES.logo, MENSAGENS.logo)),
   cor: opcional(cor),
   corApoio: opcional(cor),
+  textoSobreCor: z
+    .preprocess(
+      (v) => (v === '' || v === null ? undefined : v),
+      z.enum(TEXTOS_SOBRE_COR, 'Escolha automático, branco ou preto.').optional(),
+    )
+    .transform((v) => v ?? 'auto'),
   aviso: textoOpcional(z.string().max(300, 'O aviso do detalhe deve ter até 300 caracteres.')),
   /** `id` do selo da marca da seção: itens com esse selo não o repetem no detalhe. */
   selo: opcional(z.string()),
@@ -363,6 +371,7 @@ export type Item = z.infer<typeof itemSchema>;
 export type Selo = z.infer<typeof seloSchema>;
 export type Secao = z.infer<typeof secaoSchema>;
 export type Apresentacao = (typeof APRESENTACOES)[number];
+export type TextoSobreCor = (typeof TEXTOS_SOBRE_COR)[number];
 
 export interface Conteudo {
   site: Site;

@@ -41,9 +41,10 @@ Testes novos da 005:
 
 ## Desvios registrados
 
-- **Vermelho da MIX 24**: o conteúdo usa `#E62429`, não o `#E82429` do Figma. Com o do Figma,
-  o texto branco da faixa fica em 4,45:1 (abaixo do AA). A diferença não é visível; ver
-  research.md.
+- **Vermelho da MIX 24**: `#E82429` do Figma com texto branco forçado (`textoSobreCor:
+  "branco"`), por decisão do hotel. O contraste é 4,45:1, logo abaixo do AA (4,5:1) para o texto
+  pequeno da faixa, do chip ativo e da pílula; a pré-visualização do painel mostra o aviso. Os
+  testes de acessibilidade (axe) rodam sobre o conteúdo de teste, que segue o AA.
 - **Grade no computador**: `minmax(200px, 1fr)` em vez dos 160 px da T016, para as fotos não
   ficarem pequenas demais em 1280 px.
 

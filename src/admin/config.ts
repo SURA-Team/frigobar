@@ -119,6 +119,19 @@ function campoSecoes(): CmsField {
         'Cor de apoio',
         'Opcional. Grafismo da faixa (ex.: o laranja da MIX 24), ícones das categorias e borda dos cards ao passar o mouse. Em branco, usa a cor da seção.',
       ),
+      {
+        name: 'textoSobreCor',
+        label: 'Texto sobre a cor',
+        widget: 'select',
+        default: 'auto',
+        required: false,
+        options: [
+          { value: 'auto', label: 'Automático (o sistema escolhe o mais legível)' },
+          { value: 'branco', label: 'Branco' },
+          { value: 'preto', label: 'Preto' },
+        ],
+        hint: 'Cor dos textos sobre a cor da seção (faixa, botão selecionado, pílula). Branco ou preto seguem a marca, mas se o contraste ficar abaixo do mínimo de leitura (4,5:1) a pré-visualização avisa.',
+      } as CmsField,
       campoTexto('aviso', 'Aviso no detalhe do item', 300, {
         multilinha: true,
         hint: 'Opcional. Aparece no fim do detalhe de todos os itens da seção. Ex.: Valores e disponibilidade: consulte a recepção.',

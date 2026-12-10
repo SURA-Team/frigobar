@@ -150,7 +150,14 @@ describe('ícone e título no rascunho (feature 003)', () => {
     const rascunho = {
       secoes: [
         { id: 'frigo001', nome: ' Frigobar ', apresentacao: 'lista', destaque: 'No seu quarto' },
-        { id: 'mix24001', nome: 'MIX 24', apresentacao: 'x', cor: 'vermelho', corApoio: '#F37B20' },
+        {
+          id: 'mix24001',
+          nome: 'MIX 24',
+          apresentacao: 'x',
+          cor: 'vermelho',
+          corApoio: '#F37B20',
+          textoSobreCor: 'branco',
+        },
         { id: '', nome: 'Sem id' },
         { id: 'semnome1', nome: '' },
       ],
@@ -172,7 +179,12 @@ describe('ícone e título no rascunho (feature 003)', () => {
       apresentacao: 'lista',
       destaque: 'No seu quarto',
     });
-    expect(catalogo.secoes[1]).toMatchObject({ apresentacao: 'grade', corApoio: '#F37B20' });
+    expect(catalogo.secoes[1]).toMatchObject({
+      apresentacao: 'grade',
+      corApoio: '#F37B20',
+      textoSobreCor: 'branco',
+    });
+    expect(catalogo.secoes[0]!.textoSobreCor).toBe('auto');
     expect(catalogo.secoes[1]!.cor).toBeUndefined();
     expect(catalogo.categorias[0]).toMatchObject({
       nomeCurto: 'Beb',

@@ -15,6 +15,7 @@ Delta sobre o modelo das features 001–004. Formato dos arquivos: [contracts/co
 | `logo` | caminho `uploads/...` | não | JPEG, PNG, WebP ou SVG |
 | `cor` | `#RRGGBB` | não | padrão: cor principal do tema |
 | `corApoio` | `#RRGGBB` | não | padrão: `cor` |
+| `textoSobreCor` | `auto` \| `branco` \| `preto` | não | padrão `auto`; forçado abaixo de 4,5:1 só gera aviso no painel |
 | `aviso` | texto | não | até 300; caixa no fim do detalhe dos itens da seção |
 | `selo` | id de selo | não | selo da marca; órfão = sem selo |
 

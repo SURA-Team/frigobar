@@ -101,14 +101,17 @@ Campos de cada seção:
   ganhar uma faixa colorida no início (ex.: a faixa vermelha da MIX 24). Use o logotipo na
   versão que fica legível sobre a cor da seção (ex.: branco).
 - **Cor da seção** e **Cor de apoio**: clique no quadradinho para escolher a cor ou digite o
-  código (ex.: `#E62429`). A cor da seção pinta o fundo da faixa, o botão da categoria
+  código (ex.: `#E82429`). A cor da seção pinta o fundo da faixa, o botão da categoria
   selecionada na barra do topo (ex.: *Bebidas* fica vermelho na MIX 24), o nome da seção na
   barra e a pílula do detalhe do item. A de apoio colore o grafismo da faixa (o laranja da MIX
   24) e os ícones das categorias. As cores gerais da página (verde da Andrade Hotéis) ficam em
-  **Identidade visual**. Em
-  branco, a seção usa a cor principal da identidade visual. O texto sobre a cor fica branco ou
-  preto sozinho, o que for legível. Se a cor não tiver contraste com o fundo da página, os textos
-  pequenos usam a cor do texto no lugar dela.
+  **Identidade visual**. Em branco, a seção usa a cor principal da identidade visual. Se a cor
+  não tiver contraste com o fundo da página, os textos pequenos usam a cor do texto no lugar
+  dela.
+- **Texto sobre a cor**: *Automático* deixa o sistema escolher preto ou branco, o que for mais
+  legível. *Branco* ou *Preto* seguem a marca (a MIX 24 usa branco, como no Figma). Se o
+  contraste ficar abaixo do mínimo de leitura, a pré-visualização mostra um aviso amarelo, mas dá
+  para publicar assim.
 - **Aviso no detalhe do item** (até 300 caracteres): caixa no fim do detalhe de todos os itens da
   seção. Ex.: `Valores e disponibilidade: consulte a recepção.`
 - **Selo da marca**: o selo cadastrado em "Selos" que representa a seção (ex.: o da *mix24*).
