@@ -1,10 +1,12 @@
 /**
- * Gate de conteúdo do build e do CI: schema, contraste, existência e tamanho dos arquivos.
+ * Gate de conteúdo do build e do CI: schema, existência e tamanho dos arquivos. Contraste de
+ * cores só gera aviso no log, sem falhar (constituição v2.0.0, feature 006).
  * Uso: `npm run validate` (lê FRIGOBAR_CONTENT_DIR e FRIGOBAR_UPLOADS_DIR).
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { avisosContrasteSecoes } from '../src/content/derive';
 import { listarMidias } from '../src/content/media';
 import {
   descreverErro,
@@ -35,8 +37,19 @@ export function resolverUpload(dirUploads: string, caminho: string): string {
   return path.join(dirUploads, caminho.slice(PREFIXO_UPLOADS.length));
 }
 
-export function validarConteudo({ dirConteudo, dirUploads }: OpcoesValidacao): ErroConteudo[] {
+export interface ResultadoValidacao {
+  erros: ErroConteudo[];
+  /** Contraste abaixo do mínimo: não impede publicar. */
+  avisos: string[];
+}
+
+export function validarConteudo(opcoes: OpcoesValidacao): ErroConteudo[] {
+  return analisarConteudo(opcoes).erros;
+}
+
+export function analisarConteudo({ dirConteudo, dirUploads }: OpcoesValidacao): ResultadoValidacao {
   const erros: ErroConteudo[] = [];
+  const avisos: string[] = [];
   const validos: { site?: Site; tema?: Tema; catalogo?: Catalogo } = {};
 
   for (const chave of Object.keys(NOMES_ARQUIVO) as ArquivoConteudo[]) {
@@ -60,7 +73,14 @@ export function validarConteudo({ dirConteudo, dirUploads }: OpcoesValidacao): E
 
   if (validos.tema) {
     for (const violacao of validarContrasteTema(validos.tema.cores)) {
-      erros.push({ arquivo: 'theme.json', campo: 'cores', mensagem: violacao.mensagem ?? '' });
+      avisos.push(`Aviso de contraste (theme.json): ${violacao.mensagem ?? ''}`);
+    }
+    if (validos.catalogo) {
+      for (const aviso of avisosContrasteSecoes(validos.catalogo.secoes, validos.tema.cores)) {
+        avisos.push(
+          `Aviso de contraste (catalog.json): seção "${aviso.nome}": texto sobre a cor ${formatarRazao(aviso.razao)}, nome da seção sobre o fundo ${formatarRazao(aviso.razaoRotulo)}; mínimo 4,50:1.`,
+        );
+      }
     }
   }
 
@@ -85,13 +105,18 @@ export function validarConteudo({ dirConteudo, dirUploads }: OpcoesValidacao): E
     }
   }
 
-  return erros;
+  return { erros, avisos };
+}
+
+function formatarRazao(razao: number): string {
+  return `${razao.toFixed(2).replace('.', ',')}:1`;
 }
 
 function executarCli(): void {
   const dirConteudo = path.resolve(process.env.FRIGOBAR_CONTENT_DIR ?? 'content');
   const dirUploads = path.resolve(process.env.FRIGOBAR_UPLOADS_DIR ?? 'public/uploads');
-  const erros = validarConteudo({ dirConteudo, dirUploads });
+  const { erros, avisos } = analisarConteudo({ dirConteudo, dirUploads });
+  for (const aviso of avisos) console.warn(aviso);
   if (erros.length === 0) {
     console.log(`Conteúdo válido (${path.relative(process.cwd(), dirConteudo) || '.'}).`);
     return;

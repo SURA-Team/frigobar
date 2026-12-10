@@ -15,6 +15,7 @@ import {
   type Site,
   type Tema,
 } from '../../content/schema';
+import { avisosContrasteSecoes } from '../../content/derive';
 import { ICONE_IDS, ICONE_PADRAO, type IconeId } from '../../icons/registry';
 import { ETIQUETA_IDS, type EtiquetaId } from '../../icons/tags';
 import { validarContrasteTema } from '../../theme/contrast';
@@ -40,6 +41,10 @@ const hex = (v: unknown, padrao: string) =>
 const cor = (v: unknown): string | undefined =>
   typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) ? v : undefined;
 const IDS_VALIDOS = /^[a-z0-9]{1,40}$/;
+function intensidade(v: unknown): number | undefined {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 100 ? n : undefined;
+}
 
 function normalizarCatalogo(dados: Bruto): Catalogo {
   // Nome repetido gera erro à parte; na pré-visualização a seção aparece mesmo assim.
@@ -142,6 +147,16 @@ function normalizarTema(dados: Bruto, publicado: Tema): Tema {
       fundo: hex(cores.fundo, publicado.cores.fundo),
       texto: hex(cores.texto, publicado.cores.texto),
       destaque: hex(cores.destaque, publicado.cores.destaque),
+      // Feature 006: vazio ou inválido = padrão (cor de antes / texto automático).
+      botao: cor(cores.botao),
+      textoBotao: cor(cores.textoBotao),
+      etiqueta: cor(cores.etiqueta),
+      textoEtiqueta: cor(cores.textoEtiqueta),
+      etiquetaEspecial: cor(cores.etiquetaEspecial),
+      textoEtiquetaEspecial: cor(cores.textoEtiquetaEspecial),
+      veu: cor(cores.veu),
+      intensidadeVeu: intensidade(cores.intensidadeVeu),
+      textoCabecalho: cor(cores.textoCabecalho),
     },
     fontes: {
       titulos: normalizarFonte(fontes.titulos, publicado.fontes.titulos),
@@ -255,17 +270,33 @@ export function descreverParaAdmin(erro: ErroConteudo): string {
   return erro.campo ? `${campoAmigavel(erro.campo)}: ${erro.mensagem}` : erro.mensagem;
 }
 
-/** Erros que impediriam publicar o rascunho (schema completo + contraste), em português. */
+/**
+ * Erros que impediriam publicar o rascunho (schema completo), em português. Contraste não entra:
+ * desde a feature 006 é só aviso (`avisosDoRascunho`).
+ */
 export function errosDoRascunho(arquivo: ArquivoConteudo, dadosDaEntrada: unknown): ErroConteudo[] {
   const nome = NOMES_ARQUIVO[arquivo];
   const resultado = SCHEMAS[arquivo].safeParse(dadosDaEntrada);
-  if (!resultado.success) return errosDoZod(resultado.error, nome);
-  if (arquivo === 'tema') {
-    return validarContrasteTema((resultado.data as Tema).cores).map((v) => ({
-      arquivo: nome,
-      campo: 'cores',
-      mensagem: v.mensagem ?? '',
-    }));
-  }
-  return [];
+  return resultado.success ? [] : errosDoZod(resultado.error, nome);
+}
+
+const formatarRazao = (valor: number) =>
+  `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}:1`;
+
+/**
+ * Avisos de contraste do conteúdo que a pré-visualização mostra (tema e seções), sem impedir
+ * publicar (constituição v2.0.0, feature 006).
+ */
+export function avisosDoRascunho(conteudo: Conteudo, arquivo: ArquivoConteudo): string[] {
+  // Textos e contatos não mexem em cor; no catálogo, só as seções interessam.
+  if (arquivo === 'site') return [];
+  const doTema =
+    arquivo === 'tema'
+      ? validarContrasteTema(conteudo.tema.cores).map((v) => v.mensagem ?? '')
+      : [];
+  const dasSecoes = avisosContrasteSecoes(conteudo.catalogo.secoes, conteudo.tema.cores).map(
+    (a) =>
+      `Seção “${a.nome}”: contraste de ${formatarRazao(a.razao)} do texto sobre a cor e de ${formatarRazao(a.razaoRotulo)} do nome da seção sobre o fundo, abaixo do mínimo de 4,50:1. Para o sistema ajustar, use “Automático” em Texto sobre a cor.`,
+  );
+  return [...doTema, ...dasSecoes];
 }

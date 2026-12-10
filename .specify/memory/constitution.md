@@ -69,12 +69,22 @@ desenvolvedores, sem abrir mão de controle e auditoria.
 - Metas de desempenho: LCP < 2,5s em 4G e Lighthouse Performance ≥ 90 em mobile.
 - Imagens MUST ser otimizadas (formato moderno, dimensões adequadas, lazy-loading fora da
   primeira dobra).
-- Acessibilidade MUST atender WCAG 2.1 AA: contraste mínimo (inclusive para cores definidas
-  por administradores — o editor deve alertar ou impedir contraste insuficiente), texto
-  alternativo em imagens e navegação por teclado/leitor de tela.
+- Acessibilidade MUST atender WCAG 2.1 AA em texto alternativo de imagens, navegação por teclado
+  e leitor de tela, sem exceções.
+- Contraste de cores: o AA (4,5:1 para texto, 3:1 para títulos grandes e elementos gráficos) é a
+  meta e o padrão. Toda cor de texto MUST ter a opção "Automático", que escolhe a cor mais
+  legível, e ela MUST ser o padrão.
+- Cores escolhidas explicitamente pelo administrador abaixo do mínimo de contraste são
+  permitidas, para seguir a identidade das marcas. Nesse caso o sistema MUST avisar de forma
+  visível no painel (pré-visualização e seletor de cores), informando a combinação, o contraste
+  atual e o mínimo, e MUST registrar o aviso no build. O aviso MUST NOT ser silencioso e MUST NOT
+  impedir salvar ou publicar. Cor em formato inválido continua sendo erro.
+- O conteúdo de teste usado nas verificações automáticas de acessibilidade MUST seguir o AA.
 
 **Racional**: o hóspede abre a página uma vez, no quarto, possivelmente com conexão ruim; a
-primeira impressão precisa ser imediata e legível para todos.
+primeira impressão precisa ser imediata e legível para todos. O hotel também precisa seguir a
+identidade das marcas (Andrade Hotéis e parceiros como a MIX 24), que às vezes fica um pouco
+abaixo do mínimo; por isso a escolha é dele, mas nunca às cegas (feature 006).
 
 ### VI. Simplicidade
 
@@ -125,4 +135,4 @@ MUST ter testes automatizados. TDD estrito não é exigido.
 - Revisões de PR MUST verificar aderência aos princípios. Orientações operacionais do dia a dia
   ficam em `CLAUDE.md`.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-02
+**Version**: 2.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-10

@@ -160,6 +160,23 @@ export const temaSchema = z.strictObject({
     fundo: cor,
     texto: cor,
     destaque: cor,
+    // Feature 006: botões, etiquetas e cabeçalho. Vazios = cores de antes; textos vazios =
+    // "Automático" (preto ou branco, o mais legível). Contraste baixo só gera aviso.
+    botao: opcional(cor),
+    textoBotao: opcional(cor),
+    etiqueta: opcional(cor),
+    textoEtiqueta: opcional(cor),
+    etiquetaEspecial: opcional(cor),
+    textoEtiquetaEspecial: opcional(cor),
+    veu: opcional(cor),
+    intensidadeVeu: opcional(
+      z.coerce
+        .number('A intensidade do véu deve ser um número de 0 a 100.')
+        .int('A intensidade do véu deve ser um número inteiro de 0 a 100.')
+        .min(0, 'A intensidade do véu deve ser de 0 a 100.')
+        .max(100, 'A intensidade do véu deve ser de 0 a 100.'),
+    ),
+    textoCabecalho: opcional(cor),
   }),
   fontes: z.strictObject({
     titulos: fonteSchema,
