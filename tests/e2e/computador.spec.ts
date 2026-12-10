@@ -39,6 +39,10 @@ test('detalhe do item em janela centralizada de até 560px (feature 005)', async
   await page.getByRole('button', { name: /Cerveja long neck/ }).click();
   const dialogo = page.locator('dialog.detalhe');
   await expect(dialogo).toBeVisible();
+  // Espera a animação de abertura terminar antes de medir.
+  await dialogo.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   const janela = await caixa(dialogo);
   expect(janela.width).toBeLessThanOrEqual(560);
   expect(Math.abs(janela.x + janela.width / 2 - 640)).toBeLessThanOrEqual(2);

@@ -314,6 +314,10 @@ test('detalhe em painel na base: disponibilidade, aviso da seção e toque no fu
   await expect(detalhe.getByText('Disponibilidade', { exact: true })).toBeVisible();
   await expect(detalhe.getByText('Apenas nas unidades do Rio de Janeiro')).toBeVisible();
   await expect(detalhe.locator('.detalhe__aviso-secao')).toBeVisible();
+  // Espera a subida do painel terminar antes de medir.
+  await detalhe.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   // Painel encostado na base da tela.
   const painel = (await detalhe.boundingBox())!;
   const altura = page.viewportSize()!.height;
