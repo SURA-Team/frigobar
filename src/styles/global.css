@@ -866,15 +866,26 @@ a {
   animation: detalhe-subir 0.25s ease-out;
 }
 
+/* Só o painel se move; ele fica opaco o tempo todo (com opacidade, os cards de trás apareciam
+   através da foto durante a subida). Quem esmaece é o fundo escurecido. */
 @keyframes detalhe-subir {
   from {
     transform: translateY(40%);
+  }
+}
+
+@keyframes detalhe-fundo {
+  from {
     opacity: 0;
   }
 }
 
 .detalhe::backdrop {
   background: rgb(0 0 0 / 55%);
+}
+
+.detalhe[open]::backdrop {
+  animation: detalhe-fundo 0.25s ease-out;
 }
 
 .detalhe__painel {
