@@ -75,9 +75,9 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Instalar Chromium
+      - name: Instalar Chromium e WebKit
         if: steps.escopo.outputs.somente_conteudo != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       # O e2e refaz o build com tests/fixtures (ver playwright.config.ts). As etapas seguintes
       # (Lighthouse e tamanho do bundle) medem esse build de teste, estável entre execuções.
