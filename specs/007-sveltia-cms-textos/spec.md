@@ -18,8 +18,10 @@ Usando o painel, o hotel encontrou lacunas na edição:
 - **Textos da faixa das seções.** O título "Conveniência MIX 24" e a descrição da faixa até podem
   ser editados, mas ficam em Catálogo → Seções. O hotel procurou em Textos e concluiu que não
   dava para alterar.
-- **Texto do detalhe do item.** Hoje a caixa "Disponibilidade", que aparece ao tocar num item,
-  mostra um aviso único por seção. Não há como dar um texto diferente a um item.
+- **Texto do detalhe do item.** O detalhe, que abre ao tocar num item, tem duas caixas. A caixa
+  "Disponibilidade" (ex.: "Apenas nas unidades do Rio de Janeiro") já é por item. A outra é o
+  **aviso de pagamento** (ex.: "consulte a recepção", "autoatendimento"). Ela não tem título e
+  vem da seção, igual para todos os itens dela. Não há como dar um aviso diferente a um item.
 - **Textos de sistema.** Os textos da busca, "Informações", "Disponibilidade", "Fechar",
   "Ver os N itens", as mensagens de catálogo vazio e de busca sem resultado, os nomes das
   etiquetas e o aviso de bebida alcoólica estão fixos no código. Hoje a constituição permite isso
@@ -38,7 +40,11 @@ Usando o painel, o hotel encontrou lacunas na edição:
   com cores, logotipo, apresentação e selo.
 - Q: Como deve ser o título da caixa do detalhe do item (hoje fixo "Disponibilidade")? → A: Cada
   texto-padrão tem título próprio. O texto próprio do item ou da seção também pode ter título.
-  Sem título, vale o título geral editável em Textos (padrão "Disponibilidade").
+  Sem título, vale o título geral editável em Textos. **Correção no plano (2026-12-11)**: a
+  pergunta partiu de uma premissa errada. "Disponibilidade" é o rótulo de outra caixa, que já é
+  por item. O aviso de pagamento não tem título hoje. Por isso, o título geral do aviso começa
+  **vazio**: sem título, a caixa fica como hoje. "Disponibilidade" continua sendo o rótulo da
+  caixa de disponibilidade, editável em Textos.
 - Q: O hotel pode alterar no painel o aviso de bebida alcoólica? → A: Não. O aviso continua fixo
   no código, como texto de sistema (aviso legal). É o único texto da página fora do painel.
 - Q: Se o teste mostrar que o rascunho como Pull Request não funciona no Sveltia, o que fazemos?
@@ -147,7 +153,8 @@ sem escolha.
    "Usar o texto da seção".
 2. **Given** um item com o texto-padrão "Autoatendimento", **When** o hóspede abre o detalhe,
    **Then** a caixa mostra o título e o texto de "Autoatendimento", seja qual for a seção do item.
-   Se o texto-padrão não tiver título, a caixa usa o título geral (padrão "Disponibilidade").
+   Se o texto-padrão não tiver título, a caixa usa o título geral do aviso (vazio por padrão: sem
+   título, como hoje).
 3. **Given** um texto-padrão usado em 20 itens, **When** o administrador muda o texto dele e
    publica, **Then** os 20 itens mostram o texto novo.
 4. **Given** um item que usa um texto-padrão que foi excluído, **When** a página é gerada,
@@ -216,8 +223,9 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 - **Rascunho aberto no Decap na hora da troca.** Rascunhos (PRs) abertos antes da migração
   continuam abertos no GitHub. A documentação explica como publicá-los ou descartá-los.
 - **Seção nova ou excluída.** Uma seção criada em Seções aparece em Textos para receber título,
-  descrição e pílula, mesmo no rascunho antes de salvar. Os textos de uma seção excluída deixam
-  de aparecer e não quebram o build.
+  descrição e pílula depois que o catálogo com ela é publicado (são arquivos diferentes no
+  painel). Até lá, a faixa da seção nova não tem título e mostra só logotipo e cores. Os textos de
+  uma seção excluída deixam de aparecer e não quebram o build.
 - **Texto-padrão vazio.** Um texto-padrão sem texto não pode ser salvo. O painel exige o texto.
 - **Texto próprio e texto-padrão ao mesmo tempo.** O item escolhe um modo só: texto-padrão, texto
   próprio ou o texto da seção. Não há combinação.
@@ -272,12 +280,15 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 
 - **FR-011**: Todo texto visível ao hóspede MUST ser editável no painel. Isso inclui conteúdo do
   hotel, textos das faixas das seções, textos de sistema (busca, contagens, mensagens de estado,
-  rótulos de botões, título "Informações", rótulo da caixa do detalhe, "Fechar") e nomes das
+  rótulos de botões, título "Informações", rótulo "Disponibilidade", título geral do aviso de
+  pagamento, "Fechar") e nomes das
   etiquetas. A única exceção é o aviso de bebida alcoólica, que continua fixo no código como aviso
   legal e não aparece no painel.
-- **FR-012**: A área **Textos** do painel MUST reunir todos os textos da FR-011, agrupados pela
-  parte da página onde aparecem (topo, busca, seções, catálogo, detalhe do item, informações,
-  rodapé, etiquetas). Os textos de cada seção MUST aparecer identificados pelo nome da seção.
+- **FR-012**: A área **Textos** do painel MUST reunir os textos da página que não pertencem a um
+  item, categoria, selo ou texto-padrão, agrupados pela parte da página onde aparecem (topo,
+  busca, seções, catálogo, detalhe do item, informações, rodapé, etiquetas). Os textos de cada
+  seção MUST aparecer identificados pelo nome da seção. Nome, descrição e disponibilidade de
+  itens e categorias e os textos-padrão continuam no Catálogo, junto do que descrevem.
   Título, descrição e pílula de destaque da faixa das seções MUST ser editados só na área Textos,
   e não mais em Catálogo → Seções.
 - **FR-013**: Os textos que hoje estão no código MUST ter como padrão o texto atual. Um campo vazio
@@ -301,8 +312,9 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 - **FR-019**: A seção MUST poder usar um texto-padrão ou um texto próprio (com título opcional)
   como texto de detalhe dos seus itens. O texto que cada seção tem hoje MUST ser mantido sem
   edição manual.
-- **FR-019a**: A caixa do detalhe MUST mostrar o título do texto em uso. Sem título, MUST mostrar o
-  título geral da caixa, editável em Textos (padrão "Disponibilidade").
+- **FR-019a**: A caixa do aviso de pagamento MUST mostrar o título do texto em uso. Sem título,
+  MUST mostrar o título geral do aviso, editável em Textos. Esse título geral começa vazio, e sem
+  nenhum título a caixa fica como hoje, sem título.
 - **FR-020**: Um item ou seção que aponta para um texto-padrão excluído MUST cair no próximo
   nível (item → seção → nenhum) sem quebrar o build.
 - **FR-021**: Sem texto em nenhum nível, a caixa do detalhe MUST NOT aparecer.
