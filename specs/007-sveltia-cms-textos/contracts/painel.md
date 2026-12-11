@@ -28,12 +28,17 @@ CMS.init({ config: criarConfig({ local, urlAuth, identidade }) });
 
 | Coleção (rótulo)            | Arquivo              | O que muda                                                                                      |
 | --------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| Catálogo                    | `content/catalog.json` | + lista "Avisos de pagamento" (textos-padrão); `aviso` (widget `aviso`) em seções e itens; − título, descrição e pílula das seções; + "Ícone próprio" na categoria |
+| Catálogo                    | `content/catalog.json` | + lista "Avisos de pagamento" (avisos-padrão); `aviso` (widget `aviso`) em seções e itens; − título, descrição e pílula das seções; + "Ícone próprio" na categoria |
 | Identidade visual           | `content/theme.json` | sem mudança de campos (o widget `fonte` passa a usar `pickFile`)                                |
 | Textos, logotipo e contatos | `content/site.json`  | + grupo "Textos da página" (objeto `textos`, subgrupos da data-model) e + lista "Textos das seções" (`textosSecoes`, com `secao` = relation) |
 
 A descrição de cada coleção explica onde ficam os textos. Ex.: "Os textos das faixas das seções
 ficam em Textos, logotipo e contatos → Textos das seções".
+
+Nos campos de `textos`: `maxlength` com o limite da data-model e, nos que exigem marcador,
+`pattern` gerado de `MARCADORES_OBRIGATORIOS` (aceita vazio ou texto com o marcador), para o
+painel não deixar salvar sem ele (FR-014). Se valer a exceção da FR-004, a descrição de cada
+coleção começa com "Salvar publica na hora".
 
 ## Campos próprios (ilhas React)
 

@@ -39,7 +39,7 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
     - texto puro vira `{ texto }`;
     - `{ padrao }`;
     - `{ titulo?: até 40, texto: obrigatório até 300 }`;
-    - `padrao` junto com `texto` gera o erro "Escolha texto-padrão ou texto próprio".
+    - `padrao` junto com `texto` gera o erro "Escolha aviso-padrão ou texto próprio".
   - **`secaoSchema`**: remover `titulo`, `descricao` e `destaque`. Se aparecerem, o erro é "O título/descrição/pílula da faixa agora fica em Textos → Seções.".
   - **`categoriaSchema`**: `iconeArquivo` opcional com `caminhoMidia(/\.(svg|png)$/i, 'Use ícone SVG ou PNG.')`.
   - **`caminhoMidia`**: aceitar `/uploads/...` e normalizar para `uploads/...`.
@@ -47,9 +47,11 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 - [ ] T007 Em `src/content/derive.ts`, criar `resolverAviso(item, secao, avisos)`. A ordem é item → seção → nenhum, e um `padrao` órfão passa para o nível seguinte. Ele devolve `{ titulo?, texto }`, com o título do texto em uso. `atribuirSlugs` passa a preencher:
   - `ItemComSlug.avisoExibido`;
   - `CategoriaComSlug.iconeArquivo` como `{ caminho, tipo: 'svg' | 'png' }`.
-- [ ] T008 Em `scripts/vite-plugin-conteudo.ts` (`carregarConteudo`), aplicar `aplicarTextosSecoes` ao conteúdo entregue no `virtual:conteudo`. Em `scripts/validate-content.ts`, um `iconeArquivo` inexistente em `public/uploads` (ou na pasta de uploads de teste) ou maior que 200 KB gera o aviso "Ícone próprio de <categoria> não encontrado/maior que 200 KB; usando o ícone da lista" e é retirado do conteúdo, sem erro.
-- [ ] T009 Migrar `content/site.json`, `content/catalog.json` e `tests/fixtures/content/*.json` conforme a tabela "Migração" da data-model. Os textos das faixas vão para `site.textosSecoes`. Os avisos das seções viram `avisos` com `id` `recepcao` ("Pago na recepção") e `autoatendimento` ("Autoatendimento"), e cada seção recebe `aviso: { "padrao": "<id>" }`.
-- [ ] T010 Rodar o teste de equivalência da T002 depois da migração, agora comparando com `pagina-antes-007.html` sem regravar. Ele tem que passar sem diferença (SC-004).
+- [ ] T008 Conteúdo no build, em duas partes:
+  - `scripts/validate-content.ts` (só valida e avisa): um `iconeArquivo` inexistente em `public/uploads` (ou na pasta de uploads de teste) ou maior que 200 KB gera o aviso "Ícone próprio de <categoria> não encontrado/maior que 200 KB; usando o ícone da lista", sem erro. Extensão diferente de SVG/PNG continua erro de schema (T006, FR-026).
+  - `scripts/vite-plugin-conteudo.ts` (`carregarConteudo`): aplica `aplicarTextosSecoes` ao conteúdo entregue no `virtual:conteudo` e retira o `iconeArquivo` que gerou o aviso acima (a categoria usa o `icone` da lista).
+- [ ] T009 Migrar `content/site.json`, `content/catalog.json` e `tests/fixtures/content/*.json` conforme a tabela "Migração" da data-model. Os textos das faixas vão para `site.textosSecoes`. Os avisos das seções viram `avisos` com `id` `recepcao` ("Pago na recepção") e `autoatendimento` ("Autoatendimento"), e cada seção recebe `aviso: { "padrao": "<id>" }`. Copiar as fixtures migradas para `tests/fixtures/equivalencia-007/` (cópia congelada, usada só pelo teste de equivalência; os casos novos das US3 e US5 vão para `tests/fixtures/content`, nunca para a cópia).
+- [ ] T010 Apontar o teste de equivalência da T002 para `tests/fixtures/equivalencia-007/` e rodá-lo comparando com `pagina-antes-007.html`, sem regravar. Ele tem que passar sem diferença (SC-004). Conferência manual do `content/` real (os testes não leem `content/`): `npm run build` na `main` e na branch, comparar os dois `dist/index.html` e registrar em `specs/007-sveltia-cms-textos/validacao.md`.
 - [ ] T011 [P] Testes:
   - `tests/unit/schema.test.ts`: padrões dos textos, marcadores obrigatórios, etiquetas, `textosSecoes` duplicado, `avisos`, as três formas de `aviso`, mensagens dos campos removidos, `iconeArquivo`, normalização de `/uploads`.
   - `tests/unit/textos.test.ts` (novo): `preencher`, marcador desconhecido, `aplicarTextosSecoes` com seção órfã.
@@ -85,6 +87,7 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - `publish_mode` vem da constante `PUBLICAR_COM_RASCUNHO`, definida pelo gate R0 (padrão `true`);
   - retirar de `campoSecoes()` os campos `titulo`, `descricao` e `destaque` (agora no schema) e o campo `aviso` (volta como widget na T036);
   - colocar na descrição de cada coleção onde ficam os textos.
+  - **Campos não declarados (C1)**: o `aviso` da seção e a lista `avisos` só ganham campo na T036. Até lá, o painel **não** pode salvar o catálogo fora do teste local, sob risco de o Sveltia apagar campos que não conhece. Por isso o painel só vai ao ar com a US3 pronta (ver Estratégia).
 - [ ] T016 [US1] Em `src/admin/preview/PagePreview.tsx`, trocar os tipos do Decap pelas props do Sveltia (`entry`, `getAsset`, `document`). `trocarMidias` passa a incluir `iconeArquivo`. A pré-visualização é registrada via `comoIlhaPreview`. As fontes da lista e a própria são aplicadas no `document` recebido (`src/admin/preview/fontesPreview.ts`).
 - [ ] T017 [US1] Em `src/admin/preview/mesclarConteudo.ts`, aplicar `aplicarTextosSecoes` depois de mesclar e aceitar o schema novo (base). `errosDoRascunho` e `avisosDoRascunho` continuam iguais.
 - [ ] T018 [US1] Reescrever `src/admin/cms.tsx`:
@@ -94,13 +97,14 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - `registerPreviewTemplate` para os 3 arquivos;
   - `CMS.init({ config: criarConfig(...) })`;
   - remover o `registerLocale` e o `decap-cms-locales`;
-  - manter o aviso de login não configurado.
+  - manter o aviso de login não configurado;
+  - em `localhost`, sem `window.showDirectoryPicker` (Firefox, Safari), mostrar no `body` o aviso "A edição local funciona no Chrome, Edge ou Brave." (quickstart, C16).
 - [ ] T019 [P] [US1] Testes:
   - `tests/unit/admin/ilha.test.tsx` (novo): monta, atualiza props, repassa `isValid`, desmonta, monta num documento diferente.
   - Atualizar `tests/unit/admin/{SeloWidget,IdentificadorWidget,PaletteWidget,FontWidget}.test.tsx` para a prop `entry`.
   - `tests/unit/admin/config.test.ts`: `load_config_file: false`, `logo`, `app_title`, sem `locale`, `publish_mode` conforme a constante, seções sem campos de faixa.
   - `tests/unit/admin/PagePreview.test.tsx` e `mesclarConteudo.test.ts`.
-- [ ] T020 [US1] Teste em navegador: `npm run cms:local` → `http://localhost:5173/admin/` → "Trabalhar com repositório local". Conferir os cenários C1, C2, C3 e C15 do quickstart e corrigir o que falhar.
+- [ ] T020 [US1] Teste em navegador: `npm run cms:local` → `http://localhost:5173/admin/` → "Trabalhar com repositório local". Conferir os cenários C1, C2, C3, C15 e C16 do quickstart e corrigir o que falhar. Conferir também, numa cópia de trabalho, se salvar o catálogo preserva campos não declarados na configuração, e registrar em `validacao.md`.
 - [ ] T021 [US1] Remover o Decap do `package.json`:
   - dependências `decap-cms-app`, `decap-cms-locales`, `decap-server` e `concurrently`;
   - `cms:local` passa a ser `"vite"`;
@@ -110,14 +114,16 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - Painel local com login GitHub: `VITE_CMS_AUTH_URL` definido, e `localhost` incluído temporariamente em `ALLOWED_DOMAINS` do Worker.
   - Alterar um campo sem efeito visível (ex.: item oculto) ou alterar e depois reverter.
   - Registrar o resultado em `specs/007-sveltia-cms-textos/validacao.md`.
-  - **Se falhar**: `PUBLICAR_COM_RASCUNHO = false` em `src/admin/config.ts`, e a descrição das coleções passa a dizer "Salvar publica na hora" (exceção da FR-004).
+  - Inclui os passos 6 (campos não declarados) e 7 (conta sem acesso não salva) do gate.
+  - **Se falhar**: `PUBLICAR_COM_RASCUNHO = false` em `src/admin/config.ts`, e a descrição das coleções passa a dizer "Salvar publica na hora" (exceção da FR-004). Pedir ao responsável pelo repositório a liberação ("bypass") da regra da `main` só para as contas de quem edita pelo painel; registrar a decisão em `validacao.md` e o passo a passo em `docs/configuracao-cms.md`. Sem a liberação, o salvar direto é recusado.
 - [ ] T023 [US1] Atualizar `docs/configuracao-cms.md`:
   - ligar *Allow auto-merge*;
   - edição local pelo Sveltia (Chrome/Edge/Brave), sem `PORT` nem `VITE_CMS_PORTA_LOCAL`;
   - passo 0: publicar ou descartar os rascunhos antigos antes do merge;
-  - rótulos `sveltia-cms/*` nos PRs.
+  - rótulos `sveltia-cms/*` nos PRs;
+  - idioma: o painel segue o idioma do navegador e pode ser trocado nas configurações do painel (FR-005).
 
-**Checkpoint**: o painel novo edita tudo o que o antigo editava. Exceção: os textos das faixas ficam sem lugar até a US2. Por isso, a entrega mínima publicável é a US1 com a US2.
+**Checkpoint**: o painel novo edita tudo o que o antigo editava. Exceções: os textos das faixas ficam sem lugar até a US2, e o aviso da seção, até a US3. Por isso, a entrega mínima publicável é a US1 com a US2 e a US3.
 
 ---
 
@@ -142,7 +148,8 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 - [ ] T028 [P] [US2] Em `src/content/format.ts`, `formatarPreco(preco, textoCortesia)` passa a receber `precoCortesia`, e as chamadas são atualizadas. Em `src/content/busca.ts`, `criarIndiceBusca` passa a receber os nomes das etiquetas resolvidos (`textos.etiquetas`), e as chamadas são atualizadas.
 - [ ] T029 [US2] Remover `src/components/textos.ts` e conferir que não sobrou import dele (`grep`).
 - [ ] T030 [US2] Em `src/admin/config.ts`, coleção "Textos, logotipo e contatos":
-  - **Grupo "Textos da página"**: objeto `textos` com subgrupos (Busca, Barra de categorias, Catálogo, Detalhe do item, Informações, Contatos, Etiquetas). Cada campo `string` tem `required: false` e uma `hint` com o padrão e os marcadores (ex.: "Vazio = {n} itens encontrados. Use {n} onde entra o número."). As etiquetas são um objeto com um campo por etiqueta.
+  - **Grupo "Textos da página"**: objeto `textos` com subgrupos (Busca, Barra de categorias, Catálogo, Detalhe do item, Informações, Contatos, Etiquetas). Cada campo `string` tem `required: false`, `maxlength` com o "Máx." de `LIMITES_TEXTOS` e uma `hint` com o padrão e os marcadores aceitos (ex.: "Vazio = {n} itens encontrados. Use {n} onde entra o número."). As etiquetas são um objeto com um campo por etiqueta.
+  - **Marcador obrigatório (FR-014)**: os campos de `MARCADORES_OBRIGATORIOS` ganham `pattern` que aceita vazio ou texto com todos os marcadores, com a mesma mensagem do schema (ex.: `['^$|^(?=[\\s\\S]*\\{n\\})[\\s\\S]*$', 'Inclua {n} onde entra o número, ex.: {n} itens encontrados']`), gerado a partir de `MARCADORES_OBRIGATORIOS` (sem duplicar a regra). Assim o painel não deixa salvar sem o marcador.
   - **Lista "Textos das seções"** (`textosSecoes`): `secao` é `relation` (`collection: catalogo`, `file: catalogo`, `value_field: '{{secoes.*.id}}'`, `display_fields: ['{{secoes.*.nome}}']`). Mais `titulo` (60), `descricao` (200, multilinha) e `destaque` (24).
   - **Dica da lista**: "Seção nova aparece aqui depois que o catálogo é publicado."
 - [ ] T031 [US2] Em `src/admin/preview/mesclarConteudo.ts`, normalizar `textos` e `textosSecoes` do rascunho (campos vazios = padrão) para a pré-visualização do `site.json` mostrar os textos novos.
@@ -150,25 +157,25 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - `tests/unit/components/textos.test.tsx` (novo): cada componente com textos alterados, os marcadores preenchidos e os nomes acessíveis distintos.
   - `tests/unit/busca.test.ts`: etiqueta renomeada é encontrada pelo nome novo.
   - `tests/unit/format.test.ts`: cortesia.
-  - `tests/unit/admin/config.test.ts` e `mesclarConteudo.test.ts`: `textos` e `textosSecoes`.
-  - Conferir que o teste de equivalência (T010) continua passando.
+  - `tests/unit/admin/config.test.ts` e `mesclarConteudo.test.ts`: `textos` e `textosSecoes`; o `pattern` dos marcadores aceita vazio e texto com o marcador e recusa texto sem ele.
+  - Conferir que o teste de equivalência (T010, cópia congelada) continua passando.
 
 **Checkpoint**: C4 a C7 do quickstart passam no painel local.
 
 ---
 
-## Fase 5: História 3 — Aviso de pagamento por item, com textos-padrão (P1)
+## Fase 5: História 3 — Aviso de pagamento por item, com avisos-padrão (P1)
 
-**Objetivo**: o item escolhe entre o aviso da seção, um texto-padrão ou um texto próprio, com
+**Objetivo**: o item escolhe entre o aviso da seção, um aviso-padrão ou um texto próprio, com
 título opcional.
 **Teste independente**: quickstart, cenários C8 a C11.
 
 - [ ] T033 [US3] Em `src/components/ItemDetail.tsx`, a caixa do aviso (ícone `ConciergeBell`) passa a usar `item.avisoExibido`. O título vem de `avisoExibido.titulo` ou, senão, de `textos.tituloAviso`. Vazio = sem título, como hoje. Sem texto, a caixa não aparece. Em `src/styles/global.css`, o título do aviso usa o estilo de `.detalhe__rotulo`.
 - [ ] T034 [US3] Criar `src/admin/widgets/AvisoWidget.tsx`, com três opções:
   - "Usar o texto da seção" (na seção, a opção é "Sem aviso", via opção de campo `nivel: 'secao'`);
-  - "Texto-padrão": select com `avisos` lidos de `entry`, mostrando `nome` e um trecho do texto;
+  - "Aviso-padrão": select com `avisos` lidos de `entry`, mostrando `nome` e um trecho do texto;
   - "Texto próprio": título (até 40) e texto (obrigatório, até 300).
-  - O valor gravado segue a data-model. `isValid` recusa texto próprio vazio. Um texto-padrão órfão aparece como "(texto-padrão excluído)".
+  - O valor gravado segue a data-model. `isValid` recusa texto próprio vazio. Um aviso-padrão órfão aparece como "(aviso-padrão excluído)".
 - [ ] T035 [US3] Em `src/admin/cms.tsx`, registrar `aviso` com `comoIlha(AvisoControl)`.
 - [ ] T036 [US3] Em `src/admin/config.ts`:
   - **Lista "Avisos de pagamento"** (`avisos`), antes de "Categorias", com até 20: `id` (`identificador`), `nome` (40, obrigatório), `titulo` (40) e `texto` (300, obrigatório, multilinha). Dica: "Escolha o aviso em cada item ou seção. Mudar o texto aqui muda em todos os itens que o usam."
@@ -232,6 +239,7 @@ título opcional.
   - Avisos de pagamento;
   - fonte própria;
   - ícone próprio;
+  - idioma do painel (segue o navegador; como trocar);
   - se valer a exceção da T022, "Salvar publica na hora".
 - [ ] T047 [P] Atualizar o `CLAUDE.md`:
   - trocar as menções ao Decap;
@@ -247,7 +255,7 @@ título opcional.
 - **Fase 1 → Fase 2**: a base bloqueia tudo.
 - **Dentro da base**: T002 antes da T009 (o snapshot é do estado anterior). T003 e T004 em paralelo. T005 → T006 (mesmo arquivo). T007 e T008 depois da T006. T009 → T010.
 - **US1 (Fase 3)**: depende da base.
-  - A T022 (gate R0) depende da T018 e da T021 e precisa do usuário. O resultado só muda a constante da T015 e o texto das coleções.
+  - A T022 (gate R0) depende da T018 e da T021, precisa do usuário e tem que acontecer antes do merge (pode ser feita depois da US3, já com todos os campos declarados). O resultado só muda a constante da T015 e o texto das coleções.
 - **US2, US3, US4 e US5**: dependem da US1, porque os campos novos são configurados já no Sveltia. Não dependem entre si, mas várias tocam `src/admin/config.ts`, `mesclarConteudo.ts` e `ItemDetail.tsx`: faça essas tarefas em sequência.
 - **Polimento**: depois das histórias desejadas.
 
@@ -269,9 +277,10 @@ Tarefa: "T028 format.ts e busca.ts recebendo textos"
 
 ## Estratégia
 
-1. **MVP publicável = Base + US1 + US2.** Os textos das faixas saem do catálogo na base, e por isso
-   a US1 sozinha deixaria a faixa sem lugar no painel. Validar C1 a C7 e o gate R0.
-2. **US3** (avisos por item): a correção de cobrança pedida pelo hotel.
+1. **MVP publicável = Base + US1 + US2 + US3.** Os textos das faixas e o aviso da seção mudam de
+   formato na base. Sem a US2, a faixa fica sem lugar no painel; sem a US3, o painel não declara
+   `avisos` nem `aviso`, e salvar o catálogo poderia apagá-los. Validar C1 a C11 e o gate R0.
+2. **US3** já entra no MVP: é também a correção de cobrança pedida pelo hotel.
 3. **US4** (fonte) e **US5** (ícone), em qualquer ordem.
 4. **Polimento** e PR para `main`, depois do passo 0 do quickstart (rascunhos antigos fechados).
 

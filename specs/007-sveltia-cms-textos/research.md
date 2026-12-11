@@ -7,17 +7,23 @@ repositório sveltia/sveltia-cms. Consultado em 2026-12-11; a versão mais recen
 
 ## R0. Teste prévio (gate): rascunho como PR com o login atual
 
-- **Decisão**: a **primeira tarefa** da implementação é um teste numa branch descartável. Ela
-  monta o Sveltia com a configuração atual, que já usa o Worker `sveltia-cms-auth` (ver
-  `docs/configuracao-cms.md`), e confere com um login real no GitHub:
+- **Decisão**: assim que o painel novo funcionar localmente (US1) e **antes do merge**, um teste
+  com login real (tarefa T022). Ele usa o Sveltia com a configuração da feature, que já usa o
+  Worker `sveltia-cms-auth` (ver `docs/configuracao-cms.md`), e confere:
   1. salvar cria a branch `cms/catalogo/catalogo` e um PR em rascunho;
   2. o CI roda pelo caminho rápido (só `content/`);
   3. "Publicar" faz o merge depois que o check `ci` passa;
-  4. `public_folder: 'uploads'` grava caminhos `uploads/...`, sem barra no início.
+  4. `public_folder: 'uploads'` grava caminhos `uploads/...`, sem barra no início;
+  5. o Sveltia preserva campos do JSON que a configuração não declara (informativo: o painel
+     publicado declara todos os campos de qualquer forma);
+  6. uma conta sem acesso ao repositório não consegue salvar.
 - **Se o teste passar**: `publish_mode: editorial_workflow`, como hoje.
 - **Se falhar no rascunho como PR**: `publish_mode: simple` no painel publicado, como decidido na
   spec (exceção da FR-004). Faltam então o aviso no painel e a nota no guia ("Salvar publica na
-  hora").
+  hora"). E, principalmente, a regra da `main` exige PR: o responsável pelo repositório precisa
+  liberar ("bypass") a gravação direta **só** para as contas de quem edita pelo painel. Sem isso,
+  salvar falha. PRs de código continuam com o CI completo, e o deploy valida o conteúdo antes de
+  publicar (os mesmos passos do caminho rápido).
 - **Pré-requisito no GitHub**: o Sveltia publica ativando o *auto-merge* do PR enquanto o check
   obrigatório `ci` não termina. Ele verifica a cada 10 s, por até 1 h. A opção
   *Allow auto-merge* tem que estar ligada nas configurações do repositório (vai para
@@ -99,7 +105,7 @@ repositório sveltia/sveltia-cms. Consultado em 2026-12-11; a versão mais recen
 
 - **Decisão**: o próprio PR da feature migra `content/*.json` e as fixtures:
   - os textos das faixas vão para `site.textosSecoes`;
-  - os avisos das seções viram os dois textos-padrão, e cada seção aponta para o seu.
+  - os avisos das seções viram os dois avisos-padrão, e cada seção aponta para o seu.
 
   O `secaoSchema` deixa de aceitar `titulo`, `descricao` e `destaque`. Se aparecerem, o erro diz
   em português "O título da faixa agora fica em Textos". O hotel não edita nada à mão.
@@ -132,7 +138,7 @@ repositório sveltia/sveltia-cms. Consultado em 2026-12-11; a versão mais recen
   sem `textos`, gera exatamente a página de hoje (SC-004). O contexto evita passar textos por
   props em toda a árvore.
 
-## R7. Aviso de pagamento por item, com textos-padrão
+## R7. Aviso de pagamento por item, com avisos-padrão
 
 - **Decisão**:
   - `catalog.json` ganha `avisos[]`: `{ id, nome, titulo?, texto }`. O `id` vem do widget
@@ -140,18 +146,18 @@ repositório sveltia/sveltia-cms. Consultado em 2026-12-11; a versão mais recen
   - Item e seção ganham o campo `aviso`, que pode ser `{ padrao: id }` ou
     `{ titulo?, texto }`. Ausente, o item usa a seção e a seção fica sem aviso.
   - O painel usa um widget próprio, `aviso` (ilha), com três opções: "Usar o texto da seção",
-    "Texto-padrão" (lista lida do rascunho por `entry`) e "Texto próprio" (título e texto).
+    "Aviso-padrão" (lista lida do rascunho por `entry`) e "Texto próprio" (título e texto).
   - **Compatibilidade**: um `aviso` em texto puro na seção (formato de hoje) vira `{ texto }` no
     schema.
 - **Resolução** (`resolverAviso` em `derive.ts`): primeiro o item, depois a seção, senão nenhum.
-  Um texto-padrão órfão passa para o nível seguinte. O título é o do texto em uso, senão
+  Um aviso-padrão órfão passa para o nível seguinte. O título é o do texto em uso, senão
   `textos.tituloAviso` (vazio por padrão: caixa sem título, como hoje).
-- **Por quê**: os textos-padrão ficam no mesmo arquivo dos itens, e por isso o item enxerga os
+- **Por quê**: os avisos-padrão ficam no mesmo arquivo dos itens, e por isso o item enxerga os
   criados no rascunho (spec, US3, cenário 7). O mesmo modelo serve para item e seção.
 - **Alternativas**:
   - Três campos soltos no item (modo, id, texto). Sem visibilidade condicional no Sveltia, o
     painel mostraria tudo sempre.
-  - Textos-padrão em `site.json`. O item não os enxergaria no rascunho.
+  - Avisos-padrão em `site.json`. O item não os enxergaria no rascunho.
 
 ## R8. Ícone próprio de categoria
 

@@ -39,7 +39,7 @@ Usando o painel, o hotel encontrou lacunas na edição:
   destaque)? → A: Só em Textos, agrupados pelo nome da seção. Saem de Catálogo → Seções, que fica
   com cores, logotipo, apresentação e selo.
 - Q: Como deve ser o título da caixa do detalhe do item (hoje fixo "Disponibilidade")? → A: Cada
-  texto-padrão tem título próprio. O texto próprio do item ou da seção também pode ter título.
+  aviso-padrão tem título próprio. O texto próprio do item ou da seção também pode ter título.
   Sem título, vale o título geral editável em Textos. **Correção no plano (2026-12-11)**: a
   pergunta partiu de uma premissa errada. "Disponibilidade" é o rótulo de outra caixa, que já é
   por item. O aviso de pagamento não tem título hoje. Por isso, o título geral do aviso começa
@@ -50,6 +50,9 @@ Usando o painel, o hotel encontrou lacunas na edição:
 - Q: Se o teste mostrar que o rascunho como Pull Request não funciona no Sveltia, o que fazemos?
   → A: A migração segue mesmo assim, com o Sveltia publicando direto: salvar grava na `main` e
   publica, sem rascunho nem revisão. A decisão fica registrada no plano.
+- **Correções da análise (2026-12-11)**: a regra da `main` hoje exige PR, então publicar direto
+  só funciona com uma liberação na regra (ver FR-004). A antiga expressão "texto-padrão do
+  detalhe" passou a se chamar **aviso-padrão**, e o texto da caixa, **aviso de pagamento**.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,7 +80,8 @@ publicada antes e depois da migração (sem a mudança de preço) é idêntica.
    **Then** não consegue salvar nem publicar nada.
 3. **Given** um administrador que alterou um item, **When** ele salva, **Then** a alteração vira
    um rascunho que ainda não aparece no ar, e só aparece depois que ele publica. (Se valer a
-   exceção da FR-004, salvar publica direto, e o painel avisa isso antes de salvar.)
+   exceção da FR-004, salvar publica direto, e a descrição de cada área do painel, visível
+   acima dos campos, avisa isso antes de salvar.)
 4. **Given** um rascunho com uma combinação de cores abaixo do contraste mínimo, **When** o
    administrador abre a pré-visualização, **Then** vê o mesmo aviso de contraste de hoje, sem ser
    impedido de publicar.
@@ -86,8 +90,9 @@ publicada antes e depois da migração (sem a mudança de preço) é idêntica.
    criados no próprio rascunho, antes de salvar.
 6. **Given** o painel aberto, **When** o administrador clica em "Gerar QR code", **Then** a
    página de QR code abre como hoje.
-7. **Given** o conteúdo publicado antes da migração, **When** a página é gerada depois da
-   migração, **Then** ela é igual à anterior, sem edição manual dos arquivos de conteúdo.
+7. **Given** o conteúdo publicado antes da migração, **When** a feature entra no ar (o próprio
+   PR converte os arquivos de conteúdo para o formato novo), **Then** a página é igual à
+   anterior, sem o hotel editar nada.
 8. **Given** o administrador no celular (a partir de 360 px de largura), **When** ele edita um
    item e salva, **Then** consegue concluir a tarefa sem rolagem horizontal.
 
@@ -126,45 +131,45 @@ um, achar o campo correspondente na área Textos, mudar, publicar e ver a mudan�
 
 ---
 
-### User Story 3 - Texto do detalhe por item, com textos-padrão (Priority: P1)
+### User Story 3 - Aviso de pagamento por item, com avisos-padrão (Priority: P1)
 
 Ao tocar num item, o hóspede vê uma caixa com a forma de pagamento ou de consumo daquele item. O
-administrador cadastra no painel **textos-padrão** reutilizáveis. Os dois principais:
+administrador cadastra no painel **avisos-padrão** reutilizáveis. Os dois principais:
 
 - **Pago na recepção:** "Valores e disponibilidade: consulte a recepção. Os itens consumidos são
   cobrados no check-out."
 - **Autoatendimento:** "Os produtos MIX 24 são comercializados no formato de autoatendimento, com
   pagamento antecipado, realizado antes da retirada dos produtos."
 
-Em cada item, ele escolhe um texto-padrão, escreve um texto próprio ou deixa sem escolha. Sem
+Em cada item, ele escolhe um aviso-padrão, escreve um texto próprio ou deixa sem escolha. Sem
 escolha, vale o texto da seção, como hoje.
 
 **Why this priority**: é um pedido explícito ("para cada item") e corrige a cobrança informada ao
 hóspede, que hoje só pode variar por seção.
 
-**Independent Test**: criar os dois textos-padrão, aplicar "Autoatendimento" a um item do
+**Independent Test**: criar os dois avisos-padrão, aplicar "Autoatendimento" a um item do
 Frigobar e "Pago na recepção" a um da MIX 24, e conferir o detalhe dos dois itens e de um terceiro
 sem escolha.
 
 **Acceptance Scenarios**:
 
-1. **Given** os textos-padrão "Pago na recepção" e "Autoatendimento", **When** o administrador
+1. **Given** os avisos-padrão "Pago na recepção" e "Autoatendimento", **When** o administrador
    abre um item, **Then** pode escolher um deles numa lista, escrever um texto próprio ou deixar
    "Usar o texto da seção".
-2. **Given** um item com o texto-padrão "Autoatendimento", **When** o hóspede abre o detalhe,
+2. **Given** um item com o aviso-padrão "Autoatendimento", **When** o hóspede abre o detalhe,
    **Then** a caixa mostra o título e o texto de "Autoatendimento", seja qual for a seção do item.
-   Se o texto-padrão não tiver título, a caixa usa o título geral do aviso (vazio por padrão: sem
+   Se o aviso-padrão não tiver título, a caixa usa o título geral do aviso (vazio por padrão: sem
    título, como hoje).
-3. **Given** um texto-padrão usado em 20 itens, **When** o administrador muda o texto dele e
+3. **Given** um aviso-padrão usado em 20 itens, **When** o administrador muda o texto dele e
    publica, **Then** os 20 itens mostram o texto novo.
-4. **Given** um item que usa um texto-padrão que foi excluído, **When** a página é gerada,
+4. **Given** um item que usa um aviso-padrão que foi excluído, **When** a página é gerada,
    **Then** o build não falha e o item mostra o texto da seção.
 5. **Given** um item sem escolha numa seção sem aviso, **When** o hóspede abre o detalhe,
    **Then** a caixa não aparece, como hoje.
 6. **Given** a lista de seções, **When** o administrador define o texto padrão de uma seção,
-   **Then** ele pode escolher um dos textos-padrão ou escrever um texto próprio, como no item.
-7. **Given** um texto-padrão criado no rascunho e ainda não salvo, **When** o administrador abre
-   um item no mesmo rascunho, **Then** o texto-padrão novo já aparece na lista.
+   **Then** ele pode escolher um dos avisos-padrão ou escrever um texto próprio, como no item.
+7. **Given** um aviso-padrão criado no rascunho e ainda não salvo, **When** o administrador abre
+   um item no mesmo rascunho, **Then** o aviso-padrão novo já aparece na lista.
 
 ---
 
@@ -226,11 +231,12 @@ de categorias e no título da categoria, na pré-visualização e no ar.
   descrição e pílula depois que o catálogo com ela é publicado (são arquivos diferentes no
   painel). Até lá, a faixa da seção nova não tem título e mostra só logotipo e cores. Os textos de
   uma seção excluída deixam de aparecer e não quebram o build.
-- **Texto-padrão vazio.** Um texto-padrão sem texto não pode ser salvo. O painel exige o texto.
-- **Texto próprio e texto-padrão ao mesmo tempo.** O item escolhe um modo só: texto-padrão, texto
+- **Aviso-padrão vazio.** Um aviso-padrão sem texto não pode ser salvo. O painel exige o texto.
+- **Texto próprio e aviso-padrão ao mesmo tempo.** O item escolhe um modo só: aviso-padrão, texto
   próprio ou o texto da seção. Não há combinação.
 - **Marcador de número em texto que não o usa.** Um marcador num texto que não recebe número
-  aparece como texto comum. O painel avisa, mas deixa salvar.
+  aparece como texto comum. A dica de cada campo diz quais marcadores ele aceita, e o painel
+  deixa salvar.
 - **Texto muito longo.** Cada texto tem limite de tamanho coerente com o lugar onde aparece (ex.:
   rótulo de botão curto, aviso mais longo). Acima do limite, o painel não deixa salvar e diz o
   limite.
@@ -247,8 +253,9 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 
 - **FR-001**: O painel de administração MUST passar a ser o Sveltia CMS, no mesmo endereço
   (`/admin/`).
-- **FR-002**: O painel MUST editar os mesmos arquivos de conteúdo de hoje. Conteúdo publicado antes
-  da migração MUST continuar válido e gerar a mesma página, sem edição manual.
+- **FR-002**: O painel MUST editar os mesmos arquivos de conteúdo de hoje (`content/*.json`). O
+  conteúdo publicado antes da migração MUST ser convertido para o formato novo no próprio PR da
+  feature, sem o hotel editar nada, e MUST gerar a mesma página de antes.
 - **FR-003**: Entrar no painel MUST continuar exigindo uma conta do GitHub com permissão no
   repositório, usando o serviço de login gratuito que já existe. Nenhum segredo MUST ir para os
   arquivos publicados.
@@ -260,14 +267,21 @@ de categorias e no título da categoria, na pré-visualização e no ar.
   - toda alteração MUST continuar registrada no histórico do Git (quem, quando, o quê) e poder
     ser desfeita;
   - conteúdo inválido MUST continuar falhando o build, e o hóspede continua vendo a última versão
-    válida;
-  - o painel MUST deixar claro ao administrador que salvar publica na hora.
-- **FR-005**: O painel MUST estar em português do Brasil e mostrar o logotipo e o nome do hotel
-  na tela de entrada e no topo.
+    válida. O deploy já roda a mesma validação e o mesmo build do caminho rápido; para conteúdo,
+    nenhuma verificação se perde, só a revisão antes de publicar;
+  - a regra de proteção da `main` MUST liberar a gravação direta só para as contas de quem edita
+    pelo painel. Mudanças de código continuam passando por PR com o CI completo. Mexer nessa
+    regra é decisão do responsável pelo repositório e fica registrada em `validacao.md`;
+  - o painel MUST deixar claro ao administrador que salvar publica na hora, na descrição de cada
+    área, visível antes de salvar.
+- **FR-005**: O painel MUST abrir em português do Brasil num navegador configurado em português
+  (o idioma do painel segue o do navegador e pode ser trocado nas configurações dele; a
+  documentação explica como). O painel MUST mostrar o logotipo e o nome do hotel na tela de
+  entrada e no topo.
 - **FR-006**: A pré-visualização MUST mostrar o rascunho com a mesma aparência da página pública,
   incluindo cores, fontes, seções, detalhe do item e avisos de contraste.
 - **FR-007**: Os campos próprios de hoje (paleta, fonte, ícone, identificador, selo e seção) MUST
-  continuar funcionando, inclusive listando selos, seções e textos-padrão criados no rascunho
+  continuar funcionando, inclusive listando selos, seções e avisos-padrão criados no rascunho
   antes de salvar.
 - **FR-008**: O atalho "Gerar QR code" MUST continuar disponível no painel.
 - **FR-009**: A página pública MUST NOT depender do painel: o build e a página não mudam de
@@ -281,41 +295,41 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 - **FR-011**: Todo texto visível ao hóspede MUST ser editável no painel. Isso inclui conteúdo do
   hotel, textos das faixas das seções, textos de sistema (busca, contagens, mensagens de estado,
   rótulos de botões, título "Informações", rótulo "Disponibilidade", título geral do aviso de
-  pagamento, "Fechar") e nomes das
-  etiquetas. A única exceção é o aviso de bebida alcoólica, que continua fixo no código como aviso
+  pagamento, "Fechar") e nomes das etiquetas. A única exceção é o aviso de bebida alcoólica, que continua fixo no código como aviso
   legal e não aparece no painel.
 - **FR-012**: A área **Textos** do painel MUST reunir os textos da página que não pertencem a um
-  item, categoria, selo ou texto-padrão, agrupados pela parte da página onde aparecem (topo,
+  item, categoria, selo ou aviso-padrão, agrupados pela parte da página onde aparecem (topo,
   busca, seções, catálogo, detalhe do item, informações, rodapé, etiquetas). Os textos de cada
   seção MUST aparecer identificados pelo nome da seção. Nome, descrição e disponibilidade de
-  itens e categorias e os textos-padrão continuam no Catálogo, junto do que descrevem.
+  itens e categorias e os avisos-padrão continuam no Catálogo, junto do que descrevem.
   Título, descrição e pílula de destaque da faixa das seções MUST ser editados só na área Textos,
   e não mais em Catálogo → Seções.
 - **FR-013**: Os textos que hoje estão no código MUST ter como padrão o texto atual. Um campo vazio
   MUST fazer a página usar o padrão.
 - **FR-014**: Textos com número ou com o termo buscado MUST usar um marcador visível e explicado no
   painel (ex.: `{n}` para o número, `{termo}` para o termo da busca). Quando o marcador for
-  obrigatório e faltar, o painel MUST impedir salvar e mostrar um exemplo.
+  obrigatório e faltar, o painel MUST impedir salvar e mostrar um exemplo. O build MUST recusar o
+  mesmo erro, caso o arquivo seja editado fora do painel.
 - **FR-015**: Mensagens com número MUST permitir um texto para "1" e outro para os demais
   números (ex.: "1 item encontrado" / "{n} itens encontrados").
 - **FR-016**: O nome acessível de botões e campos (lido pelo leitor de tela) MUST acompanhar o
   texto editado, sem deixar de distinguir botões repetidos (ex.: "Ver os 12 itens de Bebidas").
 
-**Texto do detalhe do item**
+**Aviso de pagamento do item**
 
-- **FR-017**: O administrador MUST poder cadastrar textos-padrão do detalhe do item, cada um com
+- **FR-017**: O administrador MUST poder cadastrar avisos-padrão (avisos de pagamento reutilizáveis), cada um com
   um nome (para a escolha no painel), um título opcional e um texto (exibidos ao hóspede). O
   conteúdo inicial MUST trazer "Pago na recepção" e "Autoatendimento", com os textos que estão
   hoje nas seções Frigobar e MIX 24.
-- **FR-018**: Cada item MUST poder usar um texto-padrão, um texto próprio (com título opcional) ou
+- **FR-018**: Cada item MUST poder usar um aviso-padrão, um texto próprio (com título opcional) ou
   o texto da seção. O padrão é usar o texto da seção.
-- **FR-019**: A seção MUST poder usar um texto-padrão ou um texto próprio (com título opcional)
+- **FR-019**: A seção MUST poder usar um aviso-padrão ou um texto próprio (com título opcional)
   como texto de detalhe dos seus itens. O texto que cada seção tem hoje MUST ser mantido sem
   edição manual.
 - **FR-019a**: A caixa do aviso de pagamento MUST mostrar o título do texto em uso. Sem título,
   MUST mostrar o título geral do aviso, editável em Textos. Esse título geral começa vazio, e sem
   nenhum título a caixa fica como hoje, sem título.
-- **FR-020**: Um item ou seção que aponta para um texto-padrão excluído MUST cair no próximo
+- **FR-020**: Um item ou seção que aponta para um aviso-padrão excluído MUST cair no próximo
   nível (item → seção → nenhum) sem quebrar o build.
 - **FR-021**: Sem texto em nenhum nível, a caixa do detalhe MUST NOT aparecer.
 
@@ -332,19 +346,22 @@ de categorias e no título da categoria, na pré-visualização e no ar.
   enviado (SVG ou PNG).
 - **FR-025**: Ícone próprio em SVG de uma cor MUST seguir a cor da seção. Em PNG, MUST manter as
   cores originais. Nos dois casos, o ícone MUST ter o mesmo tamanho dos ícones da lista.
-- **FR-026**: Um ícone próprio inexistente ou inválido MUST fazer a categoria usar o ícone padrão,
-  sem quebrar o build.
+- **FR-026**: Um ícone próprio cujo arquivo não existe no repositório ou passa de 200 KB MUST
+  fazer a categoria usar o ícone da lista, com aviso no build e sem quebrá-lo. Um arquivo de
+  formato diferente de SVG ou PNG MUST ser recusado no envio pelo painel e é erro de validação
+  (como as outras imagens).
 
 ### Key Entities
 
 - **Textos da página**: conjunto de todos os textos de interface e de sistema da página (busca,
   contagens, mensagens, rótulos, nomes das etiquetas), cada um com padrão e,
   quando necessário, versão para "1" e para "vários" e marcador obrigatório.
-- **Seção** (existente): ganha a escolha do texto do detalhe (texto-padrão ou próprio). Título,
+- **Seção** (existente): ganha a escolha do aviso de pagamento (aviso-padrão ou próprio). Título,
   descrição e pílula da faixa passam a ser editados na área Textos.
-- **Texto-padrão do detalhe**: nome curto, para a escolha no painel, título opcional e texto
-  exibidos ao hóspede. Reutilizado por itens e seções.
-- **Item** (existente): ganha a escolha do texto do detalhe (texto da seção, texto-padrão ou
+- **Aviso-padrão** (antes chamado "texto-padrão do detalhe"): aviso de pagamento reutilizável.
+  Tem nome curto, para a escolha no painel, e título opcional e texto, exibidos ao hóspede.
+  Reutilizado por itens e seções.
+- **Item** (existente): ganha a escolha do aviso de pagamento (o da seção, aviso-padrão ou
   próprio com título opcional).
 - **Categoria** (existente): o ícone passa a ser um da lista ou um arquivo enviado.
 - **Fonte** (existente): fonte da lista ou fonte própria enviada. O formato não muda.
@@ -357,7 +374,7 @@ de categorias e no título da categoria, na pré-visualização e no ar.
   bebida alcoólica, podem ser alterados pelo painel, sem tocar em código.
 - **SC-002**: Um administrador sem ajuda encontra e altera o título da faixa da MIX 24 em até 2
   minutos, começando pela tela inicial do painel.
-- **SC-003**: Aplicar um texto-padrão a um item leva até 3 interações a partir do item aberto.
+- **SC-003**: Aplicar um aviso-padrão a um item leva até 3 interações a partir do item aberto.
 - **SC-004**: Depois da migração, a página gerada a partir do mesmo conteúdo é idêntica à de antes
   (mesmo HTML, mesmos textos, mesma aparência).
 - **SC-005**: O fluxo completo (entrar → editar → salvar rascunho → publicar → ver no ar; ou entrar
@@ -372,10 +389,10 @@ de categorias e no título da categoria, na pré-visualização e no ar.
 
 - **Sveltia CMS** é software livre que roda no navegador, sem custo nem servidor próprio. O login
   continua no serviço gratuito que já existe (Princípio II).
-- Antes de fechar o plano, um teste confirma que o rascunho como Pull Request do Sveltia funciona
-  com o login atual e com o caminho rápido de verificação para PRs só de conteúdo. Se o teste
-  falhar, a migração segue com o Sveltia publicando direto (exceção da FR-004), com a decisão
-  registrada no plano. O plano MUST conferir essa exceção contra o Princípio IV (rastreável e
+- Antes do merge desta feature, um teste com login real (gate R0, na implementação) confirma que
+  o rascunho como Pull Request do Sveltia funciona com o login atual e com o caminho rápido de
+  verificação para PRs só de conteúdo. Se o teste falhar, a migração segue com o Sveltia
+  publicando direto (exceção da FR-004), com a decisão registrada no plano. O plano MUST conferir essa exceção contra o Princípio IV (rastreável e
   reversível pelo Git).
 - A personalização da aparência do painel (cores próprias, layout) fica fora do escopo. O Sveltia
   oferece logotipo, nome, modo claro/escuro e idioma, e isso basta para esta feature.
@@ -389,7 +406,7 @@ de categorias e no título da categoria, na pré-visualização e no ar.
   exibido sempre que um item tiver a etiqueta "Alcoólico".
 - Os identificadores das etiquetas (usados nos itens) não mudam. Só o nome exibido passa a ser
   editável. Ícones e cores das etiquetas continuam como estão.
-- Os textos-padrão iniciais reproduzem os avisos atuais das seções, para a página não mudar no dia
+- Os avisos-padrão iniciais reproduzem os avisos atuais das seções, para a página não mudar no dia
   da migração.
 - Ícones próprios são decorativos, como os da lista: o nome da categoria já descreve a categoria
   para o leitor de tela.

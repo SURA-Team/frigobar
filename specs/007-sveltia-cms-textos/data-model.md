@@ -66,25 +66,25 @@ Regras:
 
 ## catalog.json
 
-### `avisos` (novo, lista opcional, até 20): textos-padrão do aviso de pagamento
+### `avisos` (novo, lista opcional, até 20): avisos-padrão do aviso de pagamento
 
 | Campo    | Tipo                     | Regra                                                         |
 | -------- | ------------------------ | ------------------------------------------------------------- |
 | `id`     | identificador (widget)   | `PADROES.idSelo`; único                                        |
 | `nome`   | texto                    | obrigatório, até 40, único sem acento/caixa; só no painel      |
 | `titulo` | texto opcional           | até 40; exibido no topo da caixa                               |
-| `texto`  | texto                    | obrigatório, até 300 (FR: texto-padrão vazio não salva)        |
+| `texto`  | texto                    | obrigatório, até 300 (FR: aviso-padrão vazio não salva)        |
 
 ### `aviso` em seção e item (novo no item; muda na seção)
 
 ```text
 aviso ausente                       → item: usa a seção | seção: sem aviso
-aviso = { padrao: "<id>" }          → texto-padrão (órfão → próximo nível)
+aviso = { padrao: "<id>" }          → aviso-padrão (órfão → próximo nível)
 aviso = { titulo?: "...", texto }   → texto próprio (texto obrigatório, até 300; título até 40)
 aviso = "texto"  (formato antigo)   → só na seção: lido como { texto: "texto" }
 ```
 
-- **Exclusivo**: o objeto não aceita `padrao` junto com `texto` (erro "Escolha texto-padrão ou
+- **Exclusivo**: o objeto não aceita `padrao` junto com `texto` (erro "Escolha aviso-padrão ou
   texto próprio").
 - **Resolução** (`resolverAviso`): item → seção → nenhum.
   - Título exibido: o `titulo` do texto em uso, senão `textos.tituloAviso`.
@@ -101,7 +101,8 @@ aviso = "texto"  (formato antigo)   → só na seção: lido como { texto: "text
 | -------------- | ---------------------------------- | ---------------------------------------------------------- |
 | `iconeArquivo` | caminho `uploads/*.svg` ou `*.png` | opcional, até 200 KB; substitui `icone` quando o arquivo existe |
 
-- **Arquivo ausente no build**: o build só avisa, e a categoria usa `icone`.
+- **Arquivo ausente ou maior que 200 KB no build**: o build só avisa, e a categoria usa `icone`.
+- **Extensão diferente de `.svg`/`.png`**: erro de schema (o painel já recusa no envio).
 - `icone`, da lista, continua obrigatório e serve de reserva.
 
 ## Caminhos de mídia
@@ -119,7 +120,10 @@ caso o Sveltia grave com barra no início (R0, item 4). O base path continua con
 | `secoes[mix24].aviso` (texto)            | `avisos[{nome: "Autoatendimento"}]` + `secoes[mix24].aviso = {padrao}`     |
 
 A página gerada depois da migração tem que ser idêntica à de antes (SC-004). Um teste compara o
-HTML das fixtures antes e depois.
+HTML das fixtures antes e depois. A cópia migrada usada nessa comparação fica congelada em
+`tests/fixtures/equivalencia-007/`, para os casos novos das fixtures comuns não mudarem o
+resultado. O `content/` real é conferido à mão: build da `main` e da branch, mesmo
+`dist/index.html` (registrado em `validacao.md`).
 
 ## Tipos derivados (para os componentes)
 
