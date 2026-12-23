@@ -95,6 +95,27 @@ o Sveltia para a 0.x: não aplicar; acompanhar as versões novas do `@sveltia/cm
 
 Ao salvar, o Sveltia volta para a lista da coleção, o mesmo comportamento das outras coleções.
 
+## US3 (aviso de pagamento por item) — 2026-12-23
+
+### Verificações automáticas
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run typecheck`, ESLint, Prettier | ✅ |
+| `npm test` | ✅ 26 arquivos, 377 testes (inclui a equivalência da T010). Numa rodada com a máquina carregada, 2 testes passaram do limite de 5 s; rodados de novo, passaram |
+| `npm run test:e2e` | ✅ 56 testes (novo: o aviso do item vence o da seção, com título; sem aviso, sem caixa) |
+
+### Painel compilado, aberto no Chromium (Playwright), com o `content/` real
+
+| Cenário | Resultado |
+| --- | --- |
+| C8 — aviso-padrão no item | ✅ "Água mineral sem gás 200ml" (Frigobar, seção com "Pago na recepção") → "Autoatendimento": o detalhe na pré-visualização mostra o texto de autoatendimento. O `catalog.json` salvo tem `aviso: { padrao: "autoatendimento" }` no item, e as seções continuam iguais. O Frigobar real tem um item só; "os outros itens continuam com o aviso da seção" está coberto pelos testes com fixtures (unidade e e2e) |
+| C9 — aviso novo no rascunho | ✅ "Adicionar aviso" → "Promoção do dia": aparece na lista do item na hora, sem salvar. Ao salvar, ganha um identificador gerado |
+| C10 — título | ✅ Nos testes de componente e e2e: o título do aviso aparece no topo da caixa; sem título, a caixa fica como antes |
+| C11 — aviso-padrão excluído e ainda em uso | ✅ Nos testes: o conteúdo continua válido (o build não falha) e o item cai no aviso da seção. No painel, o campo mostra "(aviso-padrão excluído)" e avisa, sem impedir de salvar |
+
+O Sveltia grava `titulo: ""` nos avisos-padrão sem título; o schema trata como ausente.
+
 ## Pendências manuais
 
 - **T022 — Gate R0 com login real** (precisa de quem administra o repositório): seguir a seção

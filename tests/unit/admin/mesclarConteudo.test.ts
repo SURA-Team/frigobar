@@ -142,6 +142,42 @@ describe('selos no rascunho (feature 002)', () => {
   });
 });
 
+describe('avisos de pagamento no rascunho (feature 007)', () => {
+  it('aviso-padrão incompleto fica fora da lista; o item com { padrao } resolve no detalhe', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.avisos.push({ id: 'semtexto', nome: 'Sem texto', texto: '  ' });
+    catalogo.avisos.push({ nome: 'Sem id', texto: 'Algum texto' });
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.avisos.map((a) => a.id)).toEqual(['recepcao', 'autoatendimento']);
+    const castanhas = resultado.catalogo.categorias
+      .flatMap((c) => c.itens)
+      .find((i) => i.nome.startsWith('Mix de castanhas'))!;
+    expect(castanhas.aviso).toEqual({ padrao: 'autoatendimento' });
+  });
+
+  it('texto puro da seção vira { texto }; aviso vazio ou incompleto vira "sem aviso"', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.secoes[0].aviso = ' Consulte a recepção. ';
+    const itens = catalogo.categorias[0].itens;
+    itens[0].aviso = '';
+    itens[1].aviso = { padrao: '' };
+    itens[2].aviso = { titulo: 'Só título', texto: '' };
+    itens[3].aviso = { titulo: ' Pagamento ', texto: ' No balcão. ' };
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.secoes[0]!.aviso).toEqual({ texto: 'Consulte a recepção.' });
+    const [a, b, c, d] = resultado.catalogo.categorias[0]!.itens;
+    expect([a!.aviso, b!.aviso, c!.aviso]).toEqual([undefined, undefined, undefined]);
+    expect(d!.aviso).toEqual({ titulo: 'Pagamento', texto: 'No balcão.' });
+  });
+
+  it('texto próprio vazio é o erro que o painel mostra (o campo também bloqueia)', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.avisos[0].texto = '';
+    const erros = errosDoRascunho('catalogo', catalogo);
+    expect(erros.map((e) => e.mensagem)).toContain('Escreva o texto do aviso.');
+  });
+});
+
 describe('ícone e título no rascunho (feature 003)', () => {
   it('repassa título e ícone preenchidos', () => {
     const rascunho = {

@@ -322,3 +322,35 @@ test('detalhe em painel na base: disponibilidade, aviso da seção e toque no fu
   await page.mouse.click(10, 10);
   await expect(detalhe).toBeHidden();
 });
+
+test('aviso de pagamento: o do item vence o da seção, com título (feature 007, US3)', async ({
+  page,
+}) => {
+  const aviso = () => dialogo(page).locator('.detalhe__aviso-secao');
+  const abrirEFechar = async (nome: RegExp, esperado: string, titulo?: string) => {
+    await page.getByRole('button', { name: nome }).first().click();
+    const caixa = aviso();
+    await expect(caixa).toContainText(esperado);
+    if (titulo) await expect(caixa.locator('.detalhe__rotulo')).toHaveText(titulo);
+    else await expect(caixa.locator('.detalhe__rotulo')).toHaveCount(0);
+    await dialogo(page).getByRole('button', { name: 'Fechar' }).click();
+    await expect(dialogo(page)).toBeHidden();
+  };
+  // Aviso da seção (aviso-padrão sem título).
+  await abrirEFechar(/Água mineral sem gás/, 'Valores e disponibilidade: consulte a recepção.');
+  // Texto próprio do item, com título, no lugar do aviso da seção.
+  await abrirEFechar(
+    /Refrigerante lata/,
+    'Pago na hora, no balcão do café da manhã.',
+    'Como pagar',
+  );
+  // Aviso-padrão escolhido no item, numa seção sem aviso.
+  await abrirEFechar(/Mix de castanhas/, 'Autoatendimento com pagamento antecipado', 'Pagamento');
+  // Sem aviso no item nem na seção: sem caixa.
+  await page
+    .getByRole('button', { name: /Batata chips/ })
+    .first()
+    .click();
+  await expect(dialogo(page)).toBeVisible();
+  await expect(aviso()).toHaveCount(0);
+});

@@ -42,7 +42,7 @@ export class IdentificadorControl extends Component<PropsWidget> {
     return (
       <div id={this.props.forID} style={{ ...estilos.caixa, gap: 4 }}>
         <code style={{ fontSize: 13 }}>{valor || 'gerando…'}</code>
-        <p style={estilos.dica}>Gerado automaticamente; liga o selo aos itens.</p>
+        <p style={estilos.dica}>Gerado automaticamente; não muda quando o nome muda.</p>
       </div>
     );
   }

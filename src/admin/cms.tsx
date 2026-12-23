@@ -14,6 +14,7 @@ import { criarConfig } from './config';
 import { criarIlhas } from './ilha';
 import { PagePreview } from './preview/PagePreview';
 import estiloPreview from './preview/preview.css?inline';
+import { AvisoControl } from './widgets/AvisoWidget';
 import { FontControl } from './widgets/FontWidget';
 import { IconControl } from './widgets/IconWidget';
 import { IdentificadorControl } from './widgets/IdentificadorWidget';
@@ -77,6 +78,8 @@ if (!local && !urlAuth) {
   CMS.registerWidget('selo', campo(SeloControl));
   // Mesmo controle, lendo `secoes` do rascunho (opção de campo `lista`, feature 005).
   CMS.registerWidget('secao', campo(SeloControl));
+  // Aviso de pagamento do item e da seção (feature 007), com os avisos-padrão do rascunho.
+  CMS.registerWidget('aviso', campo(AvisoControl));
   const preview = comoIlhaPreview(PagePreview) as unknown as CustomPreviewTemplate;
   for (const arquivo of ['catalogo', 'identidade-visual', 'textos-contatos']) {
     CMS.registerPreviewTemplate(arquivo, preview);

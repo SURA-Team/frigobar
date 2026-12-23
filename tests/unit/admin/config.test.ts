@@ -106,6 +106,7 @@ describe('configuração do CMS', () => {
       'corApoio',
       'textoSobreCor',
       'selo',
+      'aviso',
     ]);
     expect(campo(secoes.fields, 'id').widget).toBe('identificador');
     expect(campo(secoes.fields, 'apresentacao')).toMatchObject({
@@ -142,7 +143,7 @@ describe('configuração do CMS', () => {
 
   it('selos (feature 002): lista antes das categorias, até 10, nome de 40, imagem como logo', () => {
     const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
-    expect(campos.map((c) => c.name)).toEqual(['secoes', 'selos', 'categorias']);
+    expect(campos.map((c) => c.name)).toEqual(['secoes', 'selos', 'avisos', 'categorias']);
     const selos = campo(campos, 'selos');
     expect(selos).toMatchObject({ widget: 'list', max: 10 });
     expect(campo(selos.fields, 'id').widget).toBe('identificador');
@@ -163,6 +164,42 @@ describe('configuração do CMS', () => {
       required: false,
       default: '',
     });
+  });
+
+  it('avisos de pagamento (feature 007): lista antes das categorias e campo aviso na seção e no item', () => {
+    const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
+    const avisos = campo(campos, 'avisos');
+    expect(avisos).toMatchObject({ widget: 'list', max: 20, required: false });
+    expect(avisos.hint).toContain('muda em todos os itens que o usam');
+    expect(avisos.fields.map((c: { name: string }) => c.name)).toEqual([
+      'id',
+      'nome',
+      'titulo',
+      'texto',
+    ]);
+    expect(campo(avisos.fields, 'id').widget).toBe('identificador');
+    const limites = { nome: 40, titulo: 40, texto: 300 };
+    for (const [nome, limite] of Object.entries(limites)) {
+      const c = campo(avisos.fields, nome);
+      expect(c.maxlength).toBe(limite);
+      const regex = new RegExp(c.pattern[0]);
+      expect(regex.test('x'.repeat(limite))).toBe(true);
+      expect(regex.test('x'.repeat(limite + 1))).toBe(false);
+    }
+    expect(campo(avisos.fields, 'nome').required).toBe(true);
+    expect(campo(avisos.fields, 'texto')).toMatchObject({ required: true, widget: 'text' });
+    expect(campo(avisos.fields, 'titulo').required).toBe(false);
+
+    const secoes = campo(campos, 'secoes');
+    expect(campo(secoes.fields, 'aviso')).toMatchObject({
+      widget: 'aviso',
+      nivel: 'secao',
+      required: false,
+    });
+    const itens = campo(campo(campos, 'categorias').fields, 'itens');
+    const doItem = campo(itens.fields, 'aviso');
+    expect(doItem).toMatchObject({ widget: 'aviso', required: false });
+    expect(doItem.nivel).toBeUndefined();
   });
 
   it('limites de texto seguem o data-model', () => {

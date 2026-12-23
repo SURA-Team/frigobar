@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import {
   ehAlcoolico,
   variaveisSecao,
+  type AvisoExibido,
   type CategoriaComSlug,
   type GrupoExibido,
   type ItemComSlug,
@@ -26,6 +27,27 @@ export interface ItemDetailProps {
   aberto: ItemAberto | null;
   /** Pedido de fechamento (botão, fundo, Esc). Quem controla o histórico decide como fechar. */
   onFechar: () => void;
+}
+
+/**
+ * Caixa do aviso de pagamento (feature 007, FR-018 a FR-021). O título é o do aviso em uso,
+ * senão o texto "Título do aviso" (vazio por padrão: só o texto, como antes da 007).
+ */
+function AvisoPagamento({ aviso, tituloPadrao }: { aviso: AvisoExibido; tituloPadrao: string }) {
+  const titulo = aviso.titulo || tituloPadrao;
+  return (
+    <div className="detalhe__caixa detalhe__aviso-secao">
+      <ConciergeBell size={20} aria-hidden="true" focusable="false" />
+      {titulo ? (
+        <p>
+          <span className="detalhe__rotulo">{titulo}</span>
+          <span>{aviso.texto}</span>
+        </p>
+      ) : (
+        <p>{aviso.texto}</p>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -132,10 +154,7 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
           {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
           {ehAlcoolico(item) && <AlcoholNotice />}
           {item.avisoExibido && (
-            <div className="detalhe__caixa detalhe__aviso-secao">
-              <ConciergeBell size={20} aria-hidden="true" focusable="false" />
-              <p>{item.avisoExibido.texto}</p>
-            </div>
+            <AvisoPagamento aviso={item.avisoExibido} tituloPadrao={textos.tituloAviso} />
           )}
         </div>
       )}

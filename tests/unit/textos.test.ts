@@ -257,6 +257,26 @@ describe('avisos de pagamento (catalog.json)', () => {
     ]);
     expect(semSecao!.itens[0]!.avisoExibido).toBeUndefined();
   });
+
+  it('aviso-padrão excluído e ainda em uso: o conteúdo é válido e o item cai no aviso da seção (C11)', () => {
+    const resultado = catalogoSchema.safeParse(
+      catalogo({
+        avisos: avisos.filter((a) => a.id !== 'auto'),
+        secoes: [{ id: 'sec1', nome: 'Um', aviso: { padrao: 'recepcao' } }],
+        categorias: [
+          {
+            nome: 'Bebidas',
+            icone: 'cup-soda',
+            secao: 'sec1',
+            itens: [{ nome: 'Suco', aviso: { padrao: 'auto' } }],
+          },
+        ],
+      }),
+    );
+    expect(resultado.success).toBe(true);
+    const [bebidas] = atribuirSlugs(resultado.data!);
+    expect(bebidas!.itens[0]!.avisoExibido).toEqual({ texto: 'Consulte a recepção.' });
+  });
 });
 
 describe('ícone próprio e caminhos de mídia', () => {

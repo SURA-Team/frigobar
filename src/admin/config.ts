@@ -176,6 +176,56 @@ function campoSecoes(): Field {
         default: '',
         hint: 'Opcional. Itens desta seção com este selo não repetem o selo no detalhe (a seção já mostra a marca).',
       } as Field,
+      campoAviso('secao'),
+    ],
+  } as Field;
+}
+
+/**
+ * Aviso de pagamento (feature 007, FR-018 a FR-021): widget `aviso`, com os avisos-padrão do
+ * rascunho. Na seção vale para todos os itens dela; no item, substitui o da seção.
+ */
+function campoAviso(nivel: 'secao' | 'item'): Field {
+  return {
+    name: 'aviso',
+    label: 'Aviso de pagamento',
+    widget: 'aviso',
+    required: false,
+    default: '',
+    ...(nivel === 'secao' ? { nivel } : {}),
+    hint:
+      nivel === 'secao'
+        ? 'Opcional. Caixa no fim do detalhe de cada item da seção (ex.: pago na recepção). Um item pode ter o seu.'
+        : 'Opcional. Caixa no fim do detalhe do item. Sem aviso próprio, vale o da seção.',
+  } as Field;
+}
+
+/** Lista "Avisos de pagamento" (feature 007): textos reutilizáveis, escolhidos em itens e seções. */
+function campoAvisos(): Field {
+  return {
+    name: 'avisos',
+    label: 'Avisos de pagamento',
+    label_singular: 'aviso',
+    widget: 'list',
+    summary: '{{fields.nome}}',
+    max: 20,
+    collapsed: true,
+    required: false,
+    hint: 'Escolha o aviso em cada item ou seção. Mudar o texto aqui muda em todos os itens que o usam.',
+    fields: [
+      { name: 'id', label: 'Identificador', widget: 'identificador' } as Field,
+      campoTexto('nome', 'Nome do aviso', 40, {
+        obrigatorio: true,
+        hint: 'Só aparece no painel, para escolher o aviso. Ex.: Pago na recepção',
+      }),
+      campoTexto('titulo', 'Título', 40, {
+        hint: 'Opcional. Aparece no topo da caixa. Em branco, usa o "Título do aviso de pagamento" de Textos (vazio por padrão).',
+      }),
+      campoTexto('texto', 'Texto', 300, {
+        obrigatorio: true,
+        multilinha: true,
+        hint: 'Ex.: Valor consultado e pago na recepção, cobrado no check-out.',
+      }),
     ],
   } as Field;
 }
@@ -207,6 +257,8 @@ export function camposCatalogo(): Field[] {
         }),
       ],
     } as Field,
+    // Antes de "Categorias": o aviso é cadastrado aqui e escolhido em cada item ou seção.
+    campoAvisos(),
     {
       name: 'categorias',
       label: 'Categorias',
@@ -302,6 +354,7 @@ export function camposCatalogo(): Field[] {
               default: '',
               hint: 'Opcional. No máximo um selo por item; cadastre os selos em "Selos", no topo.',
             } as Field,
+            campoAviso('item'),
             {
               name: 'visivel',
               label: 'Mostrar para o hóspede',

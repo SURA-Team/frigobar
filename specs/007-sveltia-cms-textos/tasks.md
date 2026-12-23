@@ -199,22 +199,31 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 título opcional.
 **Teste independente**: quickstart, cenários C8 a C11.
 
-- [ ] T033 [US3] Em `src/components/ItemDetail.tsx`, a caixa do aviso (ícone `ConciergeBell`) passa a usar `item.avisoExibido`. O título vem de `avisoExibido.titulo` ou, senão, de `textos.tituloAviso`. Vazio = sem título, como hoje. Sem texto, a caixa não aparece. Em `src/styles/global.css`, o título do aviso usa o estilo de `.detalhe__rotulo`.
-- [ ] T034 [US3] Criar `src/admin/widgets/AvisoWidget.tsx`, com três opções:
+- [X] T033 [US3] Em `src/components/ItemDetail.tsx`, a caixa do aviso (ícone `ConciergeBell`) passa a usar `item.avisoExibido`. O título vem de `avisoExibido.titulo` ou, senão, de `textos.tituloAviso`. Vazio = sem título, como hoje. Sem texto, a caixa não aparece. Em `src/styles/global.css`, o título do aviso usa o estilo de `.detalhe__rotulo`.
+- [X] T034 [US3] Criar `src/admin/widgets/AvisoWidget.tsx`, com três opções:
   - "Usar o texto da seção" (na seção, a opção é "Sem aviso", via opção de campo `nivel: 'secao'`);
   - "Aviso-padrão": select com `avisos` lidos de `entry`, mostrando `nome` e um trecho do texto;
   - "Texto próprio": título (até 40) e texto (obrigatório, até 300).
   - O valor gravado segue a data-model. `isValid` recusa texto próprio vazio. Um aviso-padrão órfão aparece como "(aviso-padrão excluído)".
-- [ ] T035 [US3] Em `src/admin/cms.tsx`, registrar `aviso` com `comoIlha(AvisoControl)`.
-- [ ] T036 [US3] Em `src/admin/config.ts`:
+- [X] T035 [US3] Em `src/admin/cms.tsx`, registrar `aviso` com `comoIlha(AvisoControl)`.
+- [X] T036 [US3] Em `src/admin/config.ts`:
   - **Lista "Avisos de pagamento"** (`avisos`), antes de "Categorias", com até 20: `id` (`identificador`), `nome` (40, obrigatório), `titulo` (40) e `texto` (300, obrigatório, multilinha). Dica: "Escolha o aviso em cada item ou seção. Mudar o texto aqui muda em todos os itens que o usam."
   - **Campo `aviso`** (widget `aviso`) nas seções (`nivel: 'secao'`) e nos itens.
-- [ ] T037 [US3] Em `src/admin/preview/mesclarConteudo.ts`, normalizar `avisos` e `aviso` do rascunho (texto puro na seção vira `{ texto }`).
-- [ ] T038 [P] [US3] Testes:
+- [X] T037 [US3] Em `src/admin/preview/mesclarConteudo.ts`, normalizar `avisos` e `aviso` do rascunho (texto puro na seção vira `{ texto }`).
+- [X] T038 [P] [US3] Testes:
   - `tests/unit/admin/AvisoWidget.test.tsx` (novo): três modos, lista vinda do `entry`, aviso criado no rascunho aparece, órfão, `isValid`.
   - `tests/unit/components/componentes.test.tsx`: detalhe com aviso do item, da seção, com título, sem nenhum.
   - Fixtures: um item com `aviso: { padrao }` e outro com texto próprio e título.
   - `tests/e2e/hospede.spec.ts`: o detalhe desses itens mostra o texto certo.
+
+**Notas da implementação (US3)**:
+
+- O widget `aviso` deduz o modo só do valor gravado: `""` = sem aviso próprio, `{ padrao }` = aviso-padrão (`{ padrao: "" }` enquanto nada foi escolhido) e `{ titulo?, texto }` = texto próprio. O `isValid` pede a escolha ou o texto antes de salvar; aviso-padrão excluído só avisa ("vale o aviso da seção").
+- A lista de avisos-padrão vem do `entry` do rascunho: um aviso cadastrado acima aparece no item na hora, sem salvar (C9).
+- A caixa só ganha a linha de título quando há título (do aviso ou de `textos.tituloAviso`). Sem título, o HTML fica igual ao de antes, e o teste de equivalência continua passando. O título reusa `.detalhe__rotulo`: nenhuma regra nova de CSS.
+- T037 já estava feita na base (`normalizarAviso` e a lista `avisos` em `mesclarConteudo`); aqui ganhou testes.
+- Fixtures: o aviso-padrão "Autoatendimento" (com título) no "Mix de castanhas", numa seção sem aviso, e texto próprio com título no "Refrigerante lata". O "Suco de uva" ficou como estava: está oculto (cenário 4).
+- O hint do identificador ("liga o selo aos itens") ficou genérico, porque o mesmo campo aparece em seções e avisos.
 
 **Checkpoint**: C8 a C11 do quickstart passam.
 

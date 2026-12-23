@@ -35,6 +35,12 @@
       "id": "recepcao",
       "nome": "Pago na recepção",
       "texto": "Valores e disponibilidade: consulte a recepção."
+    },
+    {
+      "id": "autoatendimento",
+      "nome": "Autoatendimento",
+      "titulo": "Pagamento",
+      "texto": "Autoatendimento com pagamento antecipado, antes da retirada do produto."
     }
   ],
   "categorias": [
@@ -60,7 +66,11 @@
             "zero-acucar",
             "cafeina"
           ],
-          "visivel": true
+          "visivel": true,
+          "aviso": {
+            "titulo": "Como pagar",
+            "texto": "Pago na hora, no balcão do café da manhã."
+          }
         },
         {
           "nome": "Água com gás 500 ml",
@@ -128,7 +138,10 @@
             "sem-lactose"
           ],
           "selo": "parceiro2",
-          "visivel": true
+          "visivel": true,
+          "aviso": {
+            "padrao": "autoatendimento"
+          }
         }
       ],
       "secao": "quarto",

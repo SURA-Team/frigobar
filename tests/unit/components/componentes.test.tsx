@@ -14,6 +14,7 @@ import { ItemCard } from '../../../src/components/ItemCard';
 import { ItemDetail, type ItemAberto } from '../../../src/components/ItemDetail';
 import { larguraExibidaSelo } from '../../../src/components/SeloItem';
 import { TagBadge } from '../../../src/components/TagBadge';
+import { TextosProvider } from '../../../src/components/TextosContext';
 import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
 
@@ -183,6 +184,47 @@ describe('etiquetas novas (feature 002)', () => {
     expect(lista).toHaveTextContent('Zero açúcar');
     expect(lista).toHaveTextContent('Contém cafeína');
     expect(within(container).queryByRole('note')).toBeNull();
+  });
+});
+
+describe('aviso de pagamento no detalhe (feature 007)', () => {
+  const caixa = (nome: string, base = item(nome), textos?: Partial<typeof site.textos>) =>
+    render(
+      <TextosProvider textos={{ ...site.textos, ...textos }}>
+        <ItemDetail aberto={aberto(nome, base)} onFechar={() => {}} />
+      </TextosProvider>,
+    ).container.querySelector('.detalhe__aviso-secao');
+
+  it('sem aviso no item, usa o da seção, só com o texto', () => {
+    const aviso = caixa('Água mineral sem gás')!;
+    expect(aviso).toHaveTextContent('Valores e disponibilidade: consulte a recepção.');
+    expect(aviso.querySelector('.detalhe__rotulo')).toBeNull();
+  });
+
+  it('aviso-padrão do item, com o título do aviso-padrão', () => {
+    const aviso = caixa('Mix de castanhas')!;
+    expect(aviso.querySelector('.detalhe__rotulo')).toHaveTextContent('Pagamento');
+    expect(aviso).toHaveTextContent('Autoatendimento com pagamento antecipado');
+    expect(aviso).not.toHaveTextContent('consulte a recepção');
+  });
+
+  it('texto próprio do item, com título, no lugar do aviso da seção', () => {
+    const aviso = caixa('Refrigerante lata')!;
+    expect(aviso.querySelector('.detalhe__rotulo')).toHaveTextContent('Como pagar');
+    expect(aviso).toHaveTextContent('Pago na hora, no balcão do café da manhã.');
+    expect(aviso).not.toHaveTextContent('consulte a recepção');
+  });
+
+  it('sem aviso no item nem na seção, a caixa não aparece', () => {
+    expect(caixa('Batata chips')).toBeNull();
+  });
+
+  it('"Título do aviso" de Textos entra quando o aviso não tem título', () => {
+    const aviso = caixa('Água mineral sem gás', undefined, { tituloAviso: 'Pagamento' })!;
+    expect(aviso.querySelector('.detalhe__rotulo')).toHaveTextContent('Pagamento');
+    // O título próprio do aviso vence o de Textos.
+    const proprio = caixa('Refrigerante lata', undefined, { tituloAviso: 'Pagamento' })!;
+    expect(proprio.querySelector('.detalhe__rotulo')).toHaveTextContent('Como pagar');
   });
 });
 
