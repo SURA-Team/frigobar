@@ -114,7 +114,11 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
                       onClick={(e) => aoClicar(e, categoria.slug)}
                       onFocus={aoFocar}
                     >
-                      <IconeCategoria icone={categoria.icone} tamanho={16} />
+                      <IconeCategoria
+                        icone={categoria.icone}
+                        iconeArquivo={categoria.iconeArquivo}
+                        tamanho={16}
+                      />
                       {categoria.nomeCurto ?? categoria.nome}
                     </a>
                   </li>

@@ -145,7 +145,8 @@
         }
       ],
       "secao": "quarto",
-      "descricao": "Itens que já estão no seu quarto."
+      "descricao": "Itens que já estão no seu quarto.",
+      "iconeArquivo": "uploads/icone-categoria.svg"
     },
     {
       "nome": "Chocolates",

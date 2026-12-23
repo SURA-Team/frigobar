@@ -75,7 +75,11 @@ export function CategorySection({
     >
       <div className="categoria__cabeca">
         <Titulo id={idTitulo} className="categoria__titulo">
-          <IconeCategoria icone={categoria.icone} tamanho={22} />
+          <IconeCategoria
+            icone={categoria.icone}
+            iconeArquivo={categoria.iconeArquivo}
+            tamanho={22}
+          />
           {categoria.nome}
         </Titulo>
         {lista ? (
@@ -92,6 +96,7 @@ export function CategorySection({
             <ItemCard
               item={item}
               iconeCategoria={categoria.icone}
+              iconeArquivo={categoria.iconeArquivo}
               onAbrir={onAbrir}
               variante={lista ? 'linha' : 'grade'}
               refBotao={indice === ITENS_INICIAIS_GRADE ? primeiroRevelado : undefined}

@@ -123,7 +123,11 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             />
           ) : (
             <div className="detalhe__sem-foto" aria-hidden="true">
-              <IconeCategoria icone={aberto.categoria.icone} tamanho={64} />
+              <IconeCategoria
+                icone={aberto.categoria.icone}
+                iconeArquivo={aberto.categoria.iconeArquivo}
+                tamanho={64}
+              />
             </div>
           )}
           <h2 id={idTitulo} className="detalhe__nome">

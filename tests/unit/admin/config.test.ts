@@ -202,6 +202,17 @@ describe('configuração do CMS', () => {
     expect(doItem.nivel).toBeUndefined();
   });
 
+  it('ícone próprio (feature 007): SVG ou PNG até 200 KB, opcional, depois do ícone da lista', () => {
+    const categorias = campo(camposDoArquivo(config, 'catalogo', 'catalogo'), 'categorias');
+    const nomes = categorias.fields.map((c: { name: string }) => c.name);
+    expect(nomes.indexOf('iconeArquivo')).toBe(nomes.indexOf('icone') + 1);
+    const icone = campo(categorias.fields, 'iconeArquivo');
+    expect(icone).toMatchObject({ widget: 'image', required: false, accept: '.svg,.png' });
+    expect(icone.pattern).toEqual([PADROES.iconeArquivo, MENSAGENS.iconeArquivo]);
+    expect(icone.media_library.config.max_file_size).toBe(LIMITES.iconeBytes);
+    expect(icone.hint).toContain('Substitui o ícone da lista');
+  });
+
   it('limites de texto seguem o data-model', () => {
     const categorias = campo(camposDoArquivo(config, 'catalogo', 'catalogo'), 'categorias');
     const nomeCategoria = campo(categorias.fields, 'nome');

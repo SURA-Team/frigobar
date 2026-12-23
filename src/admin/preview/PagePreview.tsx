@@ -52,7 +52,43 @@ function semBarraInicial(caminho: string): string {
   return caminho.startsWith(`/${PREFIXO_UPLOADS}`) ? caminho.slice(1) : caminho;
 }
 
-function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | undefined): Conteudo {
+/**
+ * Ícones próprios enviados e ainda não salvos (`blob:` sem extensão) que são SVG. O tipo vem do
+ * próprio arquivo, lido uma vez por endereço.
+ */
+function useSvgsNaoSalvos(conteudo: Conteudo): ReadonlySet<string> {
+  const [svgs, setSvgs] = useState<ReadonlySet<string>>(() => new Set());
+  const vistos = useRef(new Set<string>());
+  const blobs = conteudo.catalogo.categorias
+    .map((c) => c.iconeArquivo)
+    .filter((c): c is string => !!c?.startsWith('blob:'));
+  const chave = blobs.join(' ');
+  useEffect(() => {
+    let ativo = true;
+    for (const url of chave ? chave.split(' ') : []) {
+      if (vistos.current.has(url)) continue;
+      vistos.current.add(url);
+      fetch(url)
+        .then((r) => r.blob())
+        .then((arquivo) => {
+          if (ativo && arquivo.type.includes('svg')) setSvgs((atual) => new Set(atual).add(url));
+        })
+        .catch(() => {
+          // Sem o arquivo: fica como imagem comum.
+        });
+    }
+    return () => {
+      ativo = false;
+    };
+  }, [chave]);
+  return svgs;
+}
+
+function trocarMidias(
+  conteudo: Conteudo,
+  resolver: (c: string) => string | undefined,
+  svgsNaoSalvos: ReadonlySet<string> = new Set(),
+): Conteudo {
   const trocar = (c?: string) => {
     if (!c) return c;
     const caminho = semBarraInicial(c);
@@ -75,7 +111,8 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
         // Ícone próprio recém-enviado (feature 007) aparece via blob, como as fotos.
         // O `#.svg` guarda o tipo, que a página lê pela extensão do caminho.
         iconeArquivo:
-          categoria.iconeArquivo && /\.svg$/i.test(categoria.iconeArquivo)
+          categoria.iconeArquivo &&
+          (/\.svg$/i.test(categoria.iconeArquivo) || svgsNaoSalvos.has(categoria.iconeArquivo))
             ? marcarSvg(trocar(categoria.iconeArquivo)!)
             : trocar(categoria.iconeArquivo),
         itens: categoria.itens.map((item) => ({ ...item, foto: trocar(item.foto) })),
@@ -128,9 +165,15 @@ export function PagePreview({ entry, getAsset, document: docPreview }: PropsPrev
   );
 
   const resolver = useMemo(() => criarResolvedor(getAsset), [getAsset]);
+  const mesclado = useMemo(
+    () => mesclarConteudo(conteudoPublicado, dados, arquivo),
+    [dados, arquivo],
+  );
+  // Ícone SVG recém-enviado: o blob não tem extensão, e o tipo decide máscara ou imagem.
+  const svgsNaoSalvos = useSvgsNaoSalvos(mesclado);
   const conteudo = useMemo(
-    () => trocarMidias(mesclarConteudo(conteudoPublicado, dados, arquivo), resolver),
-    [dados, arquivo, resolver],
+    () => trocarMidias(mesclado, resolver, svgsNaoSalvos),
+    [mesclado, resolver, svgsNaoSalvos],
   );
   const erros = useMemo(() => errosDoRascunho(arquivo, dados), [arquivo, dados]);
   // Contraste abaixo do mínimo (tema e seções): avisa, mas não impede publicar (feature 006).

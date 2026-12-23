@@ -9,11 +9,13 @@ import { CategoryNav } from '../../../src/components/CategoryNav';
 import { ContactBlock } from '../../../src/components/ContactBlock';
 import { Footer } from '../../../src/components/Footer';
 import { GeneralInfo } from '../../../src/components/GeneralInfo';
+import { IconeCategoria } from '../../../src/components/IconeCategoria';
 import { Header } from '../../../src/components/Header';
 import { ItemCard } from '../../../src/components/ItemCard';
 import { ItemDetail, type ItemAberto } from '../../../src/components/ItemDetail';
 import { larguraExibidaSelo } from '../../../src/components/SeloItem';
 import { TagBadge } from '../../../src/components/TagBadge';
+import { idCategoria } from '../../../src/components/rolagem';
 import { TextosProvider } from '../../../src/components/TextosContext';
 import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from '../../../src/content/derive';
 import { conteudoPublicado } from '../../../src/content/load';
@@ -225,6 +227,51 @@ describe('aviso de pagamento no detalhe (feature 007)', () => {
     // O título próprio do aviso vence o de Textos.
     const proprio = caixa('Refrigerante lata', undefined, { tituloAviso: 'Pagamento' })!;
     expect(proprio.querySelector('.detalhe__rotulo')).toHaveTextContent('Como pagar');
+  });
+});
+
+describe('ícone próprio da categoria (feature 007)', () => {
+  it('SVG vira máscara na cor do texto, com o tamanho pedido e escondida de leitores de tela', () => {
+    const { container } = render(
+      <IconeCategoria
+        icone="popcorn"
+        iconeArquivo={{ caminho: 'uploads/icone.svg', tipo: 'svg' }}
+        tamanho={22}
+      />,
+    );
+    const icone = container.querySelector('.icone-proprio') as HTMLElement;
+    expect(icone).toHaveAttribute('aria-hidden', 'true');
+    expect(icone.style.width).toBe('22px');
+    expect(icone.style.getPropertyValue('--icone-url')).toBe(
+      `url("${import.meta.env.BASE_URL}uploads/icone.svg")`,
+    );
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('PNG vira imagem decorativa; sem arquivo, o ícone da lista', () => {
+    const png = render(
+      <IconeCategoria icone="popcorn" iconeArquivo={{ caminho: 'uploads/i.png', tipo: 'png' }} />,
+    ).container.querySelector('img')!;
+    expect(png).toHaveAttribute('alt', '');
+    expect(png).toHaveAttribute('src', `${import.meta.env.BASE_URL}uploads/i.png`);
+    expect(png).toHaveAttribute('width', '20');
+    const lista = render(<IconeCategoria icone="popcorn" />).container;
+    expect(lista.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(lista.querySelector('.icone-proprio')).toBeNull();
+  });
+
+  it('Snacks (fixture) usa o SVG na barra, no título da categoria, no card sem foto e no detalhe', () => {
+    render(<App conteudo={conteudoPublicado} modoPreview />);
+    const snacks = document.getElementById(idCategoria('snacks'))!;
+    expect(snacks.querySelector('.categoria__titulo .icone-proprio')).not.toBeNull();
+    const castanhas = within(snacks).getByRole('button', { name: /Mix de castanhas/ });
+    expect(castanhas.querySelector('.icone-proprio')).not.toBeNull();
+    const chip = screen.getByRole('link', { name: /^Snacks/ });
+    expect(chip.querySelector('.icone-proprio')).not.toBeNull();
+    // Categorias sem ícone próprio continuam com o da lista.
+    expect(screen.getByRole('link', { name: /^Bebidas/ }).querySelector('svg')).not.toBeNull();
+    fireEvent.click(castanhas);
+    expect(document.querySelector('.detalhe__sem-foto .icone-proprio')).not.toBeNull();
   });
 });
 

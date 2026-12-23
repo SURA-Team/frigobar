@@ -297,6 +297,18 @@ export function camposCatalogo(): Field[] {
           hint: 'Aparece ao lado do nome da categoria e quando um item não tem foto.',
         } as Field,
         {
+          // Feature 007: SVG ou PNG próprio; o ícone da lista continua como reserva.
+          name: 'iconeArquivo',
+          label: 'Ícone próprio',
+          widget: 'image',
+          required: false,
+          choose_url: false,
+          accept: '.svg,.png',
+          pattern: [PADROES.iconeArquivo, MENSAGENS.iconeArquivo],
+          ...limiteUpload(LIMITES.iconeBytes),
+          hint: 'Opcional. SVG de uma cor segue a cor da seção; PNG mantém as cores. Até 200 KB. Substitui o ícone da lista.',
+        } as Field,
+        {
           name: 'visivel',
           label: 'Mostrar para o hóspede',
           widget: 'boolean',

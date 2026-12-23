@@ -116,6 +116,16 @@ Ao salvar, o Sveltia volta para a lista da coleção, o mesmo comportamento das 
 
 O Sveltia grava `titulo: ""` nos avisos-padrão sem título; o schema trata como ausente.
 
+## US5 (ícone próprio de categoria) — 2026-12-23
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run typecheck`, ESLint, Prettier | ✅ |
+| `npm test` | ✅ 26 arquivos, 381 testes |
+| `npm run test:e2e` (com axe) | ✅ 56 testes; a categoria Snacks das fixtures tem ícone SVG próprio, sem violações de acessibilidade |
+| `npm run build` (conteúdo real) e `npm run size` | ✅ 92,4 KB gzip |
+| C14 — painel compilado (Chromium) | ✅ Catálogo → Frigobar → "Ícone próprio" → "Procurar": o diálogo só aceita `.svg,.png`. Ao inserir o SVG, a pré-visualização mostra o ícone na cor do texto (branco no botão ativo da barra, cor da seção no título), sem salvar. Ao salvar, `public/uploads/icone-teste.svg` é gravado e `iconeArquivo: "/uploads/icone-teste.svg"` vai para o `catalog.json` |
+
 ## Pendências manuais
 
 - **T022 — Gate R0 com login real** (precisa de quem administra o repositório): seguir a seção

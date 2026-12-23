@@ -251,18 +251,25 @@ título opcional.
 **Objetivo**: SVG ou PNG enviado como ícone da categoria.
 **Teste independente**: quickstart, cenário C14.
 
-- [ ] T042 [US5] Em `src/components/IconeCategoria.tsx`, a prop `iconeArquivo?: { caminho; tipo }` faz o seguinte:
+- [X] T042 [US5] Em `src/components/IconeCategoria.tsx`, a prop `iconeArquivo?: { caminho; tipo }` faz o seguinte:
   - **SVG**: `<span class="icone-proprio" aria-hidden="true" style="--icone-url:url(...)">` com o tamanho pedido;
   - **PNG**: `<img alt="" aria-hidden="true">` no mesmo tamanho;
   - **sem arquivo**: o ícone da lista, como hoje.
   - Passar `iconeArquivo` em `src/components/CategoryNav.tsx`, `CategorySection.tsx`, `ItemCard.tsx` e `ItemDetail.tsx`.
   - Resolver a URL com o base path (`urlDoConteudo`).
-- [ ] T043 [US5] Em `src/styles/global.css`, `.icone-proprio` usa `background: currentColor`, `mask: var(--icone-url) center / contain no-repeat` e `-webkit-mask` equivalente, para seguir a cor da seção.
-- [ ] T044 [US5] Em `src/admin/config.ts`, a categoria ganha o campo "Ícone próprio" (`iconeArquivo`, widget `image`, `required: false`, `accept: '.svg,.png'`). A dica é: "Opcional. SVG de uma cor segue a cor da seção; PNG mantém as cores. Até 200 KB. Substitui o ícone da lista."
-- [ ] T045 [P] [US5] Testes:
+- [X] T043 [US5] Em `src/styles/global.css`, `.icone-proprio` usa `background: currentColor`, `mask: var(--icone-url) center / contain no-repeat` e `-webkit-mask` equivalente, para seguir a cor da seção.
+- [X] T044 [US5] Em `src/admin/config.ts`, a categoria ganha o campo "Ícone próprio" (`iconeArquivo`, widget `image`, `required: false`, `accept: '.svg,.png'`). A dica é: "Opcional. SVG de uma cor segue a cor da seção; PNG mantém as cores. Até 200 KB. Substitui o ícone da lista."
+- [X] T045 [P] [US5] Testes:
   - `tests/unit/components/componentes.test.tsx`: SVG gera a máscara, PNG gera `<img>`, ausente usa a lista.
   - `tests/fixtures/uploads/icone-categoria.svg` (novo) usado numa categoria das fixtures.
   - `tests/e2e/acessibilidade.spec.ts` continua sem violações.
+
+**Notas da implementação (US5)**:
+
+- O SVG enviado e ainda não salvo é um `blob:` sem extensão. A pré-visualização lê o tipo do próprio arquivo (`fetch` do blob, uma vez por endereço) e marca o endereço com `#.svg`, para a máscara valer já antes de salvar.
+- O `accept: '.svg,.png'` do Sveltia filtra o diálogo de arquivos. O `pattern` com `PADROES.iconeArquivo` não barrou o blob do arquivo recém-enviado (conferido no navegador).
+- O PNG usa `<img class="icone-proprio-imagem">` com `width`/`height`; o SVG, `<span class="icone-proprio">` com `--icone-url`. A CSP da página já permitia `style` em atributo e imagens do próprio site.
+- Fixture: `uploads/icone-categoria.svg` na categoria Snacks (o "Mix de castanhas" não tem foto e mostra o ícone no card).
 
 **Checkpoint**: C14 do quickstart passa.
 

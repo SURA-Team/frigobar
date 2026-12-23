@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import type { Ref } from 'react';
-import type { ItemComSlug } from '../content/derive';
+import type { IconeArquivo, ItemComSlug } from '../content/derive';
 import { formatarPreco } from '../content/format';
 import { useTextos } from './TextosContext';
 import type { IconeId } from '../icons/registry';
@@ -13,6 +13,8 @@ export type VarianteCard = 'linha' | 'grade';
 export interface ItemCardProps {
   item: ItemComSlug;
   iconeCategoria: IconeId;
+  /** Ícone próprio da categoria (feature 007), no lugar da foto que falta. */
+  iconeArquivo?: IconeArquivo;
   onAbrir: (slug: string, origem: HTMLElement) => void;
   /** `linha`: seção em lista (Frigobar); `grade`: seção em grade (feature 005). */
   variante?: VarianteCard;
@@ -26,6 +28,7 @@ export interface ItemCardProps {
 export function ItemCard({
   item,
   iconeCategoria,
+  iconeArquivo,
   onAbrir,
   variante = 'grade',
   refBotao,
@@ -54,7 +57,11 @@ export function ItemCard({
         />
       ) : (
         <span className="card__sem-foto" data-testid="sem-foto">
-          <IconeCategoria icone={iconeCategoria} tamanho={linha ? 24 : 36} />
+          <IconeCategoria
+            icone={iconeCategoria}
+            iconeArquivo={iconeArquivo}
+            tamanho={linha ? 24 : 36}
+          />
         </span>
       )}
       <span className="card__corpo">
