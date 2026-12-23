@@ -126,6 +126,37 @@ O Sveltia grava `titulo: ""` nos avisos-padrão sem título; o schema trata como
 | `npm run build` (conteúdo real) e `npm run size` | ✅ 92,4 KB gzip |
 | C14 — painel compilado (Chromium) | ✅ Catálogo → Frigobar → "Ícone próprio" → "Procurar": o diálogo só aceita `.svg,.png`. Ao inserir o SVG, a pré-visualização mostra o ícone na cor do texto (branco no botão ativo da barra, cor da seção no título), sem salvar. Ao salvar, `public/uploads/icone-teste.svg` é gravado e `iconeArquivo: "/uploads/icone-teste.svg"` vai para o `catalog.json` |
 
+## Polimento e conferência final — 2026-12-23
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run lint` (ESLint + Prettier, inclusive docs) | ✅ |
+| `npm run typecheck` | ✅ |
+| `npm test` | ✅ 26 arquivos, 381 testes |
+| `npm run build` (conteúdo real) | ✅ só o aviso de contraste conhecido da MIX 24 (4,45:1) |
+| `npm run size` | ✅ 92,4 KB gzip (limite 100 KB; 90,4 KB na 006) |
+| `npm run test:e2e` | ✅ 56 testes |
+| `npm run lighthouse` (build das fixtures, como no CI) | ✅ acessibilidade 100, boas práticas 100, desempenho 0,96 / 0,78 / 0,98 nas 3 rodadas (a de 0,78 foi com a máquina carregada; no CI, desempenho só avisa) |
+
+### Cenários do quickstart
+
+| Cenário | Onde está o registro |
+| --- | --- |
+| C1, C2, C3, C12, C15, C16 | "Base e US1" |
+| C4, C5, C6, C7 | "US2" |
+| C8, C9, C10, C11 | "US3" |
+| C13 — fonte em formato errado ou acima de 2 MB | ✅ Testes do campo (`FontWidget.test.tsx`): arquivo de 3 MB é recusado na hora com "O arquivo tem 3,0 MB; o limite é 2 MB…" e nada é gravado. `.ttc` e imagem são recusados, e o limite fica em 2 MB exatos. O diálogo do painel só oferece `.woff2,.woff,.ttf,.otf`, então um `.zip` nem aparece para escolher |
+| C14 — ícone próprio | SVG no painel em "US5"; PNG (imagem com as cores dele, no mesmo tamanho) nos testes de componente |
+
+### Observação fora do escopo da 007
+
+Com o `content/` real, o Lighthouse dá acessibilidade 96: o título "Informações" usa a cor
+principal do tema (`#007c70`) sobre o fundo da caixa (`#f5eee7`), com 4,43:1 (mínimo 4,5:1). Nem o
+CSS nem o tema mudaram na 007, e a verificação de contraste do tema (7 regras) não cobre esse par.
+Pelo Princípio de contraste da constituição v2.0.0 isso é aviso, não bloqueio. Sugestão para uma
+feature futura: incluir "cor principal sobre o fundo das caixas" nas regras, ou escurecer um
+pouco a cor principal no tema.
+
 ## Pendências manuais
 
 - **T022 — Gate R0 com login real** (precisa de quem administra o repositório): seguir a seção

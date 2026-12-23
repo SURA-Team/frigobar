@@ -145,14 +145,60 @@ Detalhes e decisões: [../../002-selo-etiquetas-itens/contracts/content-files.md
 
 - `secoes` é opcional (padrão `[]`), com até 10 seções, na ordem de exibição. Cada seção tem
   `id` (gerado pelo painel, único), `nome` (1–30, único), `apresentacao` (`lista` ou `grade`,
-  padrão `grade`) e, opcionais, `destaque` (≤ 24), `titulo` (≤ 60), `descricao` (≤ 200), `logo`
-  (`uploads/...`, JPEG/PNG/WebP/SVG), `cor` e `corApoio` (`#RRGGBB`), `textoSobreCor` (`auto`, `branco` ou `preto`), `aviso` (≤ 300) e `selo`
-  (id do selo da marca).
+  padrão `grade`) e, opcionais, `logo` (`uploads/...`, JPEG/PNG/WebP/SVG), `cor` e `corApoio`
+  (`#RRGGBB`), `textoSobreCor` (`auto`, `branco` ou `preto`), `aviso` e `selo` (id do selo da
+  marca). Desde a feature 007, `titulo`, `descricao` e `destaque` saem da seção e vão para
+  `site.textosSecoes`, e o `aviso` muda de formato (ver abaixo).
 - Na categoria: `nomeCurto` (≤ 20), `secao` (id; órfão é aceito e vai para o grupo final) e
   `descricao` (≤ 200). No item: `disponibilidade` (≤ 200).
 - `informacoesGerais` (site) aceita `**negrito**`.
 
 Detalhes e decisões: [../../005-novo-visual-secoes/contracts/content-files.md](../../005-novo-visual-secoes/contracts/content-files.md).
+
+### Textos, avisos de pagamento e ícone próprio (feature 007)
+
+**`site.json`**:
+
+- `textos` (opcional): os textos de interface que o hóspede lê (busca, barra de categorias,
+  catálogo, detalhe do item, informações, contatos) e `etiquetas` (nome de cada etiqueta, ≤ 24).
+  Todo campo é opcional; ausente ou `""` = texto padrão (`src/content/textosPadrao.ts`). Os
+  textos com marcador obrigatório (`{n}`, `{termo}`, `{categoria}`, `{ramal}`) sem o marcador são recusados.
+- `textosSecoes` (opcional, até 10): `{ secao, titulo?, descricao?, destaque? }` — `secao` é o
+  `id` de uma seção do catálogo (único na lista), `titulo` ≤ 60, `descricao` ≤ 200, `destaque`
+  ≤ 24. Seção inexistente é ignorada.
+
+**`catalog.json`**:
+
+- `avisos` (opcional, até 20): `{ id, nome, titulo?, texto }` — `id` gerado pelo painel e único,
+  `nome` 1–40 e único (só no painel), `titulo` ≤ 40, `texto` 1–300.
+- `aviso` na seção e no item (opcional): `{ "padrao": "<id>" }` (aviso-padrão) ou
+  `{ "titulo"?: "...", "texto": "..." }` (texto próprio, título ≤ 40, texto ≤ 300); não aceita
+  `padrao` junto com texto. Na seção, o texto puro de antes (`"aviso": "..."`) continua aceito e é
+  lido como `{ texto }`. Exibição: o do item, senão o da seção, senão nenhum; aviso-padrão
+  removido cai no nível seguinte, sem erro.
+- `iconeArquivo` na categoria (opcional): `uploads/*.svg` ou `*.png`. Substitui `icone`, que
+  continua obrigatório e serve de reserva quando o arquivo falta ou passa de 200 KB (o build só
+  avisa).
+- Caminhos de mídia gravados como `/uploads/...` são normalizados para `uploads/...`.
+
+```json
+{
+  "avisos": [
+    { "id": "recepcao", "nome": "Pago na recepção", "texto": "Valores e disponibilidade: consulte a recepção." }
+  ],
+  "secoes": [{ "id": "frigobar", "nome": "Frigobar", "aviso": { "padrao": "recepcao" } }],
+  "categorias": [
+    {
+      "nome": "Snacks",
+      "icone": "popcorn",
+      "iconeArquivo": "uploads/icone-snacks.svg",
+      "itens": [{ "nome": "Mix de castanhas", "aviso": { "titulo": "Pagamento", "texto": "Pago no balcão." } }]
+    }
+  ]
+}
+```
+
+Detalhes e decisões: [../../007-sveltia-cms-textos/contracts/content-files.md](../../007-sveltia-cms-textos/contracts/content-files.md).
 
 ## Garantias do contrato
 
@@ -165,4 +211,4 @@ Detalhes e decisões: [../../005-novo-visual-secoes/contracts/content-files.md](
 5. **Referência estável**: renomear um selo ou trocar a imagem dele não muda o `id`; os itens
    continuam ligados ao selo.
 6. **Remoção segura**: um `selo` que aponta para um selo removido é aceito e ignorado na exibição;
-   o build não falha.
+   o build não falha. O mesmo vale para seção, aviso-padrão e `textosSecoes` órfãos (feature 007).

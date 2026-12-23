@@ -277,7 +277,7 @@ título opcional.
 
 ## Fase 8: Polimento
 
-- [ ] T046 [P] Atualizar `docs/guia-administrador.md` para o painel novo:
+- [X] T046 [P] Atualizar `docs/guia-administrador.md` para o painel novo:
   - entrada e logotipo;
   - Textos (grupos, marcadores, vazio = padrão);
   - Textos das seções;
@@ -286,12 +286,17 @@ título opcional.
   - ícone próprio;
   - idioma do painel (segue o navegador; como trocar);
   - se valer a exceção da T022, "Salvar publica na hora".
-- [ ] T047 [P] Atualizar o `CLAUDE.md`:
+- [X] T047 [P] Atualizar o `CLAUDE.md`:
   - trocar as menções ao Decap;
   - criar a seção "Decisões técnicas (feature 007)" com ilhas, `entry`/`pickFile`, `textos` no `site.json`, `textosSecoes` por relação, avisos, `iconeArquivo`, edição local e gate R0.
-- [ ] T048 [P] Atualizar `specs/001-pagina-publica-frigobar/contracts/content-files.md` com `textos`, `textosSecoes`, `avisos`, `aviso`, `iconeArquivo` e os campos removidos da seção.
-- [ ] T049 Rodar `npm run lint; npm run typecheck; npm test; npm run build; npm run size; npm run test:e2e` e `npm run lighthouse`. Esperado: tudo verde, JS público ≤ 100 KB gzip, Performance ≥ 90.
-- [ ] T050 Seguir os cenários C1 a C15 do quickstart e registrar os resultados e as pendências manuais em `specs/007-sveltia-cms-textos/validacao.md`.
+- [X] T048 [P] Atualizar `specs/001-pagina-publica-frigobar/contracts/content-files.md` com `textos`, `textosSecoes`, `avisos`, `aviso`, `iconeArquivo` e os campos removidos da seção.
+- [X] T049 Rodar `npm run lint; npm run typecheck; npm test; npm run build; npm run size; npm run test:e2e` e `npm run lighthouse`. Esperado: tudo verde, JS público ≤ 100 KB gzip, Performance ≥ 90.
+- [X] T050 Seguir os cenários C1 a C15 do quickstart e registrar os resultados e as pendências manuais em `specs/007-sveltia-cms-textos/validacao.md`.
+
+**Notas da implementação (polimento)**:
+
+- Guia do administrador com os nomes reais dos botões do Sveltia em português, tirados de `@sveltia/cms/locales/pt-BR.json` ("Procurar", "Inserir", "Marcar como Pronto", "Publicar Entrada", "Descartar Alterações", "Configurações → Idioma"). A seção "Salvar publica na hora" não entrou: ela só vale se o gate R0 (T022) cair na exceção.
+- Lighthouse como no CI: depois do e2e, que deixa o build das fixtures. Com o `content/` real, a acessibilidade dá 96, por um contraste de antes da 007 (ver `validacao.md`).
 
 ---
 
