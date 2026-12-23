@@ -1,10 +1,11 @@
 /**
  * Pré-visualização: junta o conteúdo publicado com o rascunho em edição e calcula os erros que
- * impediriam a publicação (research R4 — cobre o que o Decap não valida sozinho, como nome de
+ * impediriam a publicação (research R4 — cobre o que o painel não valida sozinho, como nome de
  * categoria repetido).
  */
 import {
   errosDoZod,
+  type Aviso,
   NOMES_ARQUIVO,
   SCHEMAS,
   type ArquivoConteudo,
@@ -20,6 +21,14 @@ import { ICONE_IDS, ICONE_PADRAO, type IconeId } from '../../icons/registry';
 import { ETIQUETA_IDS, type EtiquetaId } from '../../icons/tags';
 import { validarContrasteTema } from '../../theme/contrast';
 import { FONTE_PADRAO_IDS } from '../../theme/fonts';
+import {
+  CAMPOS_TEXTO,
+  LIMITE_ETIQUETA,
+  LIMITES_TEXTOS,
+  marcadoresFaltando,
+  resolverTextos,
+  type CampoTexto,
+} from '../../content/textosPadrao';
 
 /** Nome do arquivo de cada entrada do CMS (nome do arquivo na coleção) → parte do conteúdo. */
 export const ARQUIVO_DA_ENTRADA: Record<string, ArquivoConteudo> = {
@@ -46,6 +55,22 @@ function intensidade(v: unknown): number | undefined {
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 100 ? n : undefined;
 }
 
+/**
+ * Aviso de pagamento do rascunho (feature 007): texto puro (formato antigo da seção) vira
+ * `{ texto }`; aviso-padrão ou texto próprio incompletos ficam de fora.
+ */
+function normalizarAviso(v: unknown): Aviso | undefined {
+  const textoPuro = texto(v);
+  if (textoPuro) return { texto: textoPuro.trim() };
+  if (!ehObjeto(v)) return undefined;
+  const padrao = texto(v.padrao);
+  if (padrao) return { padrao };
+  const conteudo = texto(v.texto)?.trim();
+  if (!conteudo) return undefined;
+  const titulo = texto(v.titulo)?.trim();
+  return { ...(titulo ? { titulo } : {}), texto: conteudo };
+}
+
 function normalizarCatalogo(dados: Bruto): Catalogo {
   // Nome repetido gera erro à parte; na pré-visualização a seção aparece mesmo assim.
   const secoes: Catalogo['secoes'] = lista(dados.secoes)
@@ -59,9 +84,6 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
           id,
           nome: nome.trim(),
           apresentacao: secao.apresentacao === 'lista' ? 'lista' : 'grade',
-          destaque: texto(secao.destaque)?.trim(),
-          titulo: texto(secao.titulo)?.trim(),
-          descricao: texto(secao.descricao)?.trim(),
           logo: texto(secao.logo),
           cor: cor(secao.cor),
           corApoio: cor(secao.corApoio),
@@ -69,7 +91,7 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
             secao.textoSobreCor === 'branco' || secao.textoSobreCor === 'preto'
               ? secao.textoSobreCor
               : 'auto',
-          aviso: texto(secao.aviso)?.trim(),
+          aviso: normalizarAviso(secao.aviso),
           selo: texto(secao.selo),
         } satisfies Catalogo['secoes'][number],
       ];
@@ -85,6 +107,18 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
         const imagem = texto(selo.imagem);
         return id && nome && imagem ? [{ id, nome: nome.trim(), imagem }] : [];
       }),
+    // Aviso-padrão ainda sem id, nome ou texto não aparece na lista (o erro é mostrado à parte).
+    avisos: lista(dados.avisos)
+      .filter(ehObjeto)
+      .flatMap((aviso) => {
+        const id = texto(aviso.id);
+        const nome = texto(aviso.nome)?.trim();
+        const conteudo = texto(aviso.texto)?.trim();
+        const titulo = texto(aviso.titulo)?.trim();
+        return id && nome && conteudo
+          ? [{ id, nome, ...(titulo ? { titulo } : {}), texto: conteudo }]
+          : [];
+      }),
     categorias: lista(dados.categorias)
       .filter(ehObjeto)
       .map((categoria) => ({
@@ -92,6 +126,7 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
         nomeCurto: texto(categoria.nomeCurto)?.trim(),
         descricao: texto(categoria.descricao)?.trim(),
         secao: texto(categoria.secao),
+        iconeArquivo: texto(categoria.iconeArquivo),
         icone: ICONE_IDS.includes(categoria.icone as IconeId)
           ? (categoria.icone as IconeId)
           : ICONE_PADRAO,
@@ -116,6 +151,7 @@ function normalizarCatalogo(dados: Bruto): Catalogo {
               ],
               selo: texto(item.selo),
               disponibilidade: texto(item.disponibilidade)?.trim(),
+              aviso: normalizarAviso(item.aviso),
               visivel: item.visivel !== false,
             };
           }),
@@ -165,6 +201,52 @@ function normalizarTema(dados: Bruto, publicado: Tema): Tema {
   };
 }
 
+/**
+ * Textos da página do rascunho (feature 007): campo vazio, longo demais ou sem o marcador
+ * obrigatório usa o padrão na pré-visualização (o erro é mostrado à parte).
+ */
+function normalizarTextos(dados: unknown): Site['textos'] {
+  const bruto = ehObjeto(dados) ? dados : {};
+  const preenchidos: Partial<Record<CampoTexto, string>> = {};
+  for (const campo of CAMPOS_TEXTO) {
+    const valor = texto(bruto[campo])?.trim();
+    if (
+      valor &&
+      valor.length <= LIMITES_TEXTOS[campo] &&
+      marcadoresFaltando(campo, valor).length === 0
+    ) {
+      preenchidos[campo] = valor;
+    }
+  }
+  const etiquetasBrutas = ehObjeto(bruto.etiquetas) ? bruto.etiquetas : {};
+  const etiquetas: Partial<Record<EtiquetaId, string>> = {};
+  for (const id of ETIQUETA_IDS) {
+    const valor = texto(etiquetasBrutas[id])?.trim();
+    if (valor && valor.length <= LIMITE_ETIQUETA) etiquetas[id] = valor;
+  }
+  return resolverTextos({ ...preenchidos, etiquetas });
+}
+
+/** Textos das faixas do rascunho: sem seção escolhida, a entrada é ignorada. */
+function normalizarTextosSecoes(dados: unknown): Site['textosSecoes'] {
+  const vistas = new Set<string>();
+  return lista(dados)
+    .filter(ehObjeto)
+    .flatMap((item) => {
+      const secao = texto(item.secao)?.trim();
+      if (!secao || vistas.has(secao)) return [];
+      vistas.add(secao);
+      return [
+        {
+          secao,
+          titulo: texto(item.titulo)?.trim(),
+          descricao: texto(item.descricao)?.trim(),
+          destaque: texto(item.destaque)?.trim(),
+        },
+      ];
+    });
+}
+
 function normalizarSite(dados: Bruto, publicado: Site): Site {
   const contatos = ehObjeto(dados.contatos) ? dados.contatos : {};
   return {
@@ -184,6 +266,8 @@ function normalizarSite(dados: Bruto, publicado: Site): Site {
     },
     urlPublica: texto(dados.urlPublica) ?? publicado.urlPublica,
     enderecoDefinitivo: dados.enderecoDefinitivo === true,
+    textos: normalizarTextos(dados.textos),
+    textosSecoes: normalizarTextosSecoes(dados.textosSecoes),
   };
 }
 
@@ -215,7 +299,11 @@ const ROTULOS_CAMPO: Record<string, string> = {
   cor: 'cor',
   corApoio: 'cor de apoio',
   textoSobreCor: 'texto sobre a cor',
-  aviso: 'aviso do detalhe',
+  aviso: 'aviso de pagamento',
+  avisos: 'Aviso-padrão',
+  padrao: 'aviso-padrão',
+  iconeArquivo: 'ícone próprio',
+  textosSecoes: 'Textos das seções',
   secao: 'seção',
   nomeCurto: 'nome curto',
   disponibilidade: 'disponibilidade',

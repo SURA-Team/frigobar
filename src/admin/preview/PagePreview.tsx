@@ -40,11 +40,14 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
       fotoCapa: trocar(conteudo.site.fotoCapa),
     },
     catalogo: {
+      ...conteudo.catalogo,
       secoes: conteudo.catalogo.secoes.map((secao) => ({ ...secao, logo: trocar(secao.logo) })),
       // Imagem do selo recém-enviada (ainda não publicada) aparece via blob, como as fotos.
       selos: conteudo.catalogo.selos.map((selo) => ({ ...selo, imagem: trocar(selo.imagem)! })),
       categorias: conteudo.catalogo.categorias.map((categoria) => ({
         ...categoria,
+        // Ícone próprio recém-enviado (feature 007) aparece via blob, como as fotos.
+        iconeArquivo: trocar(categoria.iconeArquivo),
         itens: categoria.itens.map((item) => ({ ...item, foto: trocar(item.foto) })),
       })),
     },

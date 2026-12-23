@@ -194,11 +194,9 @@ describe('ícone e título no rascunho (feature 003)', () => {
     };
     const { catalogo } = mesclarConteudo(conteudoPublicado, rascunho, 'catalogo');
     expect(catalogo.secoes.map((s) => s.id)).toEqual(['frigo001', 'mix24001']);
-    expect(catalogo.secoes[0]).toMatchObject({
-      nome: 'Frigobar',
-      apresentacao: 'lista',
-      destaque: 'No seu quarto',
-    });
+    // Feature 007: a pílula da faixa saiu das seções (agora em Textos → Textos das seções).
+    expect(catalogo.secoes[0]).toMatchObject({ nome: 'Frigobar', apresentacao: 'lista' });
+    expect('destaque' in catalogo.secoes[0]!).toBe(false);
     expect(catalogo.secoes[1]).toMatchObject({
       apresentacao: 'grade',
       corApoio: '#F37B20',

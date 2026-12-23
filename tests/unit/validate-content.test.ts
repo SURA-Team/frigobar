@@ -2,7 +2,12 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { analisarConteudo, validarConteudo } from '../../scripts/validate-content';
+import {
+  analisarConteudo,
+  semIconesInvalidos,
+  validarConteudo,
+} from '../../scripts/validate-content';
+import { catalogoSchema } from '../../src/content/schema';
 import { DIR_FIXTURES } from './helpers';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -176,6 +181,36 @@ describe('validarConteudo', () => {
     tema.cores.botao = 'vermelho';
     gravar('theme.json', tema);
     expect(validar()).toEqual([expect.objectContaining({ arquivo: 'theme.json' })]);
+  });
+
+  it('ícone próprio ausente ou acima de 200 KB só avisa (feature 007, FR-026)', () => {
+    const catalogo = ler('catalog.json');
+    catalogo.categorias[0].iconeArquivo = 'uploads/nao-existe.svg';
+    catalogo.categorias[1].iconeArquivo = 'uploads/grande.png';
+    gravar('catalog.json', catalogo);
+    writeFileSync(path.join(dirUploads, 'grande.png'), Buffer.alloc(201 * 1024));
+    const { erros, avisos } = analisarConteudo({ dirConteudo, dirUploads });
+    expect(erros).toEqual([]);
+    expect(avisos).toEqual([
+      expect.stringContaining('Ícone próprio de "Bebidas" não encontrado'),
+      expect.stringContaining('Ícone próprio de "Snacks" maior que 200 KB'),
+    ]);
+    const semInvalidos = semIconesInvalidos(catalogoSchema.parse(catalogo), dirUploads);
+    expect(semInvalidos.categorias.map((c) => c.iconeArquivo)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('ícone próprio que existe e é pequeno continua no catálogo', () => {
+    const catalogo = ler('catalog.json');
+    catalogo.categorias[0].iconeArquivo = 'uploads/logo.svg';
+    gravar('catalog.json', catalogo);
+    expect(analisarConteudo({ dirConteudo, dirUploads })).toEqual({ erros: [], avisos: [] });
+    expect(
+      semIconesInvalidos(catalogoSchema.parse(catalogo), dirUploads).categorias[0]!.iconeArquivo,
+    ).toBe('uploads/logo.svg');
   });
 
   it('reporta JSON inválido e erros de vários arquivos juntos', () => {

@@ -4,8 +4,11 @@ coverage
 src/generated
 public/_img
 public/uploads
-# Escritos pelo CMS: o formato é o do Decap, não o do Prettier.
+# Escritos pelo painel (CMS): o formato é o dele, não o do Prettier.
 content
+# Cópia congelada e snapshots do teste de equivalência (feature 007): nunca reformatar.
+tests/fixtures/equivalencia-007
+tests/unit/__snapshots__
 test-results
 playwright-report
 .lighthouseci

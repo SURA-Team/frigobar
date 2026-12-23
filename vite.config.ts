@@ -9,10 +9,11 @@ const base = process.env.PAGES_BASE_PATH ?? '/frigobar/';
 
 // Origem do conteúdo: content/ real por padrão; tests/fixtures/content nos testes (research R13).
 const dirConteudo = path.resolve(process.env.FRIGOBAR_CONTENT_DIR ?? 'content');
+const dirUploads = path.resolve(process.env.FRIGOBAR_UPLOADS_DIR ?? 'public/uploads');
 
 export default defineConfig({
   base,
-  plugins: [react(), conteudoPlugin(dirConteudo), cspPlugin()],
+  plugins: [react(), conteudoPlugin(dirConteudo, dirUploads), cspPlugin()],
   build: {
     rollupOptions: {
       input: {

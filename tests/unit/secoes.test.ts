@@ -15,6 +15,7 @@ import {
 import { partesComNegrito } from '../../src/content/negrito';
 import { catalogoSchema } from '../../src/content/schema';
 import { razaoContraste } from '../../src/theme/contrast';
+import { aplicarTextosSecoes } from '../../src/content/textos';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -46,12 +47,13 @@ describe('schema das seções', () => {
 
   it('seção mínima: apresentação padrão "grade" e campos vazios viram ausentes', () => {
     const resultado = catalogoSchema.parse(
+      // Feature 007: campos da faixa vazios (formato antigo) são descartados sem erro.
       catalogo({ secoes: [{ ...secaoMinima, titulo: '', cor: '', logo: null, selo: '' }] }),
     );
     const secao = resultado.secoes[0]!;
     expect(secao.apresentacao).toBe('grade');
     expect(secao.textoSobreCor).toBe('auto');
-    expect(secao.titulo).toBeUndefined();
+    expect('titulo' in secao).toBe(false);
     expect(secao.cor).toBeUndefined();
     expect(secao.logo).toBeUndefined();
     expect(secao.selo).toBeUndefined();
@@ -130,12 +132,11 @@ describe('schema das seções', () => {
 describe('agruparPorSecao', () => {
   const base = catalogoSchema.parse({
     secoes: [
-      { id: 'frigo001', nome: 'Frigobar', apresentacao: 'lista', destaque: 'No seu quarto' },
+      { id: 'frigo001', nome: 'Frigobar', apresentacao: 'lista' },
       { id: 'vazia001', nome: 'Vazia' },
       {
         id: 'mix24001',
         nome: 'MIX 24',
-        titulo: 'Conveniência MIX 24',
         cor: '#E62429',
         corApoio: '#F37B20',
         selo: 'selo0001',
@@ -161,7 +162,12 @@ describe('agruparPorSecao', () => {
     ],
   });
   const categorias = categoriasExibidas(atribuirSlugs(base));
-  const grupos = agruparPorSecao(categorias, base.secoes, cores);
+  // Feature 007: os textos da faixa vêm de `site.textosSecoes`.
+  const secoes = aplicarTextosSecoes(base.secoes, [
+    { secao: 'frigo001', destaque: 'No seu quarto' },
+    { secao: 'mix24001', titulo: 'Conveniência MIX 24' },
+  ]);
+  const grupos = agruparPorSecao(categorias, secoes, cores);
 
   it('segue a ordem das seções, some com grupo vazio e junta sem seção e órfã no fim', () => {
     expect(grupos.map((g) => g.chave)).toEqual(['frigo001', 'mix24001', 'sem-secao']);

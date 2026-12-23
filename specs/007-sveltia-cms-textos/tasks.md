@@ -17,7 +17,7 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 
 ## Fase 1: Preparação
 
-- [ ] T001 Instalar o Sveltia: `npm install @sveltia/cms` (grava no `package.json` e no `package-lock.json`). O Decap continua instalado até a T021.
+- [X] T001 Instalar o Sveltia: `npm install @sveltia/cms` (grava no `package.json` e no `package-lock.json`). O Decap continua instalado até a T021.
 
 ---
 
@@ -25,15 +25,15 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 
 **Objetivo**: schema novo, textos padrão, migração do conteúdo e equivalência da página.
 
-- [ ] T002 Criar o teste de equivalência **antes** de migrar, em `tests/unit/equivalencia-007.test.tsx`. Ele renderiza o `App` com `renderToString` sobre `tests/fixtures/content` e grava o resultado com `toMatchFileSnapshot('__snapshots__/pagina-antes-007.html')`. Rodar uma vez para criar o snapshot e fazer commit dele.
-- [ ] T003 [P] Criar `src/content/textosPadrao.ts` com os padrões da tabela `textos` da data-model. São 24 campos com o texto de hoje (ex.: `rotuloBusca: 'Buscar itens'`, `contagemVarios: '{n} itens encontrados'`, `semResultado: 'Nenhum item encontrado para “{termo}”. Confira a grafia ou veja todas as categorias.'`, `verTodosAcessivel: 'Ver os {n} itens de {categoria}'`, `textoRamal: 'Do telefone do quarto, disque o ramal {ramal}'`, `tituloAviso: ''`). O arquivo também exporta `MARCADORES_OBRIGATORIOS` (ex.: `contagemVarios: ['{n}']`, `verTodosAcessivel: ['{n}', '{categoria}']`) e `LIMITES_TEXTOS` com o "Máx." de cada campo. As etiquetas vêm de `ETIQUETAS[id].rotulo` em `src/icons/tags.ts`. O `AVISO_ALCOOL` continua em `tags.ts`.
-- [ ] T004 [P] Criar `src/content/textos.ts` com duas funções puras:
+- [X] T002 Criar o teste de equivalência **antes** de migrar, em `tests/unit/equivalencia-007.test.tsx`. Ele renderiza o `App` com `renderToString` sobre `tests/fixtures/content` e grava o resultado com `toMatchFileSnapshot('__snapshots__/pagina-antes-007.html')`. Rodar uma vez para criar o snapshot e fazer commit dele.
+- [X] T003 [P] Criar `src/content/textosPadrao.ts` com os padrões da tabela `textos` da data-model. São 24 campos com o texto de hoje (ex.: `rotuloBusca: 'Buscar itens'`, `contagemVarios: '{n} itens encontrados'`, `semResultado: 'Nenhum item encontrado para “{termo}”. Confira a grafia ou veja todas as categorias.'`, `verTodosAcessivel: 'Ver os {n} itens de {categoria}'`, `textoRamal: 'Do telefone do quarto, disque o ramal {ramal}'`, `tituloAviso: ''`). O arquivo também exporta `MARCADORES_OBRIGATORIOS` (ex.: `contagemVarios: ['{n}']`, `verTodosAcessivel: ['{n}', '{categoria}']`) e `LIMITES_TEXTOS` com o "Máx." de cada campo. As etiquetas vêm de `ETIQUETAS[id].rotulo` em `src/icons/tags.ts`. O `AVISO_ALCOOL` continua em `tags.ts`.
+- [X] T004 [P] Criar `src/content/textos.ts` com duas funções puras:
   - `preencher(modelo, valores)`: troca `{n}`, `{termo}`, `{categoria}` e `{ramal}`. Marcador desconhecido fica como texto. Variante `partesComMarcador(modelo, 'ramal')` para o ramal em negrito.
   - `aplicarTextosSecoes(conteudo)`: copia `titulo`, `descricao` e `destaque` de `site.textosSecoes` para a seção do catálogo com o mesmo `id`. `secao` órfã é ignorada.
-- [ ] T005 Em `src/content/schema.ts`, adicionar ao `siteSchema`:
+- [X] T005 Em `src/content/schema.ts`, adicionar ao `siteSchema`:
   - `textos`: objeto opcional, padrão `{}`. Cada campo é `textoOpcional` com o "Máx." da data-model. A chave `etiquetas` aceita só ids de `ETIQUETA_IDS`, com até 24 caracteres. Um marcador obrigatório faltando gera o erro "Inclua {n} onde entra o número, ex.: {n} itens encontrados", com o padrão como exemplo. O `transform` devolve o objeto completo, com os padrões de `textosPadrao.ts`.
   - `textosSecoes`: lista com até 10 itens. Campos: `secao` (obrigatório), `titulo` (até 60), `descricao` (até 200) e `destaque` (até 24). Duas entradas com a mesma `secao` geram o erro "Esta seção já tem textos".
-- [ ] T006 Em `src/content/schema.ts`, ajustar o catálogo (depende da T005, mesmo arquivo):
+- [X] T006 Em `src/content/schema.ts`, ajustar o catálogo (depende da T005, mesmo arquivo):
   - **`avisos`**: lista com até 20. `id` usa `PADROES.idSelo` e é único. `nome` é obrigatório, até 40, único sem acento nem caixa. `titulo` é opcional, até 40. `texto` é obrigatório, até 300.
   - **`aviso`** (`avisoSchema`, no item e na seção):
     - texto puro vira `{ texto }`;
@@ -44,21 +44,29 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - **`categoriaSchema`**: `iconeArquivo` opcional com `caminhoMidia(/\.(svg|png)$/i, 'Use ícone SVG ou PNG.')`.
   - **`caminhoMidia`**: aceitar `/uploads/...` e normalizar para `uploads/...`.
   - **Cabeçalho do arquivo**: atualizar o comentário.
-- [ ] T007 Em `src/content/derive.ts`, criar `resolverAviso(item, secao, avisos)`. A ordem é item → seção → nenhum, e um `padrao` órfão passa para o nível seguinte. Ele devolve `{ titulo?, texto }`, com o título do texto em uso. `atribuirSlugs` passa a preencher:
+- [X] T007 Em `src/content/derive.ts`, criar `resolverAviso(item, secao, avisos)`. A ordem é item → seção → nenhum, e um `padrao` órfão passa para o nível seguinte. Ele devolve `{ titulo?, texto }`, com o título do texto em uso. `atribuirSlugs` passa a preencher:
   - `ItemComSlug.avisoExibido`;
   - `CategoriaComSlug.iconeArquivo` como `{ caminho, tipo: 'svg' | 'png' }`.
-- [ ] T008 Conteúdo no build, em duas partes:
+- [X] T008 Conteúdo no build, em duas partes:
   - `scripts/validate-content.ts` (só valida e avisa): um `iconeArquivo` inexistente em `public/uploads` (ou na pasta de uploads de teste) ou maior que 200 KB gera o aviso "Ícone próprio de <categoria> não encontrado/maior que 200 KB; usando o ícone da lista", sem erro. Extensão diferente de SVG/PNG continua erro de schema (T006, FR-026).
   - `scripts/vite-plugin-conteudo.ts` (`carregarConteudo`): aplica `aplicarTextosSecoes` ao conteúdo entregue no `virtual:conteudo` e retira o `iconeArquivo` que gerou o aviso acima (a categoria usa o `icone` da lista).
-- [ ] T009 Migrar `content/site.json`, `content/catalog.json` e `tests/fixtures/content/*.json` conforme a tabela "Migração" da data-model. Os textos das faixas vão para `site.textosSecoes`. Os avisos das seções viram `avisos` com `id` `recepcao` ("Pago na recepção") e `autoatendimento` ("Autoatendimento"), e cada seção recebe `aviso: { "padrao": "<id>" }`. Copiar as fixtures migradas para `tests/fixtures/equivalencia-007/` (cópia congelada, usada só pelo teste de equivalência; os casos novos das US3 e US5 vão para `tests/fixtures/content`, nunca para a cópia).
-- [ ] T010 Apontar o teste de equivalência da T002 para `tests/fixtures/equivalencia-007/` e rodá-lo comparando com `pagina-antes-007.html`, sem regravar. Ele tem que passar sem diferença (SC-004). Conferência manual do `content/` real (os testes não leem `content/`): `npm run build` na `main` e na branch, comparar os dois `dist/index.html` e registrar em `specs/007-sveltia-cms-textos/validacao.md`.
-- [ ] T011 [P] Testes:
+- [X] T009 Migrar `content/site.json`, `content/catalog.json` e `tests/fixtures/content/*.json` conforme a tabela "Migração" da data-model. Os textos das faixas vão para `site.textosSecoes`. Os avisos das seções viram `avisos` com `id` `recepcao` ("Pago na recepção") e `autoatendimento` ("Autoatendimento"), e cada seção recebe `aviso: { "padrao": "<id>" }`. Copiar as fixtures migradas para `tests/fixtures/equivalencia-007/` (cópia congelada, usada só pelo teste de equivalência; os casos novos das US3 e US5 vão para `tests/fixtures/content`, nunca para a cópia).
+- [X] T010 Apontar o teste de equivalência da T002 para `tests/fixtures/equivalencia-007/` e rodá-lo comparando com `pagina-antes-007.html`, sem regravar. Ele tem que passar sem diferença (SC-004). Conferência manual do `content/` real (os testes não leem `content/`): `npm run build` na `main` e na branch, comparar os dois `dist/index.html` e registrar em `specs/007-sveltia-cms-textos/validacao.md`.
+- [X] T011 [P] Testes:
   - `tests/unit/schema.test.ts`: padrões dos textos, marcadores obrigatórios, etiquetas, `textosSecoes` duplicado, `avisos`, as três formas de `aviso`, mensagens dos campos removidos, `iconeArquivo`, normalização de `/uploads`.
   - `tests/unit/textos.test.ts` (novo): `preencher`, marcador desconhecido, `aplicarTextosSecoes` com seção órfã.
   - `tests/unit/derive.test.ts`: os níveis do aviso, órfão, título.
   - `tests/unit/validate-content.test.ts`: ícone ausente vira aviso.
 
 **Checkpoint**: `npm test` e `npm run build` passam com o conteúdo migrado, e a página fica idêntica.
+
+**Notas da implementação (base)**:
+
+- `aplicarTextosSecoes(secoes, textosSecoes)` é aplicado num lugar só, no `App` (que a pré-visualização também usa), em vez de no plugin e na mesclagem: mesmo resultado, uma cópia a menos. O tipo `SecaoComTextos` (em `derive.ts`) é o que o `agruparPorSecao` recebe.
+- O ícone próprio entra no `listarMidias` como `iconeCategoria`: o `optimize-images` copia o SVG com hash e converte o PNG em WebP (128 px), para funcionar também no e2e (fixtures) e não ficar preso em cache. `semIconesInvalidos` (em `validate-content.ts`) é usado pelo plugin e pelo `optimize-images`.
+- `verTodosAcessivel` vazio segue o texto do botão (`{verTodos} de {categoria}`), para o nome acessível acompanhar o visível (FR-016).
+- O teste de equivalência também compara o detalhe de cada item (onde aparece o aviso de pagamento). A conferência do `content/` real foi feita com uma cópia temporária do teste, fora do Git: HTML idêntico.
+- O pacote `@sveltia/cms` traz tipos (`CmsConfig`, `CustomFieldControlProps`, `CustomPreviewTemplateProps`): o `tipos-cms.ts` da T015 não é necessário.
 
 ---
 

@@ -11,3 +11,6 @@ quebrem o CI (research R13).
 - `uploads/`: imagens referenciadas por esses arquivos.
 
 Se mudar algo aqui, ajuste os testes que dependem desses valores.
+- `equivalencia-007/`: cópia congelada das fixtures logo depois da migração da feature 007, usada
+  só pelo teste de equivalência (`tests/unit/equivalencia-007.test.tsx`). **Não altere**: casos
+  novos vão para `content/`.

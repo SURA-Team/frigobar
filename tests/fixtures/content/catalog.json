@@ -4,19 +4,18 @@
       "id": "loja",
       "nome": "Loja Parceira",
       "apresentacao": "grade",
-      "titulo": "Conveniência parceira",
-      "descricao": "Bebidas e petiscos. Consulte a recepção.",
       "logo": "uploads/logo.svg",
       "cor": "#E62429",
       "corApoio": "#F37B20",
-      "aviso": "Valores e disponibilidade: consulte a recepção.",
+      "aviso": {
+        "padrao": "recepcao"
+      },
       "selo": "mix24abc"
     },
     {
       "id": "quarto",
       "nome": "No quarto",
-      "apresentacao": "lista",
-      "destaque": "No seu quarto"
+      "apresentacao": "lista"
     }
   ],
   "selos": [
@@ -29,6 +28,13 @@
       "id": "parceiro2",
       "nome": "Parceiro Dois",
       "imagem": "uploads/selo-quadrado.svg"
+    }
+  ],
+  "avisos": [
+    {
+      "id": "recepcao",
+      "nome": "Pago na recepção",
+      "texto": "Valores e disponibilidade: consulte a recepção."
     }
   ],
   "categorias": [

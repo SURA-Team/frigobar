@@ -128,10 +128,10 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
           )}
           {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
           {ehAlcoolico(item) && <AlcoholNotice />}
-          {secao?.aviso && (
+          {item.avisoExibido && (
             <div className="detalhe__caixa detalhe__aviso-secao">
               <ConciergeBell size={20} aria-hidden="true" focusable="false" />
-              <p>{secao.aviso}</p>
+              <p>{item.avisoExibido.texto}</p>
             </div>
           )}
         </div>

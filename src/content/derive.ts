@@ -1,6 +1,16 @@
 /** Valores derivados do catálogo (não armazenados): slugs, filtros de visibilidade e álcool. */
 import { BRANCO, PRETO, melhorTextoSobre, razaoContraste } from '../theme/contrast';
-import type { Apresentacao, Catalogo, Categoria, Cores, Item, Secao } from './schema';
+import type {
+  Apresentacao,
+  Aviso,
+  AvisoPadrao,
+  Catalogo,
+  Categoria,
+  Cores,
+  Item,
+  Secao,
+} from './schema';
+import type { TextosFaixa } from './textos';
 
 /** Remove acentos e cedilha (decompõe com NFD e tira as marcas combinantes). */
 export function semAcentos(texto: string): string {
@@ -21,8 +31,22 @@ export interface SeloExibido {
   imagem: string;
 }
 
+/** Aviso de pagamento como o hóspede vê, já resolvido (feature 007). */
+export interface AvisoExibido {
+  titulo?: string;
+  texto: string;
+}
+
+/** Ícone próprio da categoria (feature 007): o tipo decide entre máscara (SVG) e imagem (PNG). */
+export interface IconeArquivo {
+  caminho: string;
+  tipo: 'svg' | 'png';
+}
+
 export interface ItemComSlug extends Item {
   slug: string;
+  /** Aviso de pagamento em uso: o do item, senão o da seção (FR-020). Ausente = sem caixa. */
+  avisoExibido?: AvisoExibido;
   /**
    * Selo resolvido pelo `id` em `item.selo`; ausente, vazio ou órfão = sem selo. Também ausente
    * quando é o selo da marca da seção da categoria (R9 da feature 005).
@@ -30,9 +54,42 @@ export interface ItemComSlug extends Item {
   seloExibido?: SeloExibido;
 }
 
-export interface CategoriaComSlug extends Omit<Categoria, 'itens'> {
+export interface CategoriaComSlug extends Omit<Categoria, 'itens' | 'iconeArquivo'> {
   slug: string;
+  iconeArquivo?: IconeArquivo;
   itens: ItemComSlug[];
+}
+
+/** Converte um aviso (aviso-padrão ou texto próprio) no texto exibido; órfão = `undefined`. */
+function avisoParaExibir(
+  aviso: Aviso | undefined,
+  avisos: ReadonlyMap<string, AvisoPadrao>,
+): AvisoExibido | undefined {
+  if (!aviso) return undefined;
+  if ('padrao' in aviso) {
+    const padrao = avisos.get(aviso.padrao);
+    if (!padrao) return undefined;
+    return { ...(padrao.titulo ? { titulo: padrao.titulo } : {}), texto: padrao.texto };
+  }
+  return { ...(aviso.titulo ? { titulo: aviso.titulo } : {}), texto: aviso.texto };
+}
+
+/**
+ * Aviso de pagamento de um item (feature 007, FR-018 a FR-021): o do item, senão o da seção,
+ * senão nenhum. Um aviso-padrão excluído passa para o nível seguinte, sem erro.
+ */
+export function resolverAviso(
+  item: Pick<Item, 'aviso'>,
+  secao: Pick<Secao, 'aviso'> | undefined,
+  avisos: readonly AvisoPadrao[],
+): AvisoExibido | undefined {
+  const porId = new Map(avisos.map((a) => [a.id, a] as const));
+  return avisoParaExibir(item.aviso, porId) ?? avisoParaExibir(secao?.aviso, porId);
+}
+
+function iconeDoArquivo(caminho: string | undefined): IconeArquivo | undefined {
+  if (!caminho) return undefined;
+  return { caminho, tipo: caminho.toLowerCase().endsWith('.svg') ? 'svg' : 'png' };
 }
 
 function criarGeradorDeSlug() {
@@ -56,21 +113,27 @@ export function atribuirSlugs(catalogo: Catalogo): CategoriaComSlug[] {
   const selos = new Map(
     (catalogo.selos ?? []).map((s) => [s.id, { nome: s.nome, imagem: s.imagem }] as const),
   );
-  const seloDaSecao = new Map((catalogo.secoes ?? []).map((s) => [s.id, s.selo] as const));
-  return catalogo.categorias.map((categoria) => {
-    const seloDaMarca = categoria.secao ? seloDaSecao.get(categoria.secao) : undefined;
+  const secoes = new Map((catalogo.secoes ?? []).map((s) => [s.id, s] as const));
+  const avisos = catalogo.avisos ?? [];
+  return catalogo.categorias.map(({ iconeArquivo, ...categoria }) => {
+    const secao = categoria.secao ? secoes.get(categoria.secao) : undefined;
+    const seloDaMarca = secao?.selo;
+    const icone = iconeDoArquivo(iconeArquivo);
     return {
-    ...categoria,
-    slug: slugCategoria(categoria.nome),
-    itens: categoria.itens.map((item) => {
-      const seloExibido =
-        item.selo && item.selo !== seloDaMarca ? selos.get(item.selo) : undefined;
-      return {
-        ...item,
-        slug: slugItem(item.nome),
-        ...(seloExibido ? { seloExibido } : {}),
-      };
-    }),
+      ...categoria,
+      slug: slugCategoria(categoria.nome),
+      ...(icone ? { iconeArquivo: icone } : {}),
+      itens: categoria.itens.map((item) => {
+        const seloExibido =
+          item.selo && item.selo !== seloDaMarca ? selos.get(item.selo) : undefined;
+        const avisoExibido = resolverAviso(item, secao, avisos);
+        return {
+          ...item,
+          slug: slugItem(item.nome),
+          ...(seloExibido ? { seloExibido } : {}),
+          ...(avisoExibido ? { avisoExibido } : {}),
+        };
+      }),
     };
   });
 }
@@ -124,9 +187,11 @@ export interface SecaoExibida {
   titulo?: string;
   descricao?: string;
   logo?: string;
-  aviso?: string;
   cores: CoresSecao;
 }
+
+/** Seção com os textos da faixa já aplicados (vindos de `site.textosSecoes`, feature 007). */
+export type SecaoComTextos = Secao & TextosFaixa;
 
 export interface GrupoExibido {
   /** Chave estável para listas (id da seção ou `sem-secao`). */
@@ -210,7 +275,7 @@ export function variaveisSecao(cores: CoresSecao): Record<string, string> {
  */
 export function agruparPorSecao(
   categorias: CategoriaComSlug[],
-  secoes: Secao[],
+  secoes: readonly SecaoComTextos[],
   cores: CoresParaSecao,
 ): GrupoExibido[] {
   const porSecao = new Map<string, CategoriaComSlug[]>(secoes.map((s) => [s.id, []]));
@@ -237,7 +302,6 @@ export function agruparPorSecao(
         titulo: secao.titulo,
         descricao: secao.descricao,
         logo: secao.logo,
-        aviso: secao.aviso,
         cores: coresSecao,
       },
       apresentacao: secao.apresentacao,

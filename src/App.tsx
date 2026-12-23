@@ -14,6 +14,7 @@ import { useItemAberto } from './components/useItemAberto';
 import { criarIndiceBusca, filtrarCatalogo, termosDaBusca } from './content/busca';
 import { agruparPorSecao, atribuirSlugs, categoriasExibidas } from './content/derive';
 import type { Conteudo } from './content/schema';
+import { aplicarTextosSecoes } from './content/textos';
 
 export interface AppProps {
   /** Conteúdo por props: a página pública passa o publicado; o preview do CMS, o rascunho. */
@@ -25,9 +26,14 @@ export interface AppProps {
 export function App({ conteudo, modoPreview = false }: AppProps) {
   const { site, catalogo, tema } = conteudo;
   const categorias = useMemo(() => categoriasExibidas(atribuirSlugs(catalogo)), [catalogo]);
+  // Título, descrição e pílula das faixas ficam em Textos (feature 007).
+  const secoes = useMemo(
+    () => aplicarTextosSecoes(catalogo.secoes, site.textosSecoes),
+    [catalogo.secoes, site.textosSecoes],
+  );
   const grupos = useMemo(
-    () => agruparPorSecao(categorias, catalogo.secoes, tema.cores),
-    [categorias, catalogo.secoes, tema.cores],
+    () => agruparPorSecao(categorias, secoes, tema.cores),
+    [categorias, secoes, tema.cores],
   );
 
   // Item → categoria e grupo, para o detalhe (pílula da seção, aviso, cores).
@@ -69,9 +75,8 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
   );
   const buscaAtiva = termos.length > 0;
   const gruposExibidos = useMemo(
-    () =>
-      buscaAtiva ? agruparPorSecao(resultado.categorias, catalogo.secoes, tema.cores) : grupos,
-    [buscaAtiva, resultado.categorias, catalogo.secoes, tema.cores, grupos],
+    () => (buscaAtiva ? agruparPorSecao(resultado.categorias, secoes, tema.cores) : grupos),
+    [buscaAtiva, resultado.categorias, secoes, tema.cores, grupos],
   );
 
   const slugsNaBarra = useMemo(

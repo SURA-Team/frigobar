@@ -128,7 +128,8 @@ describe('detalhe do item (feature 005)', () => {
     expect(dialogo.querySelector('.pilula--secao')).toHaveTextContent('Loja Parceira');
     expect(within(dialogo).getByText('Disponibilidade')).toBeInTheDocument();
     expect(within(dialogo).getByText('Apenas nas unidades do Rio de Janeiro')).toBeInTheDocument();
-    const aviso = catalogo.secoes.find((s) => s.id === 'loja')!.aviso!;
+    // Feature 007: a seção aponta para o aviso-padrão "Pago na recepção".
+    const aviso = catalogo.avisos.find((a) => a.id === 'recepcao')!.texto;
     expect(within(dialogo).getByText(aviso)).toBeInTheDocument();
     expect(within(dialogo).getByRole('button', { name: 'Fechar' })).toHaveFocus();
     // Clique no fundo escurecido: o alvo é o próprio <dialog>.
