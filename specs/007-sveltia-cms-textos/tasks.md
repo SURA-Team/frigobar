@@ -152,33 +152,42 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 **Objetivo**: os 24 textos, os nomes das etiquetas e os textos das faixas editáveis em Textos.
 **Teste independente**: quickstart, cenários C4 a C7.
 
-- [ ] T024 [US2] Criar `src/components/TextosContext.tsx` (contexto e `useTextos()`; o padrão vem de `textosPadrao.ts`) e fazer `src/App.tsx` fornecer `conteudo.site.textos`.
-- [ ] T025 [P] [US2] Busca:
+- [X] T024 [US2] Criar `src/components/TextosContext.tsx` (contexto e `useTextos()`; o padrão vem de `textosPadrao.ts`) e fazer `src/App.tsx` fornecer `conteudo.site.textos`.
+- [X] T025 [P] [US2] Busca:
   - `src/components/Busca.tsx`: `rotuloBusca`, `dicaBusca`, `limparBusca`.
   - `src/components/ResultadoBusca.tsx`: `contagemUm`, ou `contagemVarios` com `{n}`; `semResultado` com `{termo}`; `verTodas`.
-- [ ] T026 [P] [US2] Catálogo:
+- [X] T026 [P] [US2] Catálogo:
   - `src/components/CategorySection.tsx`: `quantidadeUm`/`quantidadeVarios`; `verTodos` com `{n}`; `verTodosAcessivel` com `{n}` e `{categoria}` no nome acessível.
   - `src/components/CategoryNav.tsx`: `aria-label` = `rotuloCategorias`.
   - `src/components/EmptyState.tsx`: `catalogoVazio`.
   - `src/components/GeneralInfo.tsx`: `tituloInformacoes`.
-- [ ] T027 [P] [US2] Contatos, detalhe e etiquetas:
+- [X] T027 [P] [US2] Contatos, detalhe e etiquetas:
   - `src/components/ContactBlock.tsx`: `tituloContatos`, `botaoWhatsapp`, `botaoTelefone`, `botaoEmail`; `textoRamal` com `{ramal}` em `<strong>`, via `partesComMarcador`.
   - `src/components/ItemDetail.tsx`: `rotuloDisponibilidade` e `fechar`.
   - `src/components/TagBadge.tsx`: nome da etiqueta vindo de `textos.etiquetas`, e `aria-label` = `rotuloEtiquetas`.
-- [ ] T028 [P] [US2] Em `src/content/format.ts`, `formatarPreco(preco, textoCortesia)` passa a receber `precoCortesia`, e as chamadas são atualizadas. Em `src/content/busca.ts`, `criarIndiceBusca` passa a receber os nomes das etiquetas resolvidos (`textos.etiquetas`), e as chamadas são atualizadas.
-- [ ] T029 [US2] Remover `src/components/textos.ts` e conferir que não sobrou import dele (`grep`).
-- [ ] T030 [US2] Em `src/admin/config.ts`, coleção "Textos, logotipo e contatos":
+- [X] T028 [P] [US2] Em `src/content/format.ts`, `formatarPreco(preco, textoCortesia)` passa a receber `precoCortesia`, e as chamadas são atualizadas. Em `src/content/busca.ts`, `criarIndiceBusca` passa a receber os nomes das etiquetas resolvidos (`textos.etiquetas`), e as chamadas são atualizadas.
+- [X] T029 [US2] Remover `src/components/textos.ts` e conferir que não sobrou import dele (`grep`).
+- [X] T030 [US2] Em `src/admin/config.ts`, coleção "Textos, logotipo e contatos":
   - **Grupo "Textos da página"**: objeto `textos` com subgrupos (Busca, Barra de categorias, Catálogo, Detalhe do item, Informações, Contatos, Etiquetas). Cada campo `string` tem `required: false`, `maxlength` com o "Máx." de `LIMITES_TEXTOS` e uma `hint` com o padrão e os marcadores aceitos (ex.: "Vazio = {n} itens encontrados. Use {n} onde entra o número."). As etiquetas são um objeto com um campo por etiqueta.
   - **Marcador obrigatório (FR-014)**: os campos de `MARCADORES_OBRIGATORIOS` ganham `pattern` que aceita vazio ou texto com todos os marcadores, com a mesma mensagem do schema (ex.: `['^$|^(?=[\\s\\S]*\\{n\\})[\\s\\S]*$', 'Inclua {n} onde entra o número, ex.: {n} itens encontrados']`), gerado a partir de `MARCADORES_OBRIGATORIOS` (sem duplicar a regra). Assim o painel não deixa salvar sem o marcador.
   - **Lista "Textos das seções"** (`textosSecoes`): `secao` é `relation` (`collection: catalogo`, `file: catalogo`, `value_field: '{{secoes.*.id}}'`, `display_fields: ['{{secoes.*.nome}}']`). Mais `titulo` (60), `descricao` (200, multilinha) e `destaque` (24).
   - **Dica da lista**: "Seção nova aparece aqui depois que o catálogo é publicado."
-- [ ] T031 [US2] Em `src/admin/preview/mesclarConteudo.ts`, normalizar `textos` e `textosSecoes` do rascunho (campos vazios = padrão) para a pré-visualização do `site.json` mostrar os textos novos.
-- [ ] T032 [P] [US2] Testes:
+- [X] T031 [US2] Em `src/admin/preview/mesclarConteudo.ts`, normalizar `textos` e `textosSecoes` do rascunho (campos vazios = padrão) para a pré-visualização do `site.json` mostrar os textos novos.
+- [X] T032 [P] [US2] Testes:
   - `tests/unit/components/textos.test.tsx` (novo): cada componente com textos alterados, os marcadores preenchidos e os nomes acessíveis distintos.
   - `tests/unit/busca.test.ts`: etiqueta renomeada é encontrada pelo nome novo.
   - `tests/unit/format.test.ts`: cortesia.
   - `tests/unit/admin/config.test.ts` e `mesclarConteudo.test.ts`: `textos` e `textosSecoes`; o `pattern` dos marcadores aceita vazio e texto com o marcador e recusa texto sem ele.
   - Conferir que o teste de equivalência (T010, cópia congelada) continua passando.
+
+**Notas da implementação (US2)**:
+
+- O arquivo "Textos, logotipo e contatos" ganhou 3 abas (`field_groups` do Sveltia): "Hotel e contatos", "Textos da página" e "Textos das seções". Na aba de textos, o rótulo de cada campo começa pelo grupo ("Busca · Resultado com 2 ou mais itens"), porque o Sveltia não aninha grupos dentro de uma aba sem criar outro objeto no arquivo.
+- Rótulos e grupos de cada texto ficam em `src/admin/rotulosTextos.ts`, fora do bundle da página. O `pattern` dos marcadores e a mensagem vêm de `MARCADORES_OBRIGATORIOS` e de `mensagemMarcadores` (em `textosPadrao.ts`), as mesmas que o schema usa.
+- `textos` e `textos.etiquetas` são `required: true` no painel: sem isso, o Sveltia mostra a caixa "Adicionar Textos da página". Todos os campos dentro continuam opcionais (vazio = padrão), e o schema aceita o objeto com todos os campos vazios.
+- `formatarPreco` e `criarIndiceBusca` recebem os textos resolvidos; a contagem, o "ver todos" e o "sem resultado" ficam em funções puras de `src/content/textos.ts`.
+- Em erros do rascunho, a pré-visualização mostra o caminho com os rótulos do painel ("Textos da página › Catálogo · Botão para ver todos os itens da categoria").
+- No Sveltia, um `relation` com poucas opções aparece como botões de opção (Frigobar / MIX 24), não como lista.
 
 **Checkpoint**: C4 a C7 do quickstart passam no painel local.
 

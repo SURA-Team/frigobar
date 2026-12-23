@@ -1,7 +1,7 @@
 /**
  * Padrões dos textos da página (feature 007, data-model "textos"). Todo texto de interface é
  * editável em Textos (`site.json` → `textos`); aqui ficam só os valores usados quando o campo
- * está vazio, iguais aos textos de antes da feature. Sucessor de `src/components/textos.ts`.
+ * está vazio, iguais aos textos de antes da feature. Substitui o antigo `src/components/textos.ts`.
  * O aviso legal de álcool continua fixo em `src/icons/tags.ts` (esclarecimento da spec).
  */
 import { ETIQUETA_IDS, ETIQUETAS, type EtiquetaId } from '../icons/tags';
@@ -99,6 +99,18 @@ function exemploDoCampo(campo: CampoTexto): string {
 /** Mensagem em português para um marcador obrigatório que falta no texto. */
 export function mensagemMarcadorFaltando(campo: CampoTexto, marcador: Marcador): string {
   return `Inclua {${marcador}} onde entra ${SIGNIFICADO_MARCADOR[marcador]}, ex.: ${exemploDoCampo(campo)}`;
+}
+
+/**
+ * Mensagem do painel quando falta marcador: a do schema se o campo exige um só; com dois, os
+ * dois juntos (o painel não diz qual falta).
+ */
+export function mensagemMarcadores(campo: CampoTexto): string | undefined {
+  const marcadores = MARCADORES_OBRIGATORIOS[campo];
+  if (!marcadores?.length) return undefined;
+  if (marcadores.length === 1) return mensagemMarcadorFaltando(campo, marcadores[0]!);
+  const usos = marcadores.map((m) => `{${m}} onde entra ${SIGNIFICADO_MARCADOR[m]}`).join(' e ');
+  return `Inclua ${usos}, ex.: ${exemploDoCampo(campo)}`;
 }
 
 /** Marcadores obrigatórios que faltam no texto. */

@@ -132,3 +132,16 @@ describe('desempenho (SC-005)', () => {
     expect(media(() => filtrarCatalogo(sinteticas, indice200, termos))).toBeLessThan(20);
   });
 });
+
+describe('etiquetas renomeadas em Textos (feature 007)', () => {
+  it('o item é encontrado pelo nome novo da etiqueta, e não mais pelo antigo', () => {
+    const nomes = { ...conteudoPublicado.site.textos.etiquetas, vegano: 'Plant-based' };
+    const indiceRenomeado = criarIndiceBusca(categorias, new Map(), nomes);
+    const achar = (consulta: string) =>
+      filtrarCatalogo(categorias, indiceRenomeado, termosDaBusca(consulta)).categorias.flatMap(
+        (c) => c.itens.map((i) => i.nome),
+      );
+    expect(achar('plant')).toContain('Mix de castanhas 50 g');
+    expect(achar('vegano')).not.toContain('Mix de castanhas 50 g');
+  });
+});

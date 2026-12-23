@@ -9,8 +9,19 @@
  */
 import type { CmsConfig, Collection, Field } from '@sveltia/cms';
 import { LIMITES, MENSAGENS, PADROES } from '../content/schema';
+import {
+  CAMPOS_TEXTO,
+  dicaDoCampo,
+  ETIQUETAS_PADRAO,
+  LIMITE_ETIQUETA,
+  LIMITES_TEXTOS,
+  mensagemMarcadores,
+  padraoMarcadores,
+  type CampoTexto,
+} from '../content/textosPadrao';
 import { ICONES, ICONE_IDS } from '../icons/registry';
 import { ETIQUETAS, ETIQUETA_IDS } from '../icons/tags';
+import { ROTULOS_TEXTOS } from './rotulosTextos';
 
 export const REPOSITORIO = 'SURA-Team/frigobar';
 
@@ -440,6 +451,91 @@ function descricao(texto: string): string {
   return (PUBLICAR_COM_RASCUNHO ? '' : AVISO_PUBLICA_NA_HORA) + texto;
 }
 
+/** Um texto da página: opcional, com limite, dica do padrão e, se for o caso, marcador exigido. */
+function campoTextoPagina(campo: CampoTexto): Field {
+  const [grupo, rotulo] = ROTULOS_TEXTOS[campo];
+  const padrao = padraoMarcadores(campo);
+  return {
+    name: campo,
+    label: `${grupo} · ${rotulo}`,
+    widget: 'string',
+    required: false,
+    maxlength: LIMITES_TEXTOS[campo],
+    hint: dicaDoCampo(campo),
+    // Aceita vazio ou texto com os marcadores: o painel não deixa salvar sem eles (FR-014).
+    ...(padrao ? { pattern: [padrao, mensagemMarcadores(campo)!] } : {}),
+  } as Field;
+}
+
+/** Grupo "Textos da página" (feature 007): todos os textos de interface que o hóspede vê. */
+export function campoTextos(): Field {
+  return {
+    name: 'textos',
+    label: 'Textos da página',
+    widget: 'object',
+    // Sempre presente: opcional, o painel pediria "Adicionar Textos da página" antes de editar.
+    // Os campos dentro continuam opcionais (vazio = padrão).
+    required: true,
+    collapsed: false,
+    hint: 'Botões, mensagens e títulos que o hóspede vê. Campo vazio usa o texto padrão (mostrado na dica de cada campo). O aviso de venda de bebida alcoólica é fixo.',
+    fields: [
+      ...CAMPOS_TEXTO.map(campoTextoPagina),
+      {
+        name: 'etiquetas',
+        label: 'Etiquetas · Nomes',
+        widget: 'object',
+        required: true,
+        collapsed: true,
+        hint: 'Nome de cada etiqueta na página e na busca. O ícone e a cor continuam os mesmos.',
+        fields: ETIQUETA_IDS.map((id) => ({
+          name: id,
+          label: ETIQUETAS_PADRAO[id],
+          widget: 'string',
+          required: false,
+          maxlength: LIMITE_ETIQUETA,
+          hint: `Vazio = ${ETIQUETAS_PADRAO[id]}`,
+        })) as Field[],
+      } as Field,
+    ],
+  } as Field;
+}
+
+/** Lista "Textos das seções" (feature 007): título, descrição e pílula da faixa de cada seção. */
+export function campoTextosSecoes(): Field {
+  return {
+    name: 'textosSecoes',
+    label: 'Textos das seções',
+    label_singular: 'texto de seção',
+    widget: 'list',
+    required: false,
+    max: 10,
+    collapsed: true,
+    summary: '{{fields.secao}} — {{fields.titulo}}',
+    hint: 'Título, descrição e pílula da faixa de cada seção (ex.: "Conveniência MIX 24"). Seção nova aparece aqui depois que o catálogo é publicado.',
+    fields: [
+      {
+        name: 'secao',
+        label: 'Seção',
+        widget: 'relation',
+        collection: 'catalogo',
+        file: 'catalogo',
+        value_field: 'secoes.*.id',
+        search_fields: ['secoes.*.nome'],
+        display_fields: ['secoes.*.nome'],
+        required: true,
+        hint: 'Seção cadastrada em Catálogo → Seções.',
+      } as Field,
+      campoTexto('titulo', 'Título da faixa', 60, {
+        hint: 'Opcional. Com título, descrição ou logotipo, a seção ganha uma faixa colorida no início. Ex.: Conveniência MIX 24',
+      }),
+      campoTexto('descricao', 'Descrição da faixa', 200, { multilinha: true }),
+      campoTexto('destaque', 'Pílula de destaque', 24, {
+        hint: 'Opcional. Aparece ao lado do título das categorias em lista. Ex.: No seu quarto',
+      }),
+    ],
+  } as Field;
+}
+
 export function colecoes(): Collection[] {
   return [
     {
@@ -491,7 +587,12 @@ export function colecoes(): Collection[] {
           name: 'textos-contatos',
           label: 'Textos, logotipo e contatos',
           file: 'content/site.json',
-          fields: camposTextosContatos(),
+          // Abas no editor; no JSON tudo fica no mesmo nível, como antes.
+          field_groups: [
+            { name: 'hotel', label: 'Hotel e contatos', fields: camposTextosContatos() },
+            { name: 'textos', label: 'Textos da página', fields: [campoTextos()] },
+            { name: 'secoes', label: 'Textos das seções', fields: [campoTextosSecoes()] },
+          ],
         },
       ],
     },

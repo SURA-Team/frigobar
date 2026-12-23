@@ -17,6 +17,7 @@ import {
   type Tema,
 } from '../../content/schema';
 import { z } from 'zod';
+import { ROTULOS_TEXTOS } from '../rotulosTextos';
 import { avisosContrasteSecoes } from '../../content/derive';
 import { ICONE_IDS, ICONE_PADRAO, type IconeId } from '../../icons/registry';
 import { ETIQUETA_IDS, type EtiquetaId } from '../../icons/tags';
@@ -344,6 +345,11 @@ const ROTULOS_CAMPO: Record<string, string> = {
 
 /** `categorias[1].itens[0].preco` → `Categoria 2 › item 1 › preço` (para o administrador). */
 export function campoAmigavel(campo: string): string {
+  // Textos da página: o rótulo do painel, com o grupo (ex.: "Busca · Resultado com 1 item").
+  const texto = /^textos\.([A-Za-z]+)$/.exec(campo)?.[1];
+  if (texto && texto in ROTULOS_TEXTOS) {
+    return `Textos da página › ${ROTULOS_TEXTOS[texto as CampoTexto].join(' · ')}`;
+  }
   return campo
     .split('.')
     .map((parte) => {

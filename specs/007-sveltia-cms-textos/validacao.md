@@ -73,6 +73,28 @@ navegador de quem edita, ao otimizar um SVG enviado, e o pior caso é um SVG mal
 de quem o enviou. Nada disso entra na página pública. A correção sugerida pelo `npm audit` volta
 o Sveltia para a 0.x: não aplicar; acompanhar as versões novas do `@sveltia/cms`.
 
+## US2 (textos editáveis) — 2026-12-23
+
+### Verificações automáticas
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run typecheck`, ESLint, Prettier | ✅ |
+| `npm test` | ✅ 25 arquivos, 358 testes (inclui a equivalência da T010) |
+
+### Painel compilado, aberto no Chromium (Playwright)
+
+| Cenário | Resultado |
+| --- | --- |
+| Abas do arquivo | ✅ "Hotel e contatos", "Textos da página" e "Textos das seções"; cada texto com contador e "Vazio = {padrão}" |
+| C4 — título da faixa da MIX 24 | ✅ A faixa da pré-visualização muda na hora em que se digita |
+| C5 — marcador obrigatório (com `verTodos`) | ✅ "Ver todos" (sem `{n}`) não salva: "Inclua {n} onde entra o número, ex.: Ver os {n} itens". "Mostrar os {n}" salva, e o `site.json` gravado tem só os dois textos alterados; os outros ficam vazios (= padrão) |
+| Título das informações gerais | ✅ "Avisos do hotel" aparece na pré-visualização |
+| Seção dos textos de faixa | ✅ Escolha entre Frigobar e MIX 24, lidas do catálogo |
+| C6 e C7 | ✅ Nos testes de unidade (`textos.test.tsx`, `busca.test.ts`): texto vazio volta ao padrão; etiqueta renomeada aparece no card e no detalhe e é encontrada pela busca |
+
+Ao salvar, o Sveltia volta para a lista da coleção, o mesmo comportamento das outras coleções.
+
 ## Pendências manuais
 
 - **T022 — Gate R0 com login real** (precisa de quem administra o repositório): seguir a seção

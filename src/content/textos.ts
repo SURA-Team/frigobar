@@ -2,7 +2,7 @@
  * Funções puras dos textos editáveis (feature 007): troca de marcadores e textos das faixas das
  * seções, que ficam em Textos (`site.textosSecoes`) e são aplicados às seções do catálogo.
  */
-import type { Marcador } from './textosPadrao';
+import type { Marcador, TextosPagina } from './textosPadrao';
 
 export type ValoresMarcadores = Partial<Record<Marcador, string | number>>;
 
@@ -76,4 +76,30 @@ export function aplicarTextosSecoes<S extends { id: string }>(
       ...(textos.destaque ? { destaque: textos.destaque } : {}),
     };
   });
+}
+
+/**
+ * Frases com número ou termo, montadas a partir dos textos da página (feature 007). Um item usa
+ * o texto "Um"; dois ou mais, o texto com `{n}`.
+ */
+export function textoContagem(textos: TextosPagina, n: number): string {
+  return n === 1 ? textos.contagemUm : preencher(textos.contagemVarios, { n });
+}
+
+/** `termo` como o hóspede digitou, sem as pontas em branco. */
+export function textoSemResultado(textos: TextosPagina, termo: string): string {
+  return preencher(textos.semResultado, { termo });
+}
+
+export function textoQuantidade(textos: TextosPagina, n: number): string {
+  return n === 1 ? textos.quantidadeUm : preencher(textos.quantidadeVarios, { n });
+}
+
+export function textoVerTodos(textos: TextosPagina, n: number): string {
+  return preencher(textos.verTodos, { n });
+}
+
+/** Nome acessível do botão: com a categoria, para distinguir os vários "Ver os N itens". */
+export function textoVerTodosDe(textos: TextosPagina, n: number, categoria: string): string {
+  return preencher(textos.verTodosAcessivel, { n, categoria });
 }

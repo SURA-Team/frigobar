@@ -212,3 +212,35 @@ describe('ícone e título no rascunho (feature 003)', () => {
     expect(catalogo.categorias[0]!.itens[0]!.disponibilidade).toBe('Só no Rio');
   });
 });
+
+describe('textos no rascunho de Textos e contatos (feature 007)', () => {
+  it('textos preenchidos valem na pré-visualização; vazios e inválidos usam o padrão', () => {
+    const site = lerFixture<Json>('site.json');
+    site.textos = {
+      contagemVarios: 'Achamos {n}',
+      verTodos: 'Ver todos', // sem {n}: inválido, a pré-visualização usa o padrão
+      fechar: '   ',
+      etiquetas: { vegano: 'Plant-based' },
+    };
+    site.textosSecoes = [{ secao: 'loja', titulo: 'Loja nova' }, { titulo: 'sem seção escolhida' }];
+    const { site: resultado } = mesclarConteudo(conteudoPublicado, site, 'site');
+    expect(resultado.textos.contagemVarios).toBe('Achamos {n}');
+    expect(resultado.textos.verTodos).toBe('Ver os {n} itens');
+    expect(resultado.textos.fechar).toBe('Fechar');
+    expect(resultado.textos.etiquetas.vegano).toBe('Plant-based');
+    expect(resultado.textosSecoes).toEqual([
+      { secao: 'loja', titulo: 'Loja nova', descricao: undefined, destaque: undefined },
+    ]);
+  });
+
+  it('erro de marcador aparece com o rótulo do painel', () => {
+    const site = lerFixture<Json>('site.json');
+    site.textos = { verTodos: 'Ver todos' };
+    const erros = errosDoRascunho('site', site);
+    expect(erros).toHaveLength(1);
+    expect(campoAmigavel(erros[0]!.campo!)).toBe(
+      'Textos da página › Catálogo · Botão para ver todos os itens da categoria',
+    );
+    expect(erros[0]!.mensagem).toBe('Inclua {n} onde entra o número, ex.: Ver os {n} itens');
+  });
+});

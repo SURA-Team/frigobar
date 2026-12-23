@@ -9,6 +9,7 @@ import { ItemDetail, type ItemAberto } from './components/ItemDetail';
 import { ContagemBusca, SemResultados } from './components/ResultadoBusca';
 import { rolarParaCategoria } from './components/rolagem';
 import { SecaoGrupo } from './components/SecaoGrupo';
+import { TextosProvider } from './components/TextosContext';
 import { useCategoriaAtiva } from './components/useCategoriaAtiva';
 import { useItemAberto } from './components/useItemAberto';
 import { criarIndiceBusca, filtrarCatalogo, termosDaBusca } from './content/busca';
@@ -64,9 +65,10 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
     }
     return mapa;
   }, [grupos]);
+  // Etiqueta renomeada em Textos é encontrada pelo nome novo (feature 007).
   const indice = useMemo(
-    () => criarIndiceBusca(categorias, nomeDaSecao),
-    [categorias, nomeDaSecao],
+    () => criarIndiceBusca(categorias, nomeDaSecao, site.textos.etiquetas),
+    [categorias, nomeDaSecao, site.textos.etiquetas],
   );
   const termos = useMemo(() => termosDaBusca(consulta), [consulta]);
   const resultado = useMemo(
@@ -111,41 +113,43 @@ export function App({ conteudo, modoPreview = false }: AppProps) {
 
   return (
     // `.pagina` é o contêiner das container queries de telas largas (research R15).
-    <div className="pagina">
-      <Header site={site} />
-      {categorias.length > 0 && (
-        <BarraTopo>
-          <Busca consulta={consulta} onConsulta={setConsulta} refCampo={campo} />
-          {/* Presença decidida pelo catálogo completo, para não sumir enquanto se digita (R11). */}
-          {categorias.length > 1 && (
-            <CategoryNav grupos={gruposExibidos} ativa={ativa} refNav={nav} />
-          )}
-        </BarraTopo>
-      )}
-      <main className="container catalogo" id="conteudo" ref={principal}>
-        {categorias.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <>
-            <ContagemBusca consulta={consulta} buscaAtiva={buscaAtiva} total={resultado.total} />
-            {buscaAtiva && resultado.total === 0 ? (
-              <SemResultados consulta={consulta} onLimpar={limparBusca} />
-            ) : (
-              gruposExibidos.map((grupo) => (
-                <SecaoGrupo
-                  key={grupo.chave}
-                  grupo={grupo}
-                  onAbrir={abrir}
-                  buscaAtiva={buscaAtiva}
-                  itemAberto={aberto}
-                />
-              ))
+    <TextosProvider textos={site.textos}>
+      <div className="pagina">
+        <Header site={site} />
+        {categorias.length > 0 && (
+          <BarraTopo>
+            <Busca consulta={consulta} onConsulta={setConsulta} refCampo={campo} />
+            {/* Presença decidida pelo catálogo completo, para não sumir enquanto se digita (R11). */}
+            {categorias.length > 1 && (
+              <CategoryNav grupos={gruposExibidos} ativa={ativa} refNav={nav} />
             )}
-          </>
+          </BarraTopo>
         )}
-      </main>
-      <Footer site={site} />
-      <ItemDetail aberto={selecionado} onFechar={fechar} />
-    </div>
+        <main className="container catalogo" id="conteudo" ref={principal}>
+          {categorias.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <>
+              <ContagemBusca consulta={consulta} buscaAtiva={buscaAtiva} total={resultado.total} />
+              {buscaAtiva && resultado.total === 0 ? (
+                <SemResultados consulta={consulta} onLimpar={limparBusca} />
+              ) : (
+                gruposExibidos.map((grupo) => (
+                  <SecaoGrupo
+                    key={grupo.chave}
+                    grupo={grupo}
+                    onAbrir={abrir}
+                    buscaAtiva={buscaAtiva}
+                    itemAberto={aberto}
+                  />
+                ))
+              )}
+            </>
+          )}
+        </main>
+        <Footer site={site} />
+        <ItemDetail aberto={selecionado} onFechar={fechar} />
+      </div>
+    </TextosProvider>
   );
 }

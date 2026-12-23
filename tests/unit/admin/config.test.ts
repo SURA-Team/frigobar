@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { criarConfig, PUBLICAR_COM_RASCUNHO } from '../../../src/admin/config';
+import {
+  CAMPOS_TEXTO,
+  LIMITES_TEXTOS,
+  MARCADORES_OBRIGATORIOS,
+} from '../../../src/content/textosPadrao';
 import { LIMITES, MENSAGENS, PADROES } from '../../../src/content/schema';
 import { ICONE_IDS } from '../../../src/icons/registry';
 import { ETIQUETA_IDS, ETIQUETAS } from '../../../src/icons/tags';
@@ -14,7 +19,9 @@ function campo(campos: Json[], nome: string): Json {
 
 function camposDoArquivo(config: Json, colecao: string, arquivo: string): Json[] {
   const c = config.collections.find((x: Json) => x.name === colecao);
-  return c.files.find((f: Json) => f.name === arquivo).fields;
+  const f = c.files.find((x: Json) => x.name === arquivo);
+  // Arquivo com abas (`field_groups`): os campos de todas as abas, na ordem.
+  return f.fields ?? f.field_groups.flatMap((g: Json) => g.fields);
 }
 
 describe('configuração do CMS', () => {
@@ -225,5 +232,80 @@ describe('ícone e título da página no painel (feature 003)', () => {
     expect(icone.pattern).toEqual([PADROES.logo, MENSAGENS.icone]);
     expect(icone.media_library.config.max_file_size).toBe(LIMITES.imagemBytes);
     expect(icone.hint).toContain('512×512');
+  });
+});
+
+describe('Textos editáveis no painel (feature 007)', () => {
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const arquivo = config.collections
+    .find((c: Json) => c.name === 'textos-contatos')
+    .files.find((f: Json) => f.name === 'textos-contatos');
+
+  it('três abas: hotel e contatos, textos da página e textos das seções', () => {
+    expect(arquivo.fields).toBeUndefined();
+    expect(arquivo.field_groups.map((g: Json) => g.label)).toEqual([
+      'Hotel e contatos',
+      'Textos da página',
+      'Textos das seções',
+    ]);
+  });
+
+  it('cada texto é opcional, com o limite da data-model e a dica do padrão', () => {
+    const textos = campo(camposDoArquivo(config, 'textos-contatos', 'textos-contatos'), 'textos');
+    expect(textos.fields.map((c: Json) => c.name)).toEqual([...CAMPOS_TEXTO, 'etiquetas']);
+    for (const nome of CAMPOS_TEXTO) {
+      const c = campo(textos.fields, nome);
+      expect(c, nome).toMatchObject({ widget: 'string', required: false });
+      expect(c.maxlength, nome).toBe(LIMITES_TEXTOS[nome]);
+      expect(c.hint, nome).toMatch(/^Vazio = /);
+    }
+    expect(campo(textos.fields, 'contagemVarios').label).toBe(
+      'Busca · Resultado com 2 ou mais itens',
+    );
+    const etiquetas = campo(textos.fields, 'etiquetas');
+    expect(etiquetas.fields).toHaveLength(11);
+    expect(campo(etiquetas.fields, 'vegano')).toMatchObject({ maxlength: 24, required: false });
+  });
+
+  it('marcador obrigatório: o pattern aceita vazio ou texto com o marcador e recusa sem ele', () => {
+    const textos = campo(camposDoArquivo(config, 'textos-contatos', 'textos-contatos'), 'textos');
+    const comMarcador = Object.keys(MARCADORES_OBRIGATORIOS);
+    for (const nome of CAMPOS_TEXTO) {
+      const c = campo(textos.fields, nome);
+      if (!comMarcador.includes(nome)) {
+        expect(c.pattern, nome).toBeUndefined();
+      }
+    }
+    const contagem = campo(textos.fields, 'contagemVarios');
+    const regex = new RegExp(contagem.pattern[0]);
+    expect(regex.test('')).toBe(true);
+    expect(regex.test('{n} itens achados')).toBe(true);
+    expect(regex.test('itens achados')).toBe(false);
+    expect(contagem.pattern[1]).toBe('Inclua {n} onde entra o número, ex.: {n} itens encontrados');
+    const acessivel = new RegExp(campo(textos.fields, 'verTodosAcessivel').pattern[0]);
+    expect(acessivel.test('Ver {n} de {categoria}')).toBe(true);
+    expect(acessivel.test('Ver {n}')).toBe(false);
+    const ramal = new RegExp(campo(textos.fields, 'textoRamal').pattern[0]);
+    expect(ramal.test('Ramal\n{ramal}')).toBe(true);
+  });
+
+  it('textos das seções: seção por relação com o catálogo, título, descrição e pílula', () => {
+    const lista = campo(
+      camposDoArquivo(config, 'textos-contatos', 'textos-contatos'),
+      'textosSecoes',
+    );
+    expect(lista).toMatchObject({ widget: 'list', max: 10, required: false });
+    expect(lista.hint).toContain('depois que o catálogo é publicado');
+    expect(campo(lista.fields, 'secao')).toMatchObject({
+      widget: 'relation',
+      collection: 'catalogo',
+      file: 'catalogo',
+      value_field: 'secoes.*.id',
+      display_fields: ['secoes.*.nome'],
+      required: true,
+    });
+    expect(campo(lista.fields, 'titulo').maxlength).toBe(60);
+    expect(campo(lista.fields, 'descricao')).toMatchObject({ widget: 'text', maxlength: 200 });
+    expect(campo(lista.fields, 'destaque').maxlength).toBe(24);
   });
 });

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import type { Ref } from 'react';
 import type { ItemComSlug } from '../content/derive';
 import { formatarPreco } from '../content/format';
+import { useTextos } from './TextosContext';
 import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { IconeCategoria } from './IconeCategoria';
@@ -29,6 +30,7 @@ export function ItemCard({
   variante = 'grade',
   refBotao,
 }: ItemCardProps) {
+  const { precoCortesia } = useTextos();
   const idDescricao = `desc-${item.slug}`;
   const linha = variante === 'linha';
   const comDescricao = linha && !!item.descricao;
@@ -63,12 +65,12 @@ export function ItemCard({
           </span>
         )}
         {!linha && item.preco !== undefined && (
-          <span className="preco">{formatarPreco(item.preco)}</span>
+          <span className="preco">{formatarPreco(item.preco, precoCortesia)}</span>
         )}
         {!linha && <TagList etiquetas={item.etiquetas} inline />}
       </span>
       {linha && item.preco !== undefined && (
-        <span className="preco">{formatarPreco(item.preco)}</span>
+        <span className="preco">{formatarPreco(item.preco, precoCortesia)}</span>
       )}
       {linha && <ChevronRight className="card__seta" size={16} aria-hidden="true" />}
     </button>

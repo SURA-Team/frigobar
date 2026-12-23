@@ -13,7 +13,7 @@ import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
 import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
-import { FECHAR, ROTULO_DISPONIBILIDADE } from './textos';
+import { useTextos } from './TextosContext';
 
 export interface ItemAberto {
   item: ItemComSlug;
@@ -34,6 +34,7 @@ export interface ItemDetailProps {
  * `useItemAberto`.
  */
 export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
+  const textos = useTextos();
   const ref = useRef<HTMLDialogElement>(null);
   const item = aberto?.item ?? null;
 
@@ -83,7 +84,7 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             <button
               type="button"
               className="detalhe__fechar"
-              aria-label={FECHAR}
+              aria-label={textos.fechar}
               onClick={onFechar}
               autoFocus
             >
@@ -107,7 +108,9 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             {item.nome}
           </h2>
           {item.preco !== undefined && (
-            <span className="preco detalhe__preco">{formatarPreco(item.preco)}</span>
+            <span className="preco detalhe__preco">
+              {formatarPreco(item.preco, textos.precoCortesia)}
+            </span>
           )}
           {(item.etiquetas.length > 0 || item.seloExibido) && (
             // Etiquetas à esquerda e selo à direita (FR-006 da 002); o selo só quando não é o
@@ -121,7 +124,7 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             <div className="detalhe__caixa detalhe__disponibilidade">
               <MapPin size={20} aria-hidden="true" focusable="false" />
               <p>
-                <span className="detalhe__rotulo">{ROTULO_DISPONIBILIDADE}</span>
+                <span className="detalhe__rotulo">{textos.rotuloDisponibilidade}</span>
                 <span className="detalhe__valor">{item.disponibilidade}</span>
               </p>
             </div>
