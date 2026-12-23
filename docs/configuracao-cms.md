@@ -3,7 +3,11 @@
 Passo a passo feito **uma vez** por quem administra o repositório `SURA-Team/frigobar`. Depois
 disso, os funcionários do hotel só precisam do [guia do administrador](guia-administrador.md).
 
-Tudo usa planos gratuitos (GitHub e Cloudflare). Nenhum segredo fica no repositório.
+O painel é o **Sveltia CMS** (desde a feature 007; antes era o Decap CMS). Tudo usa planos
+gratuitos (GitHub e Cloudflare). Nenhum segredo fica no repositório.
+
+O painel aparece no idioma do navegador (português para quem usa o navegador em português). Dá
+para trocar o idioma nas configurações do próprio painel (menu da conta → *Configurações*).
 
 > **Base**: enquanto não houver subdomínio, o site fica em
 > `https://sura-team.github.io/frigobar/` e o painel em `https://sura-team.github.io/frigobar/admin/`.
@@ -24,7 +28,7 @@ O GitHub exige uma chave secreta para o login, e um site estático não pode gua
 Worker gratuito do Cloudflare guarda essa chave e faz a troca (research R2).
 
 1. Crie uma conta gratuita em <https://dash.cloudflare.com/>.
-2. Publique o Worker de código aberto **sveltia-cms-auth** (compatível com o Decap):
+2. Publique o Worker de código aberto **sveltia-cms-auth**:
    <https://github.com/sveltia/sveltia-cms-auth> → botão *Deploy to Cloudflare Workers*.
 3. Anote a URL do Worker, ex.: `https://sveltia-cms-auth.<sua-conta>.workers.dev`.
 
@@ -73,6 +77,20 @@ rule*) para a branch `main`:
 - [ ] *Require branches to be up to date* — deixe desmarcado (evita trabalho extra para quem
   publica; conflitos reais já impedem o merge).
 
+E ligue o *auto-merge*: repositório → **Settings → General → Pull Requests** → marque **Allow
+auto-merge**. Ao publicar, o painel liga o auto-merge do rascunho, que entra na `main` sozinho
+quando o check `ci` passa (o painel acompanha por até 1 hora). Sem essa opção, publicar falha
+enquanto o `ci` não terminou.
+
+### Se o rascunho como Pull Request não funcionar (exceção da FR-004)
+
+Só vale se o teste do gate R0 (feature 007) falhar. Nesse caso o painel é configurado para salvar
+direto na `main` (`PUBLICAR_COM_RASCUNHO = false` em `src/admin/config.ts`), e cada coleção avisa
+"Salvar publica na hora". A regra acima exige Pull Request, então quem administra o repositório
+precisa liberar a gravação direta **só** para as contas de quem edita pelo painel: no ruleset da
+`main` → **Bypass list** → *Add bypass* → as contas dos administradores do hotel. PRs de código
+continuam com o CI completo, e o deploy valida o conteúdo antes de publicar.
+
 ## 7. Adicionar os administradores
 
 Para cada funcionário (até 5):
@@ -88,7 +106,8 @@ retire a pessoa dos colaboradores.
 - [ ] `https://sura-team.github.io/frigobar/` abre a página do frigobar.
 - [ ] `https://sura-team.github.io/frigobar/admin/` mostra o botão **Entrar com GitHub**.
 - [ ] Um colaborador entra, altera um preço, salva → aparece um Pull Request `cms/catalogo/...`
-  com o check `ci` rodando.
+  com o rótulo `sveltia-cms/draft` e o check `ci` rodando. O rótulo muda conforme o estado do
+  rascunho (`sveltia-cms/pending_review`, `sveltia-cms/pending_publish`).
 - [ ] Uma conta **sem** permissão de escrita não consegue entrar.
 
 ## Quando houver subdomínio próprio
@@ -106,14 +125,23 @@ Subdomínio escolhido: `menu.andradehoteis.com.br` (DNS na KingHost).
 5. No painel → **Textos e contatos**: atualize o endereço da página e marque *endereço
    definitivo*; só então imprima os QR codes definitivos.
 
+## Migração do Decap para o Sveltia (uma vez, antes do merge da feature 007)
+
+0. **Publique ou descarte os rascunhos antigos.** O painel novo só reconhece os rascunhos que ele
+   mesmo cria, e o formato do catálogo mudou (os textos das faixas foram para *Textos e
+   contatos*). Antes do merge, no painel antigo, publique ou descarte todo rascunho aberto e
+   confira que não sobrou Pull Request `cms/...` aberto no GitHub.
+1. Ligue o *Allow auto-merge* (seção 6).
+2. Depois do merge, entre no painel novo e confira o passo 8.
+
 ## Desenvolvimento local
 
-`npm run cms:local` abre o painel em `http://localhost:5173/frigobar/admin/` sem login, gravando
-direto em `content/` (sem rascunhos). Veja o [quickstart](../specs/001-pagina-publica-frigobar/quickstart.md).
+`npm run cms:local` (o mesmo que `npm run dev`) sobe o site em `http://localhost:5173/frigobar/`.
+Abra `http://localhost:5173/frigobar/admin/` e clique em **Trabalhar com Repositório Local**.
+Quando o navegador pedir, escolha a pasta do projeto (`frigobar`). O painel grava direto nos
+arquivos da pasta (sem rascunho nem Pull Request); confira com `git diff` e faça o commit você
+mesmo.
 
-Se a porta 8081 já estiver ocupada (por exemplo, por um app Expo), rode o servidor do painel em
-outra porta e avise o painel. No PowerShell:
-
-```powershell
-$env:PORT = '8082'; $env:VITE_CMS_PORTA_LOCAL = '8082'; npm run cms:local
-```
+Funciona no **Chrome, Edge ou Brave** (o recurso de abrir pastas não existe no Firefox nem no
+Safari; nesses navegadores o painel desativa o botão e avisa). Não há mais servidor local do painel: as variáveis
+`PORT` e `VITE_CMS_PORTA_LOCAL` não são usadas.

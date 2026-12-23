@@ -1,6 +1,6 @@
 /**
  * Escolha do selo do item (research R3 da feature 002): lista os selos do **rascunho aberto**
- * (`getEntry()`), não só os publicados, para o administrador cadastrar e aplicar no mesmo
+ * (prop `entry`), não só os publicados, para o administrador cadastrar e aplicar no mesmo
  * rascunho. Grava o `id` do selo, ou `""` para "Nenhum". A escolha é única: no máximo um selo.
  *
  * Desde a feature 005 o mesmo controle escolhe a seção da categoria (widget `secao`): a opção
@@ -43,11 +43,8 @@ const TEXTOS: Record<
 };
 
 /** Opções do rascunho com `id` (as incompletas sem id ainda não podem ser escolhidas). */
-export function opcoesDoRascunho(
-  getEntry: PropsWidget['getEntry'],
-  qual: ListaReferencia,
-): OpcaoSelo[] {
-  const itens = lerDoRascunho(getEntry, ['data', qual]);
+export function opcoesDoRascunho(entry: PropsWidget['entry'], qual: ListaReferencia): OpcaoSelo[] {
+  const itens = lerDoRascunho(entry, ['data', qual]);
   if (!Array.isArray(itens)) return [];
   return itens.flatMap((s: unknown) => {
     if (!s || typeof s !== 'object') return [];
@@ -66,41 +63,8 @@ export function opcoesDoRascunho(
 }
 
 /** Selos do rascunho com `id` (os incompletos sem id ainda não podem ser escolhidos). */
-export function selosDoRascunho(getEntry: PropsWidget['getEntry']): OpcaoSelo[] {
-  return opcoesDoRascunho(getEntry, 'selos');
-}
-
-/**
- * O Decap não renderiza de novo um campo de item recolhido quando a lista de selos (ou de
- * seções) muda no mesmo rascunho. Um único verificador, compartilhado por todos os widgets de
- * selo e de seção, compara as duas listas a cada `INTERVALO_MS` e avisa os widgets só quando
- * elas mudam.
- */
-export const INTERVALO_MS = 700;
-const ouvintes = new Set<() => void>();
-let lerAssinatura: (() => string) | undefined;
-let assinaturaAtual: string | undefined;
-let verificador: ReturnType<typeof setInterval> | undefined;
-
-function acompanharSelos(ler: () => string, ouvinte: () => void): () => void {
-  lerAssinatura = ler;
-  ouvintes.add(ouvinte);
-  if (!verificador) {
-    assinaturaAtual = ler();
-    verificador = setInterval(() => {
-      const assinatura = lerAssinatura?.();
-      if (assinatura === assinaturaAtual) return;
-      assinaturaAtual = assinatura;
-      for (const avisar of ouvintes) avisar();
-    }, INTERVALO_MS);
-  }
-  return () => {
-    ouvintes.delete(ouvinte);
-    if (ouvintes.size === 0 && verificador) {
-      clearInterval(verificador);
-      verificador = undefined;
-    }
-  };
+export function selosDoRascunho(entry: PropsWidget['entry']): OpcaoSelo[] {
+  return opcoesDoRascunho(entry, 'selos');
 }
 
 function urlMiniatura(getAsset: PropsWidget['getAsset'], imagem: string): string {
@@ -114,29 +78,11 @@ function urlMiniatura(getAsset: PropsWidget['getAsset'], imagem: string): string
   return `${import.meta.env.BASE_URL}${imagem}`;
 }
 
-export class SeloControl extends Component<PropsWidget, { versao: number }> {
-  state = { versao: 0 };
-  private pararDeAcompanhar?: () => void;
-
-  /** Relê o rascunho (a lista de selos pode ter mudado mais acima no formulário). */
-  private reler = () => this.setState(({ versao }) => ({ versao: versao + 1 }));
-  private aoFocar = this.reler;
-
-  componentDidMount() {
-    this.pararDeAcompanhar = acompanharSelos(
-      () =>
-        JSON.stringify([
-          opcoesDoRascunho(this.props.getEntry, 'selos'),
-          opcoesDoRascunho(this.props.getEntry, 'secoes'),
-        ]),
-      this.reler,
-    );
-  }
-
-  componentWillUnmount() {
-    this.pararDeAcompanhar?.();
-  }
-
+/**
+ * O Sveltia passa o rascunho atualizado (`entry`) a cada mudança: a lista reflete selos e seções
+ * cadastrados mais acima no mesmo rascunho, sem verificação periódica (que o Decap exigia).
+ */
+export class SeloControl extends Component<PropsWidget> {
   private lista(): ListaReferencia {
     return this.props.field?.get('lista') === 'secoes' ? 'secoes' : 'selos';
   }
@@ -159,7 +105,7 @@ export class SeloControl extends Component<PropsWidget, { versao: number }> {
   render() {
     const qual = this.lista();
     const textos = TEXTOS[qual];
-    const selos = opcoesDoRascunho(this.props.getEntry, qual);
+    const selos = opcoesDoRascunho(this.props.entry, qual);
     const valor = this.valor();
     const orfao = valor !== '' && !selos.some((s) => s.id === valor);
     const opcoes: OpcaoSelo[] = [{ id: '', nome: textos.nenhum }, ...selos];
@@ -168,7 +114,7 @@ export class SeloControl extends Component<PropsWidget, { versao: number }> {
     const focavel = orfao ? '' : valor;
 
     return (
-      <div style={estilos.caixa} onFocus={this.aoFocar}>
+      <div style={estilos.caixa}>
         {orfao && (
           <p role="alert" style={{ ...estilos.dica, color: '#a3271f', fontWeight: 600 }}>
             {textos.removido}

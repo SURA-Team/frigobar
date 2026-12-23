@@ -1,7 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  INTERVALO_MS,
   SeloControl,
   TEXTO_SECAO_REMOVIDA,
   TEXTO_SELO_REMOVIDO,
@@ -11,12 +10,12 @@ import {
 
 type Selo = { id?: string; nome?: string; imagem?: string };
 
-/** Imitação do rascunho do Decap: `getIn(['data', 'selos'])` devolve algo com `toJS()`. */
+/** Imitação do rascunho (prop `entry`): `getIn(['data', 'selos'])` devolve algo com `toJS()`. */
 function rascunho(estado: { selos: Selo[] }) {
-  return () => ({
+  return {
     getIn: (caminho: string[]) =>
-      caminho.join('.') === 'data.selos' ? { toJS: () => estado.selos } : undefined,
-  });
+      caminho.join('.') === 'data.selos' ? { toJS: () => [...estado.selos] } : undefined,
+  };
 }
 
 const doisSelos = (): { selos: Selo[] } => ({
@@ -29,9 +28,11 @@ const doisSelos = (): { selos: Selo[] } => ({
 function renderizar(value: string | undefined, estado = doisSelos()) {
   const onChange = vi.fn();
   const getAsset = (caminho: string) => ({ url: `blob:${caminho}` });
-  const props = { onChange, getEntry: rascunho(estado), getAsset, forID: 'selo' };
-  const utils = render(<SeloControl {...props} value={value} />);
-  const rerender = (novo?: string) => utils.rerender(<SeloControl {...props} value={novo} />);
+  const props = { onChange, getAsset, forID: 'selo' };
+  const utils = render(<SeloControl {...props} entry={rascunho(estado)} value={value} />);
+  // O Sveltia passa um `entry` novo a cada mudança no rascunho.
+  const rerender = (novo?: string) =>
+    utils.rerender(<SeloControl {...props} entry={rascunho(estado)} value={novo} />);
   return { onChange, rerender, estado };
 }
 
@@ -65,26 +66,11 @@ describe('SeloWidget', () => {
     }
   });
 
-  it('um selo acrescentado ao rascunho aparece no render seguinte', () => {
+  it('um selo acrescentado mais acima no rascunho aparece com o novo entry', () => {
     const { estado, rerender } = renderizar('');
     estado.selos.push({ id: 'novo1', nome: 'Novo', imagem: 'uploads/novo.png' });
     rerender('');
     expect(screen.getByRole('radio', { name: 'Novo' })).toBeInTheDocument();
-  });
-
-  it('atualiza sozinho quando a lista de selos muda, mesmo sem o Decap renderizar de novo', () => {
-    vi.useFakeTimers();
-    try {
-      const { estado } = renderizar('');
-      estado.selos.push({ id: 'novo1', nome: 'Novo', imagem: 'uploads/novo.png' });
-      expect(screen.queryByRole('radio', { name: 'Novo' })).toBeNull();
-      act(() => {
-        vi.advanceTimersByTime(INTERVALO_MS + 10);
-      });
-      expect(screen.getByRole('radio', { name: 'Novo' })).toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('ignora selo ainda sem id', () => {
@@ -112,15 +98,15 @@ describe('SecaoWidget (feature 005: mesmo controle com lista "secoes")', () => {
   type Secao = { id?: string; nome?: string };
   function renderizarSecao(value: string | undefined, secoes: Secao[]) {
     const onChange = vi.fn();
-    const getEntry = () => ({
+    const entry = {
       getIn: (caminho: string[]) =>
         caminho.join('.') === 'data.secoes' ? { toJS: () => secoes } : undefined,
-    });
+    };
     const field = { get: (chave: string) => (chave === 'lista' ? 'secoes' : undefined) };
     render(
       <SeloControl
         onChange={onChange}
-        getEntry={getEntry}
+        entry={entry}
         getAsset={() => null}
         forID="secao"
         field={field}

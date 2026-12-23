@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LARGURA_COMPUTADOR, PagePreview } from '../../../src/admin/preview/PagePreview';
 import { lerFixture } from '../helpers';
 
-/** Imitação mínima da entrada do Decap (Immutable) que o PagePreview lê. */
+/** Imitação mínima da entrada do painel (Immutable Map do Sveltia) que o PagePreview lê. */
 function entrada(slug: string, dados: unknown) {
   return {
     get: (chave: string) =>
@@ -77,5 +77,45 @@ describe('PagePreview', () => {
         .querySelector<HTMLElement>('[data-secao="loja"]')!
         .style.getPropertyValue('--cor-sobre-secao'),
     ).toBe('#FFFFFF');
+  });
+
+  it('arquivo recém-enviado (blob do Sveltia) aparece e não vira erro de publicação', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.categorias[0].itens[0].foto = 'blob:http://localhost/foto-nova';
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: () => undefined,
+    } as unknown as Parameters<typeof PagePreview>[0];
+    const { container } = render(<PagePreview {...props} />);
+    expect(container.querySelector('.preview-erros')).toBeNull();
+    expect(container.querySelector('img[src="blob:http://localhost/foto-nova"]')).not.toBeNull();
+  });
+
+  it('caminho inválido de verdade continua aparecendo como erro', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.categorias[0].itens[0].foto = 'fotos/fora-da-pasta.jpg';
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: () => undefined,
+    } as unknown as Parameters<typeof PagePreview>[0];
+    const { container } = render(<PagePreview {...props} />);
+    expect(container.querySelector('.preview-erros')).toHaveTextContent('pasta uploads/');
+  });
+
+  it('caminho gravado pelo Sveltia com barra (/uploads/...) vira uploads/... na pré-visualização', () => {
+    const catalogo = lerFixture<Record<string, any>>('catalog.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    catalogo.secoes[0].logo = '/uploads/logo-secao-novo.png';
+    const pedidos: string[] = [];
+    const props = {
+      entry: entrada('catalogo', catalogo),
+      getAsset: (caminho: string) => {
+        pedidos.push(caminho);
+        return caminho === 'uploads/logo-secao-novo.png' ? { url: 'blob:logo-secao' } : null;
+      },
+    } as unknown as Parameters<typeof PagePreview>[0];
+    const { container } = render(<PagePreview {...props} />);
+    expect(pedidos).toContain('uploads/logo-secao-novo.png');
+    expect(container.querySelector('.preview-erros')).toBeNull();
+    expect(container.querySelector('img[src="blob:logo-secao"]')).not.toBeNull();
   });
 });

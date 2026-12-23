@@ -16,6 +16,7 @@ import {
   type Site,
   type Tema,
 } from '../../content/schema';
+import { z } from 'zod';
 import { avisosContrasteSecoes } from '../../content/derive';
 import { ICONE_IDS, ICONE_PADRAO, type IconeId } from '../../icons/registry';
 import { ETIQUETA_IDS, type EtiquetaId } from '../../icons/tags';
@@ -365,7 +366,30 @@ export function descreverParaAdmin(erro: ErroConteudo): string {
 export function errosDoRascunho(arquivo: ArquivoConteudo, dadosDaEntrada: unknown): ErroConteudo[] {
   const nome = NOMES_ARQUIVO[arquivo];
   const resultado = SCHEMAS[arquivo].safeParse(dadosDaEntrada);
-  return resultado.success ? [] : errosDoZod(resultado.error, nome);
+  if (resultado.success) return [];
+  // Arquivo recém-enviado fica no rascunho como `blob:` até salvar, quando o painel troca pelo
+  // caminho em uploads/: não é erro.
+  const problemas = resultado.error.issues.filter(
+    (issue) => !ehArquivoNaoSalvo(valorNoCaminho(dadosDaEntrada, issue.path)),
+  );
+  return problemas.length === 0 ? [] : errosDoZod(new z.ZodError(problemas), nome);
+}
+
+/** Valor de um caminho do Zod (ex.: `['categorias', 0, 'itens', 2, 'foto']`) nos dados brutos. */
+function valorNoCaminho(dados: unknown, caminho: readonly PropertyKey[]): unknown {
+  let atual = dados;
+  for (const chave of caminho) {
+    if (atual === null || typeof atual !== 'object') return undefined;
+    atual = (atual as Record<PropertyKey, unknown>)[chave];
+  }
+  return atual;
+}
+
+/** Arquivo enviado no painel e ainda não salvo (endereço temporário do navegador). */
+export function ehArquivoNaoSalvo(valor: unknown): boolean {
+  if (typeof valor === 'string') return valor.startsWith('blob:');
+  // Fonte própria: o erro aponta o objeto quando o arquivo é o problema.
+  return ehObjeto(valor) && typeof valor.arquivo === 'string' && valor.arquivo.startsWith('blob:');
 }
 
 const formatarRazao = (valor: number) =>

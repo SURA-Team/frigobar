@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { criarConfig } from '../../../src/admin/config';
+import { criarConfig, PUBLICAR_COM_RASCUNHO } from '../../../src/admin/config';
 import { LIMITES, MENSAGENS, PADROES } from '../../../src/content/schema';
 import { ICONE_IDS } from '../../../src/icons/registry';
 import { ETIQUETA_IDS, ETIQUETAS } from '../../../src/icons/tags';
@@ -18,12 +18,14 @@ function camposDoArquivo(config: Json, colecao: string, arquivo: string): Json[]
 }
 
 describe('configuração do CMS', () => {
-  const config = criarConfig({ local: false, urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
 
-  it('usa editorial workflow, GitHub e o Worker de login', () => {
+  it('usa editorial workflow, GitHub e o Worker de login (Sveltia, feature 007)', () => {
+    expect(PUBLICAR_COM_RASCUNHO).toBe(true);
     expect(config.publish_mode).toBe('editorial_workflow');
     expect(config.load_config_file).toBe(false);
-    expect(config.locale).toBe('pt');
+    // O Sveltia segue o idioma do navegador (FR-005); `locale` do Decap não existe mais.
+    expect(config.locale).toBeUndefined();
     expect(config.backend).toMatchObject({
       name: 'github',
       repo: 'SURA-Team/frigobar',
@@ -34,9 +36,31 @@ describe('configuração do CMS', () => {
     expect(config.local_backend).toBeUndefined();
   });
 
+  it('nome e logotipo do hotel na tela de login e no topo do painel', () => {
+    const comIdentidade = criarConfig({
+      urlAuth: 'https://exemplo.workers.dev',
+      identidade: { nomeHotel: 'Hotel Teste', logo: 'https://exemplo.com/uploads/logo.png' },
+    }) as Json;
+    expect(comIdentidade.app_title).toBe('Frigobar · Hotel Teste');
+    expect(comIdentidade.logo).toEqual({
+      src: 'https://exemplo.com/uploads/logo.png',
+      show_in_header: true,
+    });
+    expect(config.app_title).toBeUndefined();
+  });
+
+  it('as coleções dizem onde ficam os textos e não avisam "publica na hora" com rascunho', () => {
+    const catalogo = config.collections.find((c: Json) => c.name === 'catalogo');
+    expect(catalogo.description).toContain('Textos das seções');
+    for (const colecao of config.collections) {
+      expect(colecao.description).not.toContain('Salvar publica na hora');
+    }
+  });
+
   it('grava mídia em public/uploads com caminho relativo uploads/', () => {
     expect(config.media_folder).toBe('public/uploads');
     expect(config.public_folder).toBe('uploads');
+    expect(config.media_libraries).toEqual({ stock_assets: false });
   });
 
   it('catálogo: foto com limite de 10 MB e extensões do schema; ícones e etiquetas do código', () => {
@@ -70,14 +94,10 @@ describe('configuração do CMS', () => {
       'id',
       'nome',
       'apresentacao',
-      'destaque',
-      'titulo',
-      'descricao',
       'logo',
       'cor',
       'corApoio',
       'textoSobreCor',
-      'aviso',
       'selo',
     ]);
     expect(campo(secoes.fields, 'id').widget).toBe('identificador');
@@ -92,18 +112,11 @@ describe('configuração do CMS', () => {
     });
     expect(campo(secoes.fields, 'logo').pattern[0]).toBe(PADROES.logo);
     expect(campo(secoes.fields, 'selo')).toMatchObject({ widget: 'selo', required: false });
-    const limites: Record<string, number> = {
-      nome: 30,
-      destaque: 24,
-      titulo: 60,
-      descricao: 200,
-      aviso: 300,
-    };
-    for (const [nome, max] of Object.entries(limites)) {
-      const regex = new RegExp(campo(secoes.fields, nome).pattern[0]);
-      expect(regex.test('x'.repeat(max)), nome).toBe(true);
-      expect(regex.test('x'.repeat(max + 1)), nome).toBe(false);
-    }
+    const nomeSecao = campo(secoes.fields, 'nome');
+    expect(nomeSecao.maxlength).toBe(30);
+    const regex = new RegExp(nomeSecao.pattern[0]);
+    expect(regex.test('x'.repeat(30))).toBe(true);
+    expect(regex.test('x'.repeat(31))).toBe(false);
 
     const categorias = campo(campos, 'categorias');
     expect(campo(categorias.fields, 'secao')).toMatchObject({ widget: 'secao', required: false });
@@ -154,15 +167,11 @@ describe('configuração do CMS', () => {
     expect(regex.test('')).toBe(false);
   });
 
-  it('identidade visual: paleta, fontes com limite de 2 MB', () => {
+  it('identidade visual: paleta e fontes (o limite de 2 MB é conferido no próprio campo)', () => {
     const campos = camposDoArquivo(config, 'identidade-visual', 'identidade-visual');
     expect(campo(campos, 'cores').widget).toBe('paleta');
     const fontes = campo(campos, 'fontes').fields as Json[];
-    for (const nome of ['titulos', 'textos']) {
-      const f = campo(fontes, nome);
-      expect(f.widget).toBe('fonte');
-      expect(f.media_library.config.max_file_size).toBe(LIMITES.fonteBytes);
-    }
+    for (const nome of ['titulos', 'textos']) expect(campo(fontes, nome).widget).toBe('fonte');
     expect(LIMITES.fonteBytes).toBe(2 * 1024 * 1024);
   });
 
@@ -187,16 +196,15 @@ describe('configuração do CMS', () => {
     expect(PADROES.email.test('recepcao@')).toBe(false);
   });
 
-  it('modo local usa decap-server sem rascunhos', () => {
-    const local = criarConfig({ local: true }) as Json;
-    expect(local.local_backend).toBe(true);
-    expect(local.publish_mode).not.toBe('editorial_workflow');
+  it('sem o endereço do login só a edição local funciona (sem base_url)', () => {
+    const local = criarConfig() as Json;
+    expect(local.local_backend).toBeUndefined();
     expect(local.backend.base_url).toBeUndefined();
   });
 });
 
 describe('ícone e título da página no painel (feature 003)', () => {
-  const config = criarConfig({ local: false, urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
   const campos = camposDoArquivo(config, 'textos-contatos', 'textos-contatos');
   const nomes = campos.map((c) => c.name);
 

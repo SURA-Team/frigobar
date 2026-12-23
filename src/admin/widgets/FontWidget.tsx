@@ -1,68 +1,78 @@
 /**
- * Widget de fonte: escolhe uma fonte da lista padrão (com amostra na própria fonte) ou envia um
- * arquivo de fonte própria pela biblioteca de mídia do Decap (FR-017a).
+ * Campo de fonte: escolhe uma fonte da lista padrão (com amostra na própria fonte) ou envia um
+ * arquivo de fonte própria (FR-017a). Desde a feature 007 o envio usa o `pickFile` do Sveltia
+ * (a biblioteca de mídia do Decap filtrava imagens: era por isso que a fonte da marca não
+ * entrava). Formato e tamanho são conferidos na hora, com a mensagem em português.
  */
 import { Component } from 'react';
+import { LIMITES, MENSAGENS, PADROES, PREFIXO_UPLOADS } from '../../content/schema';
 import {
   carregarFontePadrao,
   FONTE_PADRAO_IDS,
   FONTES_PADRAO,
   pilhaFontePadrao,
+  registrarFontePropria,
 } from '../../theme/fonts';
-import { erroDecap, estilos, paraObjeto, type PropsWidget } from './comum';
+import { erroCms, estilos, paraObjeto, type ArquivoEscolhido, type PropsWidget } from './comum';
 import { validarFonte, type ValorFonte } from './validacao';
 
 export const AMOSTRA_FONTE = 'Água, café e pão de queijo — R$ 12,50';
+export const FORMATOS_FONTE = '.woff2,.woff,.ttf,.otf';
 
-interface ImmutableLike {
-  get: (chave: string, padrao?: unknown) => unknown;
-  getIn?: (caminho: string[]) => unknown;
+function formatarMB(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
 
-interface PropsFonte extends PropsWidget {
-  onOpenMediaLibrary?: (opcoes: Record<string, unknown>) => void;
-  onRemoveInsertedMedia?: (controlID: string) => void;
-  mediaPaths?: ImmutableLike;
-  getAsset?: (caminho: string) => { fileObj?: File } | null | undefined;
+/** Caminho gravado no conteúdo: `/uploads/...` vira `uploads/...` (o blob temporário fica). */
+function caminhoGravado(valor: string): string {
+  return valor.startsWith(`/${PREFIXO_UPLOADS}`) ? valor.slice(1) : valor;
+}
+
+/**
+ * Confere o arquivo escolhido: formato pelo nome (do arquivo enviado ou do caminho) e tamanho.
+ * Retorna a mensagem de erro em português ou `null`.
+ */
+export function conferirArquivoFonte(escolhido: ArquivoEscolhido): string | null {
+  const nome = escolhido.file instanceof File ? escolhido.file.name : escolhido.value;
+  if (!PADROES.fonte.test(nome)) return MENSAGENS.fonte;
+  const tamanho = escolhido.file?.size;
+  if (tamanho !== undefined && tamanho > LIMITES.fonteBytes) {
+    return `O arquivo tem ${formatarMB(tamanho)}; o limite é 2 MB. Use a versão WOFF2, que é menor.`;
+  }
+  return null;
+}
+
+interface EstadoFonte {
+  erroEnvio?: string;
+  /** Tamanho do arquivo enviado nesta sessão (antes de publicar). */
+  tamanho?: number;
+  /** Blob do arquivo enviado, para a amostra aparecer na fonte antes de publicar. */
+  urlAmostra?: string;
 }
 
 let contador = 0;
 
-export class FontControl extends Component<PropsFonte> {
+export class FontControl extends Component<PropsWidget, EstadoFonte> {
   private readonly controlID = `fonte-${++contador}`;
+  state: EstadoFonte = {};
 
   componentDidMount() {
     // Carrega as 8 fontes padrão no painel para a amostra aparecer na fonte certa.
     FONTE_PADRAO_IDS.forEach((id) => void carregarFontePadrao(id));
   }
 
-  componentDidUpdate() {
-    // A biblioteca de mídia devolve o caminho escolhido em mediaPaths[controlID].
-    const caminho = this.props.mediaPaths?.get(this.controlID);
-    if (typeof caminho === 'string' && caminho !== this.valor().arquivo) {
-      this.alterar({ arquivo: caminho });
-      this.props.onRemoveInsertedMedia?.(this.controlID);
-    }
+  componentWillUnmount() {
+    if (this.state.urlAmostra) URL.revokeObjectURL(this.state.urlAmostra);
   }
 
   private valor(): ValorFonte {
     return paraObjeto<ValorFonte>(this.props.value);
   }
 
-  private tamanhoDoArquivo(): number | undefined {
-    const { arquivo } = this.valor();
-    if (!arquivo || !this.props.getAsset) return undefined;
-    try {
-      return this.props.getAsset(arquivo)?.fileObj?.size;
-    } catch {
-      return undefined;
-    }
-  }
-
-  /** Chamado pelo Decap ao salvar. */
+  /** Chamado pelo painel ao salvar. */
   isValid = () => {
-    const erro = validarFonte(this.valor(), this.tamanhoDoArquivo());
-    return erro ? erroDecap(erro) : true;
+    const erro = validarFonte(this.valor(), this.state.tamanho);
+    return erro ? erroCms(erro) : true;
   };
 
   private alterar(parcial: Partial<ValorFonte>) {
@@ -76,18 +86,31 @@ export class FontControl extends Component<PropsFonte> {
     this.props.onChange(limpo);
   }
 
-  private abrirBiblioteca = () => {
-    const configCampo = this.props.field?.getIn?.(['media_library', 'config']);
-    this.props.onOpenMediaLibrary?.({
-      controlID: this.controlID,
-      forImage: false,
-      privateUpload: false,
-      value: this.valor().arquivo,
-      allowMultiple: false,
-      config: configCampo,
-      field: this.props.field,
+  private enviar = async () => {
+    const resposta = await this.props.pickFile?.({
+      kind: 'file',
+      accept: FORMATOS_FONTE,
+      allowURL: false,
     });
+    const escolhido = Array.isArray(resposta) ? resposta[0] : resposta;
+    if (!escolhido) return;
+    const erro = conferirArquivoFonte(escolhido);
+    if (erro) {
+      this.setState({ erroEnvio: erro });
+      return;
+    }
+    if (this.state.urlAmostra) URL.revokeObjectURL(this.state.urlAmostra);
+    const urlAmostra = escolhido.file ? URL.createObjectURL(escolhido.file) : undefined;
+    this.setState({ erroEnvio: undefined, tamanho: escolhido.file?.size, urlAmostra });
+    this.alterar({ origem: 'propria', arquivo: caminhoGravado(escolhido.value) });
   };
+
+  /** Amostra na fonte própria: registra a fonte no painel com o arquivo enviado ou publicado. */
+  private familiaAmostra(valor: ValorFonte): string | undefined {
+    const nome = valor.nome?.trim();
+    if (!nome || !valor.arquivo) return undefined;
+    return registrarFontePropria({ nome, arquivo: valor.arquivo }, document, this.state.urlAmostra);
+  }
 
   render() {
     const valor = this.valor();
@@ -162,11 +185,30 @@ export class FontControl extends Component<PropsFonte> {
             </label>
             <div style={estilos.linha}>
               <span style={estilos.rotulo}>Arquivo</span>
-              <code style={{ fontSize: 13 }}>{valor.arquivo || 'nenhum arquivo enviado'}</code>
-              <button type="button" onClick={this.abrirBiblioteca} style={estilos.input}>
-                {valor.arquivo ? 'Trocar arquivo' : 'Enviar arquivo'}
+              <code style={{ fontSize: 13 }}>
+                {!valor.arquivo
+                  ? 'nenhum arquivo enviado'
+                  : valor.arquivo.startsWith('blob:')
+                    ? 'arquivo novo (vai junto ao salvar)'
+                    : valor.arquivo}
+              </code>
+              <button type="button" onClick={() => void this.enviar()} style={estilos.input}>
+                {valor.arquivo ? 'Trocar arquivo da fonte' : 'Enviar arquivo da fonte'}
               </button>
             </div>
+            {this.state.erroEnvio && (
+              <p role="alert" style={{ ...estilos.dica, color: '#a3271f', fontWeight: 600 }}>
+                {this.state.erroEnvio}
+              </p>
+            )}
+            {this.familiaAmostra(valor) && (
+              <p
+                data-amostra-propria=""
+                style={{ fontFamily: this.familiaAmostra(valor), fontSize: 18, margin: 0 }}
+              >
+                {AMOSTRA_FONTE}
+              </p>
+            )}
             <p style={estilos.dica}>
               WOFF2, WOFF, TTF ou OTF, até 2 MB. Confira na pré-visualização se acentos (á, ç, ã, ê)
               aparecem corretamente antes de publicar. Se a fonte não carregar no celular do

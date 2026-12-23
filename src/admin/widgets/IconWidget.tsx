@@ -1,7 +1,7 @@
 /** Seletor visual de ícone de categoria (grade com os ícones do registro). */
 import { Component, type KeyboardEvent } from 'react';
 import { ICONE_IDS, ICONE_PADRAO, ICONES, type IconeId } from '../../icons/registry';
-import { erroDecap, estilos, type PropsWidget } from './comum';
+import { erroCms, estilos, type PropsWidget } from './comum';
 
 export class IconControl extends Component<PropsWidget> {
   private atual(): IconeId {
@@ -12,7 +12,7 @@ export class IconControl extends Component<PropsWidget> {
   isValid = () =>
     ICONE_IDS.includes(this.props.value as IconeId) || this.props.value === undefined
       ? true
-      : erroDecap('Escolha um ícone da lista.');
+      : erroCms('Escolha um ícone da lista.');
 
   private aoTeclar = (e: KeyboardEvent<HTMLDivElement>) => {
     const deslocamento = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];

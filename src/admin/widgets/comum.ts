@@ -1,7 +1,10 @@
-/** Utilitários compartilhados pelos widgets customizados do Decap. */
+/**
+ * Utilitários compartilhados pelos campos próprios do painel (Sveltia CMS desde a feature 007).
+ * Os campos são componentes do nosso React, montados como "ilhas" (`src/admin/ilha.ts`).
+ */
 import type { CSSProperties } from 'react';
 
-/** O Decap entrega valores de objeto como Immutable Map; após onChange, como objeto comum. */
+/** O painel pode entregar valores de objeto como Immutable Map; após onChange, objeto comum. */
 export function paraObjeto<T extends object>(valor: unknown): Partial<T> {
   if (valor && typeof (valor as { toJS?: unknown }).toJS === 'function') {
     return (valor as { toJS: () => Partial<T> }).toJS();
@@ -9,9 +12,21 @@ export function paraObjeto<T extends object>(valor: unknown): Partial<T> {
   return valor && typeof valor === 'object' ? (valor as Partial<T>) : {};
 }
 
-/** Resposta de erro no formato que o Decap exibe sob o campo. */
-export function erroDecap(mensagem: string) {
+/** Resposta de erro no formato que o painel exibe sob o campo (`isValid`). */
+export function erroCms(mensagem: string) {
   return { error: { type: 'CUSTOM', message: mensagem } };
+}
+
+/** Arquivo escolhido pelo `pickFile` do Sveltia. */
+export interface ArquivoEscolhido {
+  /** Valor a gravar: caminho público, ou blob temporário trocado pelo caminho ao salvar. */
+  value: string;
+  file?: Blob;
+}
+
+/** Leitura do rascunho (Immutable Map do Sveltia). */
+export interface Rascunho {
+  getIn?: (caminho: string[]) => unknown;
 }
 
 export interface PropsWidget<V = unknown> {
@@ -23,21 +38,25 @@ export interface PropsWidget<V = unknown> {
     get: (chave: string, padrao?: unknown) => unknown;
     getIn?: (caminho: string[]) => unknown;
   };
-  setActiveStyle?: () => void;
-  setInactiveStyle?: () => void;
   /**
-   * Rascunho atual (Immutable Map), lido direto do store do Decap. Diferente da prop `entry`,
-   * que está depreciada e pode estar desatualizada.
+   * Rascunho aberto (Immutable Map). O Sveltia atualiza a prop a cada mudança em qualquer campo,
+   * então listas cadastradas mais acima (selos, seções, avisos) aparecem sem salvar.
    */
-  getEntry?: () => unknown;
+  entry?: Rascunho;
   /** Arquivo de mídia (upload ainda não publicado vira blob). */
   getAsset?: (caminho: string) => unknown;
+  /** Abre a escolha de arquivo do painel (envio ou arquivo já existente). */
+  pickFile?: (opcoes?: {
+    kind?: 'file' | 'image';
+    accept?: string;
+    multiple?: boolean;
+    allowURL?: boolean;
+  }) => Promise<ArquivoEscolhido | ArquivoEscolhido[] | null>;
 }
 
-/** Lê um caminho do rascunho (`getEntry()`) como objeto/array comum. */
-export function lerDoRascunho(getEntry: PropsWidget['getEntry'], caminho: string[]): unknown {
-  const entrada = getEntry?.() as { getIn?: (c: string[]) => unknown } | undefined;
-  const valor = entrada?.getIn?.(caminho);
+/** Lê um caminho do rascunho (prop `entry`) como objeto/array comum. */
+export function lerDoRascunho(entry: Rascunho | undefined, caminho: string[]): unknown {
+  const valor = entry?.getIn?.(caminho);
   if (valor && typeof (valor as { toJS?: unknown }).toJS === 'function') {
     return (valor as { toJS: () => unknown }).toJS();
   }

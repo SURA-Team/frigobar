@@ -1,8 +1,7 @@
-import type { PreviewTemplateComponentProps } from 'decap-cms-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../../App';
 import { conteudoPublicado } from '../../content/load';
-import type { Conteudo } from '../../content/schema';
+import { PREFIXO_UPLOADS, type Conteudo } from '../../content/schema';
 import { manifestoImagens } from '../../images/manifest';
 import { aplicarTema } from '../../theme/tokens';
 import { aplicarFontesNoPreview } from './fontesPreview';
@@ -14,14 +13,32 @@ import {
   mesclarConteudo,
 } from './mesclarConteudo';
 
-type Props = Pick<PreviewTemplateComponentProps, 'entry' | 'getAsset' | 'document'>;
+/** Rascunho aberto no painel (Immutable Map do Sveltia). */
+interface EntradaPainel {
+  get(chave: string): unknown;
+}
+
+/**
+ * Props da pré-visualização do Sveltia que a página usa. O componente roda no nosso React,
+ * montado como ilha (`comoIlhaPreview`) dentro do iframe; `document` é o do iframe.
+ */
+export interface PropsPreview {
+  entry: EntradaPainel;
+  getAsset: (caminho: string) => { url?: string; toString(): string } | null | undefined;
+  document?: Document;
+}
+
+/** Sufixo que conserva a extensão de um SVG enviado e ainda não salvo (blob não tem extensão). */
+export const MARCA_SVG = '#.svg';
 
 /** URL para exibir um arquivo do conteúdo no preview (blob se o upload ainda não foi publicado). */
-function criarResolvedor(getAsset: Props['getAsset']) {
+function criarResolvedor(getAsset: PropsPreview['getAsset']) {
   return (caminho: string): string | undefined => {
+    // Arquivo recém-enviado: o Sveltia guarda no rascunho o próprio endereço temporário.
+    if (caminho.startsWith('blob:')) return caminho;
     if (manifestoImagens[caminho]) return undefined; // Picture usa as variantes otimizadas
     try {
-      const asset = getAsset(caminho) as unknown as { url?: string; toString(): string } | null;
+      const asset = getAsset(caminho);
       const url = asset?.url ?? asset?.toString();
       return url && url !== '[object Object]' ? url : undefined;
     } catch {
@@ -30,8 +47,17 @@ function criarResolvedor(getAsset: Props['getAsset']) {
   };
 }
 
+/** O Sveltia grava `/uploads/...`; a página (e o manifesto de imagens) usam `uploads/...`. */
+function semBarraInicial(caminho: string): string {
+  return caminho.startsWith(`/${PREFIXO_UPLOADS}`) ? caminho.slice(1) : caminho;
+}
+
 function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | undefined): Conteudo {
-  const trocar = (c?: string) => (c ? (resolver(c) ?? c) : c);
+  const trocar = (c?: string) => {
+    if (!c) return c;
+    const caminho = semBarraInicial(c);
+    return resolver(caminho) ?? caminho;
+  };
   return {
     ...conteudo,
     site: {
@@ -47,11 +73,19 @@ function trocarMidias(conteudo: Conteudo, resolver: (c: string) => string | unde
       categorias: conteudo.catalogo.categorias.map((categoria) => ({
         ...categoria,
         // Ícone próprio recém-enviado (feature 007) aparece via blob, como as fotos.
-        iconeArquivo: trocar(categoria.iconeArquivo),
+        // O `#.svg` guarda o tipo, que a página lê pela extensão do caminho.
+        iconeArquivo:
+          categoria.iconeArquivo && /\.svg$/i.test(categoria.iconeArquivo)
+            ? marcarSvg(trocar(categoria.iconeArquivo)!)
+            : trocar(categoria.iconeArquivo),
         itens: categoria.itens.map((item) => ({ ...item, foto: trocar(item.foto) })),
       })),
     },
   };
+}
+
+function marcarSvg(url: string): string {
+  return url.startsWith('blob:') && !url.endsWith(MARCA_SVG) ? url + MARCA_SVG : url;
 }
 
 /** Largura em que o modo "Computador" renderiza a página antes de reduzi-la para caber. */
@@ -83,13 +117,13 @@ function useEscalaComputador(ativo: boolean) {
  * Pré-visualização do CMS: renderiza a página do hóspede com os mesmos componentes (FR-020),
  * numa moldura de celular ou de computador, e avisa o que impediria a publicação (research R4).
  */
-export function PagePreview({ entry, getAsset, document: docPreview }: Props) {
-  const slug = String(entry.get('slug') ?? 'catalogo');
+export function PagePreview({ entry, getAsset, document: docPreview }: PropsPreview) {
+  // Arquivo da coleção: o slug da entrada é o nome do arquivo; a coleção tem o mesmo nome.
+  const slug = String(entry.get('slug') || entry.get('collection') || 'catalogo');
   const arquivo = ARQUIVO_DA_ENTRADA[slug] ?? 'catalogo';
-  const dadosImmutable = entry.get('data');
+  const dadosImmutable = entry.get('data') as { toJS?: () => unknown } | undefined;
   const dados = useMemo<unknown>(
-    () =>
-      dadosImmutable && typeof dadosImmutable.toJS === 'function' ? dadosImmutable.toJS() : {},
+    () => (typeof dadosImmutable?.toJS === 'function' ? dadosImmutable.toJS() : {}),
     [dadosImmutable],
   );
 

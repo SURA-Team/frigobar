@@ -5,7 +5,7 @@
  */
 import { Component } from 'react';
 import { MENSAGENS, PADROES } from '../../content/schema';
-import { erroDecap, estilos, type PropsWidget } from './comum';
+import { erroCms, estilos, type PropsWidget } from './comum';
 
 const ALFABETO = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -34,7 +34,7 @@ export class IdentificadorControl extends Component<PropsWidget> {
   isValid = () => {
     const valor = this.props.value;
     if (typeof valor !== 'string' || valor === '') return true; // será gerado em seguida
-    return PADROES.idSelo.test(valor) ? true : erroDecap(MENSAGENS.idSelo);
+    return PADROES.idSelo.test(valor) ? true : erroCms(MENSAGENS.idSelo);
   };
 
   render() {

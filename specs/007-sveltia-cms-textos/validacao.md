@@ -1,0 +1,81 @@
+# Validação — Feature 007: Sveltia CMS e textos editáveis
+
+**Branch**: `007-sveltia-cms-textos`
+
+## Base e US1 (painel no Sveltia) — 2026-12-23
+
+### Verificações automáticas
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run typecheck` | ✅ |
+| `npm run lint` (ESLint + Prettier) | ✅ |
+| `npm test` (Vitest, a partir de `C:\`) | ✅ 24 arquivos, 346 testes |
+| `npm run build` (conteúdo real) | ✅ conclui; aviso de contraste da MIX 24 (4,45:1), como antes |
+| `npm run size` | ✅ 91,1 KB gzip (era 90,4 KB na 006; limite 100 KB) |
+| `npm run test:e2e` (360 px e 1280 px, com axe) | ✅ 55 testes |
+| Equivalência da página (SC-004) | ✅ página e detalhes iguais aos de antes da migração (fixtures e `content/` real) |
+
+`dist/assets` passa a ter ~30 MB: são trechos que o Sveltia só carrega quando precisa (realce de
+código, mapas, idiomas). Não entram na página pública e cabem com folga no GitHub Pages.
+
+### Painel compilado, aberto no Chromium (Playwright)
+
+Edição local simulada: a pasta do projeto foi copiada para o armazenamento privado do navegador
+(OPFS) e o `showDirectoryPicker` devolve essa pasta. O resto é o painel de verdade (`npm run
+build` + `vite preview`).
+
+| Cenário | Resultado |
+| --- | --- |
+| C1 — abrir o painel | ✅ Em português, com "Frigobar · {nome do hotel}" e o ícone da página na entrada e no topo, sem erro no console. As 3 coleções aparecem, e a do catálogo diz onde ficam os textos das faixas. O botão "Gerar QR code" aparece nas listas e some no editor de um arquivo, onde cobria o rodapé do formulário |
+| C2 — abrir cada coleção | ✅ Pré-visualização com os componentes da página (faixa da MIX 24, pílula "No seu quarto" vinda de `textosSecoes`); identificador, paleta, fonte e selo funcionam. Renomear o selo no rascunho atualiza na hora a escolha de selo, sem salvar e sem a verificação a cada 700 ms que o Decap exigia |
+| C3 — aviso de contraste | ✅ Bloco amarelo da MIX 24 (4,45:1) na pré-visualização; salvar permitido |
+| C12 — fonte própria | ✅ "Fonte própria" → enviar `.woff2` pelo diálogo do painel → amostra no campo e pré-visualização na fonte; salvar grava o arquivo em `public/uploads/` e o `theme.json` com `origem: propria` |
+| C15 — painel a 360 px | ✅ Sem rolagem horizontal; editar o nome da seção e salvar grava o arquivo |
+| C16 — navegador sem edição local | ✅ Simulado no Chromium sem `showDirectoryPicker`: o próprio Sveltia desativa "Trabalhar com Repositório Local" e avisa "Use o Chrome ou o Edge" (o aviso próprio que estava previsto ficou redundante e foi retirado) |
+
+### Achados e correções durante o teste
+
+- **Logotipo invisível no login**: o logotipo do hotel é branco (feito para o cabeçalho escuro) e
+  sumia no fundo claro. O painel usa o **ícone da página** (quadrado, feito para fundo claro e
+  escuro) e só sem ele o logotipo.
+- **Fonte enviada não salvava** ("Envie o arquivo da fonte."): quando o `onChange` vem de uma
+  promessa (o `pickFile`), o Sveltia valida antes de devolver o valor novo ao campo, e a
+  validação via o valor anterior. A ilha agora guarda o último valor enviado e renderiza a raiz
+  interna com ele antes do `isValid` (teste em `ilha.test.tsx`).
+- **Arquivo recém-enviado como `blob:`**: até salvar, o Sveltia guarda no rascunho o endereço
+  temporário do arquivo. A pré-visualização mostra esse endereço e não o trata como erro de
+  "pasta uploads/".
+- **Bancos de fotos** (Pexels, Unsplash…) desligados no diálogo de arquivos
+  (`media_libraries: { stock_assets: false }`).
+- "Apresentação" e "Texto sobre a cor" passaram a obrigatórios no painel (tinham a opção
+  "(Nenhum)", embora tenham valor padrão).
+
+### Gate R0, itens conferidos localmente
+
+- **R0.5 — campos não declarados**: ✅ salvar o catálogo **preserva** `avisos` e o `aviso` das
+  seções, que ainda não têm campo no painel. O arquivo salvo passa no `validate-content`. A
+  diferença no Git é grande na primeira gravação, sem efeito na página: o painel reordena chaves
+  e grava opcionais vazios (`logo: ""`, `cor: ""`).
+- **R0.4 — caminho dos arquivos**: ⚠ diferente do previsto. O Sveltia grava `/uploads/...`, com
+  barra (a documentação dele diz que sempre acrescenta a barra ao `public_folder`). O schema já
+  normaliza para `uploads/...` (base da 007), e a pré-visualização passou a normalizar também.
+  Nada a fazer no conteúdo.
+- R0.1, R0.2, R0.3 e R0.6 (rascunho como PR, CI pelo caminho rápido, publicar por auto-merge,
+  conta sem acesso) dependem de login real: **pendentes (T022)**.
+
+### Dependências
+
+`npm audit` depois da troca: as correções compatíveis foram aplicadas (`cross-spawn` e
+`minimatch`, ferramentas de desenvolvimento). Restam 5 alertas (2 altos, 3 moderados), todos na
+cadeia `svgo` → `css-select` → `css-what`/`domutils` dentro do `@sveltia/cms`. O `svgo` roda no
+navegador de quem edita, ao otimizar um SVG enviado, e o pior caso é um SVG malicioso travar a aba
+de quem o enviou. Nada disso entra na página pública. A correção sugerida pelo `npm audit` volta
+o Sveltia para a 0.x: não aplicar; acompanhar as versões novas do `@sveltia/cms`.
+
+## Pendências manuais
+
+- **T022 — Gate R0 com login real** (precisa de quem administra o repositório): seguir a seção
+  "Gate R0" do `quickstart.md` e registrar aqui.
+- Antes do merge: ligar *Allow auto-merge* e publicar ou descartar os rascunhos antigos do Decap
+  (`docs/configuracao-cms.md`, "Migração do Decap para o Sveltia").

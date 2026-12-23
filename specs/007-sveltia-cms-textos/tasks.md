@@ -75,20 +75,20 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
 **Objetivo**: o Sveltia no lugar do Decap, com paridade total.
 **Teste independente**: quickstart, cenários C1, C2, C3 e C15, mais o gate R0.
 
-- [ ] T012 [US1] Criar `src/admin/ilha.ts` conforme `contracts/painel.md`:
+- [X] T012 [US1] Criar `src/admin/ilha.ts` conforme `contracts/painel.md`:
   - **`comoIlha(Controle)`**: componente de classe sem hooks. Cria o contêiner com `CMS.React.createElement('div', { ref })`. Monta `createRoot` do nosso `react-dom` no `componentDidMount`, renderiza de novo no `componentDidUpdate` e desmonta no `componentWillUnmount`. O `isValid()` repassa ao controle interno, por ref.
   - **`comoIlhaPreview(Componente)`**: faz o mesmo dentro do `document` do iframe, recebido por props.
-- [ ] T013 [US1] Em `src/admin/widgets/comum.ts`:
+- [X] T013 [US1] Em `src/admin/widgets/comum.ts`:
   - `PropsWidget` passa a seguir a interface do contrato (`value`, `onChange`, `field`, `forID`, `entry`, `getAsset`, `pickFile`);
   - `lerDoRascunho` lê `props.entry?.getIn(['data', ...])`;
   - `erroDecap` vira `erroCms`, com a mesma saída `{ error: { message } }`.
-- [ ] T014 [P] [US1] Adaptar os widgets ao `entry` e retirar o uso de `getEntry`:
+- [X] T014 [P] [US1] Adaptar os widgets ao `entry` e retirar o uso de `getEntry`:
   - `src/admin/widgets/SeloWidget.tsx`;
   - `src/admin/widgets/IdentificadorWidget.tsx`;
   - `src/admin/widgets/PaletteWidget.tsx`;
   - `src/admin/widgets/IconWidget.tsx`.
   - Em `src/admin/widgets/FontWidget.tsx`, retirar `mediaPaths`, `onOpenMediaLibrary` e `onRemoveInsertedMedia`. A fonte da lista continua funcionando. O envio vem na T039.
-- [ ] T015 [US1] Em `src/admin/config.ts`, trocar os tipos do `decap-cms-core` por tipos locais (`src/admin/tipos-cms.ts`, novo). Mudanças:
+- [X] T015 [US1] Em `src/admin/config.ts`, trocar os tipos do `decap-cms-core` por tipos locais (`src/admin/tipos-cms.ts`, novo). Mudanças:
   - `load_config_file: false`;
   - remover `locale` e `local_backend`;
   - adicionar `logo: { src, show_in_header: true }` e `app_title: 'Frigobar · <nomeHotel>'` (parâmetro `identidade`, vindo de `conteudoPublicado`);
@@ -96,9 +96,9 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - retirar de `campoSecoes()` os campos `titulo`, `descricao` e `destaque` (agora no schema) e o campo `aviso` (volta como widget na T036);
   - colocar na descrição de cada coleção onde ficam os textos.
   - **Campos não declarados (C1)**: o `aviso` da seção e a lista `avisos` só ganham campo na T036. Até lá, o painel **não** pode salvar o catálogo fora do teste local, sob risco de o Sveltia apagar campos que não conhece. Por isso o painel só vai ao ar com a US3 pronta (ver Estratégia).
-- [ ] T016 [US1] Em `src/admin/preview/PagePreview.tsx`, trocar os tipos do Decap pelas props do Sveltia (`entry`, `getAsset`, `document`). `trocarMidias` passa a incluir `iconeArquivo`. A pré-visualização é registrada via `comoIlhaPreview`. As fontes da lista e a própria são aplicadas no `document` recebido (`src/admin/preview/fontesPreview.ts`).
-- [ ] T017 [US1] Em `src/admin/preview/mesclarConteudo.ts`, aplicar `aplicarTextosSecoes` depois de mesclar e aceitar o schema novo (base). `errosDoRascunho` e `avisosDoRascunho` continuam iguais.
-- [ ] T018 [US1] Reescrever `src/admin/cms.tsx`:
+- [X] T016 [US1] Em `src/admin/preview/PagePreview.tsx`, trocar os tipos do Decap pelas props do Sveltia (`entry`, `getAsset`, `document`). `trocarMidias` passa a incluir `iconeArquivo`. A pré-visualização é registrada via `comoIlhaPreview`. As fontes da lista e a própria são aplicadas no `document` recebido (`src/admin/preview/fontesPreview.ts`).
+- [X] T017 [US1] Em `src/admin/preview/mesclarConteudo.ts`, aplicar `aplicarTextosSecoes` depois de mesclar e aceitar o schema novo (base). `errosDoRascunho` e `avisosDoRascunho` continuam iguais.
+- [X] T018 [US1] Reescrever `src/admin/cms.tsx`:
   - `import CMS from '@sveltia/cms'`;
   - `registerPreviewStyle(css, { raw: true })` para `global.css` e `preview.css`;
   - `registerWidget(nome, comoIlha(Controle))` para os 6 campos;
@@ -107,13 +107,13 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - remover o `registerLocale` e o `decap-cms-locales`;
   - manter o aviso de login não configurado;
   - em `localhost`, sem `window.showDirectoryPicker` (Firefox, Safari), mostrar no `body` o aviso "A edição local funciona no Chrome, Edge ou Brave." (quickstart, C16).
-- [ ] T019 [P] [US1] Testes:
+- [X] T019 [P] [US1] Testes:
   - `tests/unit/admin/ilha.test.tsx` (novo): monta, atualiza props, repassa `isValid`, desmonta, monta num documento diferente.
   - Atualizar `tests/unit/admin/{SeloWidget,IdentificadorWidget,PaletteWidget,FontWidget}.test.tsx` para a prop `entry`.
   - `tests/unit/admin/config.test.ts`: `load_config_file: false`, `logo`, `app_title`, sem `locale`, `publish_mode` conforme a constante, seções sem campos de faixa.
   - `tests/unit/admin/PagePreview.test.tsx` e `mesclarConteudo.test.ts`.
-- [ ] T020 [US1] Teste em navegador: `npm run cms:local` → `http://localhost:5173/admin/` → "Trabalhar com repositório local". Conferir os cenários C1, C2, C3, C15 e C16 do quickstart e corrigir o que falhar. Conferir também, numa cópia de trabalho, se salvar o catálogo preserva campos não declarados na configuração, e registrar em `validacao.md`.
-- [ ] T021 [US1] Remover o Decap do `package.json`:
+- [X] T020 [US1] Teste em navegador: `npm run cms:local` → `http://localhost:5173/admin/` → "Trabalhar com repositório local". Conferir os cenários C1, C2, C3, C15 e C16 do quickstart e corrigir o que falhar. Conferir também, numa cópia de trabalho, se salvar o catálogo preserva campos não declarados na configuração, e registrar em `validacao.md`.
+- [X] T021 [US1] Remover o Decap do `package.json`:
   - dependências `decap-cms-app`, `decap-cms-locales`, `decap-server` e `concurrently`;
   - `cms:local` passa a ser `"vite"`;
   - retirar `VITE_CMS_PORTA_LOCAL` dos tipos de ambiente (`src/vite-env.d.ts`);
@@ -124,12 +124,24 @@ componentes que mostram conteúdo dinâmico. TDD estrito não é exigido.
   - Registrar o resultado em `specs/007-sveltia-cms-textos/validacao.md`.
   - Inclui os passos 6 (campos não declarados) e 7 (conta sem acesso não salva) do gate.
   - **Se falhar**: `PUBLICAR_COM_RASCUNHO = false` em `src/admin/config.ts`, e a descrição das coleções passa a dizer "Salvar publica na hora" (exceção da FR-004). Pedir ao responsável pelo repositório a liberação ("bypass") da regra da `main` só para as contas de quem edita pelo painel; registrar a decisão em `validacao.md` e o passo a passo em `docs/configuracao-cms.md`. Sem a liberação, o salvar direto é recusado.
-- [ ] T023 [US1] Atualizar `docs/configuracao-cms.md`:
+- [X] T023 [US1] Atualizar `docs/configuracao-cms.md`:
   - ligar *Allow auto-merge*;
   - edição local pelo Sveltia (Chrome/Edge/Brave), sem `PORT` nem `VITE_CMS_PORTA_LOCAL`;
   - passo 0: publicar ou descartar os rascunhos antigos antes do merge;
   - rótulos `sveltia-cms/*` nos PRs;
   - idioma: o painel segue o idioma do navegador e pode ser trocado nas configurações do painel (FR-005).
+
+**Notas da implementação (US1, e US4 junto)**:
+
+- `ilha.ts` exporta `criarIlhas(CMS.React)` (o React do CMS entra por parâmetro, para os testes usarem o nosso). No painel real a raiz interna é renderizada na hora (`flushSync`), e a ilha guarda o último valor enviado pelo `onChange`: o Sveltia valida antes de devolver o valor novo quando a mudança vem de uma promessa (`pickFile`), e sem isso a fonte enviada não salvava.
+- T017 já estava feita na base (`App` e pré-visualização usam `aplicarTextosSecoes`). Aqui, `errosDoRascunho` passou a ignorar arquivos `blob:` (recém-enviados, ainda não salvos).
+- O Sveltia grava `/uploads/...` (com barra): o schema e a pré-visualização normalizam.
+- T018: o aviso de navegador sem edição local não foi criado. O próprio Sveltia desativa o botão e avisa ("Use o Chrome ou o Edge"); o nosso ficava escondido atrás do painel.
+- Logotipo do painel: o ícone da página (quadrado, para fundo claro e escuro) vem antes do logotipo, que é branco e sumia no login.
+- `media_libraries: { stock_assets: false }` tira os bancos de fotos do diálogo de arquivos; "Apresentação" e "Texto sobre a cor" ficaram obrigatórios no painel (tinham "(Nenhum)").
+- O botão "Gerar QR code" some no editor de um arquivo (atributo `data-editando` no `body`).
+- T039 a T041 (US4) saíram junto com a T014, porque reescreviam o mesmo campo. A fonte enviada aparece na amostra e na pré-visualização pelo `blob:` e é gravada em `public/uploads/` ao salvar (conferido no navegador).
+- Resultados e pendências: `validacao.md`.
 
 **Checkpoint**: o painel novo edita tudo o que o antigo editava. Exceções: os textos das faixas ficam sem lugar até a US2, e o aviso da seção, até a US3. Por isso, a entrega mínima publicável é a US1 com a US2 e a US3.
 
@@ -204,11 +216,11 @@ título opcional.
 **Objetivo**: enviar WOFF2, WOFF, TTF ou OTF de até 2 MB e ver a fonte aplicada.
 **Teste independente**: quickstart, cenários C12 e C13.
 
-- [ ] T039 [US4] Em `src/admin/widgets/FontWidget.tsx`, o botão "Enviar arquivo da fonte" chama `pickFile({ kind: 'file', accept: '.woff2,.woff,.ttf,.otf' })` e grava `value` (normalizado para `uploads/...`) em `arquivo`.
+- [X] T039 [US4] Em `src/admin/widgets/FontWidget.tsx`, o botão "Enviar arquivo da fonte" chama `pickFile({ kind: 'file', accept: '.woff2,.woff,.ttf,.otf' })` e grava `value` (normalizado para `uploads/...`) em `arquivo`.
   - **Validação**: extensão por `PADROES.fonte` e tamanho por `file.size <= LIMITES.fonteBytes` (2 MB). A mensagem sai em português e mostra o tamanho.
   - **Amostra**: usa a fonte enviada (blob via `getAsset` ou `URL.createObjectURL(file)`).
-- [ ] T040 [US4] Em `src/admin/preview/fontesPreview.ts`, registrar a fonte própria no `document` do iframe com `registrarFontePropria(fonte, documento, urlDoBlob)`, enquanto o arquivo ainda não foi publicado.
-- [ ] T041 [P] [US4] Testes:
+- [X] T040 [US4] Em `src/admin/preview/fontesPreview.ts`, registrar a fonte própria no `document` do iframe com `registrarFontePropria(fonte, documento, urlDoBlob)`, enquanto o arquivo ainda não foi publicado.
+- [X] T041 [P] [US4] Testes:
   - `tests/unit/admin/FontWidget.test.tsx`: `pickFile` simulado; extensão inválida; arquivo maior que 2 MB; troca de origem limpa os campos.
   - `tests/unit/fonts.test.ts`: `@font-face` com base path e `font-display: swap`.
 

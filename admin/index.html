@@ -30,6 +30,10 @@
         text-decoration: none;
         box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
       }
+      /* Dentro do editor de um arquivo o botão cobriria o rodapé do formulário. */
+      [data-editando] .atalho-qr {
+        display: none;
+      }
       .atalho-qr:focus-visible {
         outline: 3px solid #c8a96a;
         outline-offset: 2px;
