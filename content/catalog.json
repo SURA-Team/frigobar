@@ -97,10 +97,10 @@
           "visivel": true
         },
         {
-          "nome": "Cerveja",
-          "descricao": "Em caso de falta, confira na MIX 24.",
+          "nome": "Cervejas Tradicionais",
+          "descricao": "Amstel, Brahma, Budweiser, Devassa, Original e Skol\nEm caso de falta, confira na MIX 24.",
           "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
-          "preco": null,
+          "preco": 9.9,
           "foto": "uploads/cervejas.png",
           "etiquetas": [
             "alcoolico",
@@ -111,15 +111,37 @@
           "visivel": true
         },
         {
-          "nome": "Cervejas Tradicionais",
-          "descricao": "Em caso de falta, confira na MIX 24.",
+          "nome": "Cervejas Premium",
+          "descricao": "Brahma duplo malte, Eisebahn, Heineken, Spaten e Stella Artois.\nEm caso de falta, confira na MIX 24.",
           "disponibilidade": "Apenas em algumas unidades",
-          "preco": null,
-          "foto": "",
+          "preco": 14.9,
+          "foto": "/uploads/cervejas.png",
           "etiquetas": [
             "alcoolico",
             "algumas-unidades"
           ],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Água mineral sem gás 500 ml",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "",
+          "preco": 6.9,
+          "foto": "/uploads/agua-sem-gas-500ml.png",
+          "etiquetas": [],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Água mineral com gás 500 ml",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "",
+          "preco": 6.9,
+          "foto": "/uploads/agua-com-gas-500ml.png",
+          "etiquetas": [],
           "selo": "",
           "aviso": "",
           "visivel": true
