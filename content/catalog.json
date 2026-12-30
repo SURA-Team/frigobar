@@ -4,6 +4,11 @@
       "id": "frigobar",
       "nome": "Frigobar",
       "apresentacao": "lista",
+      "logo": "",
+      "cor": "",
+      "corApoio": "",
+      "textoSobreCor": "auto",
+      "selo": "",
       "aviso": {
         "padrao": "recepcao"
       }
@@ -16,10 +21,10 @@
       "cor": "#E82429",
       "corApoio": "#F37B20",
       "textoSobreCor": "branco",
+      "selo": "wu7lucaf",
       "aviso": {
         "padrao": "autoatendimento"
-      },
-      "selo": "wu7lucaf"
+      }
     }
   ],
   "selos": [
@@ -33,409 +38,587 @@
     {
       "id": "recepcao",
       "nome": "Pago na recepção",
+      "titulo": "",
       "texto": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out."
     },
     {
       "id": "autoatendimento",
       "nome": "Autoatendimento",
+      "titulo": "",
       "texto": "Os produtos MIX 24 são comercializados no formato de autoatendimento, com pagamento antecipado, realizado antes da retirada dos produtos."
     }
   ],
   "categorias": [
     {
-      "icone": "glass-water",
-      "visivel": true,
       "nome": "Frigobar",
+      "nomeCurto": "",
+      "secao": "frigobar",
+      "descricao": "Itens do frigobar. Alguns estão disponíveis apenas em algumas unidades.",
+      "icone": "glass-water",
+      "iconeArquivo": "",
+      "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Água mineral sem gás 200ml",
           "descricao": "Copo",
+          "disponibilidade": "",
           "preco": 3,
-          "foto": "uploads/agua-mineral-copo-200ml.png"
+          "foto": "uploads/agua-mineral-copo-200ml.png",
+          "etiquetas": [],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Coca-Cola",
           "descricao": "Em caso de falta, confira na MIX 24.",
           "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
-          "preco": "",
+          "preco": 8.9,
           "foto": "uploads/coca-cola-original-350ml.png",
           "etiquetas": [
             "algumas-unidades"
-          ]
+          ],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Coca-Cola zero",
           "descricao": "Em caso de falta, confira na MIX 24.",
           "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
-          "preco": "",
+          "preco": 8.9,
           "foto": "uploads/coca-cola-zero-350ml.png",
           "etiquetas": [
             "zero-acucar",
             "algumas-unidades"
-          ]
+          ],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Cerveja",
           "descricao": "Em caso de falta, confira na MIX 24.",
           "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
-          "preco": "",
+          "preco": null,
           "foto": "uploads/cervejas.png",
           "etiquetas": [
             "alcoolico",
             "algumas-unidades"
-          ]
+          ],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Cervejas Tradicionais",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "Apenas em algumas unidades",
+          "preco": null,
+          "foto": "",
+          "etiquetas": [
+            "alcoolico",
+            "algumas-unidades"
+          ],
+          "selo": "",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "frigobar",
-      "descricao": "Itens do frigobar. Alguns estão disponíveis apenas em algumas unidades."
+      ]
     },
     {
       "nome": "Bebidas não alcoólicas",
+      "nomeCurto": "Bebidas",
+      "secao": "mix24",
+      "descricao": "",
       "icone": "cup-soda",
+      "iconeArquivo": "",
       "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Água com gás 500ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/agua-com-gas-500ml.png",
-          "selo": "wu7lucaf",
           "etiquetas": [
             "com-gas"
-          ]
-        },
-        {
-          "visivel": true,
-          "nome": "Água sem gás 500ml",
-          "preco": "",
-          "foto": "uploads/agua-sem-gas-500ml.png",
-          "selo": "wu7lucaf"
-        },
-        {
-          "visivel": true,
-          "nome": "Água sem gás 1,5l",
-          "preco": "",
-          "foto": "uploads/agua-sem-gas-1-5l.png",
-          "selo": "wu7lucaf"
-        },
-        {
-          "visivel": true,
-          "nome": "Bebida Whey 250ml",
-          "preco": "",
-          "foto": "uploads/bebida-whey-250ml.png",
+          ],
           "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Água sem gás 500ml",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
+          "foto": "uploads/agua-sem-gas-500ml.png",
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Água sem gás 1,5l",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
+          "foto": "uploads/agua-sem-gas-1-5l.png",
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
+        },
+        {
+          "nome": "Bebida Whey 250ml",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
+          "foto": "uploads/bebida-whey-250ml.png",
           "etiquetas": [
             "proteico"
-          ]
+          ],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Chá Matte Leão Natural 300ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "Apenas nas unidades do Rio de Janeiro",
+          "preco": null,
           "foto": "uploads/cha-matte-leao-natural-300ml.png",
-          "selo": "wu7lucaf",
           "etiquetas": [
             "algumas-unidades"
           ],
-          "disponibilidade": "Apenas nas unidades do Rio de Janeiro"
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Coca-Cola original 350ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/coca-cola-original-350ml.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Coca-Cola zero 350ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/coca-cola-zero-350ml.png",
           "etiquetas": [
             "zero-acucar"
           ],
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Energético 250/473ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/energetico.png",
           "etiquetas": [
             "cafeina"
           ],
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Fanta Laranja 350ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/fanta-laranja-350ml.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Guaraná Antarctica 350ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/guarana-antarctica-350ml.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Isotônico 500ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/isotonico-500ml.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Suco de uva 290ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/suco-de-uva-290ml.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "mix24",
-      "nomeCurto": "Bebidas"
+      ]
     },
     {
-      "icone": "beer",
-      "visivel": true,
       "nome": "Bebidas alcoólicas",
+      "nomeCurto": "Alcoólicas",
+      "secao": "mix24",
+      "descricao": "",
+      "icone": "beer",
+      "iconeArquivo": "",
+      "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Cervejas",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
+          "foto": "uploads/cervejas.png",
           "etiquetas": [
             "alcoolico"
           ],
-          "foto": "uploads/cervejas.png",
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Vodka Smirnoff Ice 269ml",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
+          "foto": "uploads/smirnoff-ice-269ml.png",
           "etiquetas": [
             "alcoolico"
           ],
-          "foto": "uploads/smirnoff-ice-269ml.png",
-          "selo": "wu7lucaf"
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "mix24",
-      "nomeCurto": "Alcoólicas"
+      ]
     },
     {
       "nome": "Bomboniere",
+      "nomeCurto": "",
+      "secao": "mix24",
+      "descricao": "",
       "icone": "candy",
+      "iconeArquivo": "",
       "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Chocolate em barra 80g",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/chocolate-barra-80g.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Tablete de chocolate 20g",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/chocolate-tablete-20g.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Chicletes",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/chicletes.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Barra de cereal",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/barra-de-cereal.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "mix24"
+      ]
     },
     {
       "nome": "Snacks",
+      "nomeCurto": "",
+      "secao": "mix24",
+      "descricao": "",
       "icone": "popcorn",
+      "iconeArquivo": "",
       "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Biscoitos",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/biscoitos.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
-          "nome": "Biscoito Globo ",
-          "preco": "",
+          "nome": "Biscoito Globo",
+          "descricao": "",
+          "disponibilidade": "Apenas nas unidades do Rio de Janeiro",
+          "preco": null,
           "foto": "uploads/biscoito-globo.png",
           "etiquetas": [
             "sem-gluten",
             "algumas-unidades"
           ],
           "selo": "wu7lucaf",
-          "disponibilidade": "Apenas nas unidades do Rio de Janeiro"
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Doritos",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/doritos.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Pringles",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/pringles.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "mix24"
+      ]
     },
     {
+      "nome": "Mercearia",
+      "nomeCurto": "",
+      "secao": "mix24",
+      "descricao": "",
       "icone": "shopping-basket",
+      "iconeArquivo": "",
       "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Cup noodles",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/cup-noodles.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Pipoca micro-ondas",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/pipoca-micro-ondas.png",
-          "selo": "wu7lucaf",
           "etiquetas": [
             "sem-gluten"
-          ]
+          ],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "nome": "Mercearia",
-      "secao": "mix24"
+      ]
     },
     {
+      "nome": "Higiene",
+      "nomeCurto": "",
+      "secao": "mix24",
+      "descricao": "",
       "icone": "pill",
+      "iconeArquivo": "",
       "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Absorvente",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/absorvente.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Shampoo",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/shampoo.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Condicionador",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/condicionador.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Creme dental",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/creme-dental.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Desodorante",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/desodorante.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Escova dental",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/escova-dental.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Fio dental",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/fio-dental.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Protetor solar",
           "descricao": "Apenas em algumas unidades.",
-          "preco": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/protetor-solar.png",
-          "selo": "wu7lucaf",
           "etiquetas": [
             "algumas-unidades"
-          ]
+          ],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "nome": "Higiene",
-      "secao": "mix24"
+      ]
     },
     {
-      "icone": "package",
-      "visivel": true,
       "nome": "Diversos",
+      "nomeCurto": "",
+      "secao": "mix24",
+      "descricao": "",
+      "icone": "package",
+      "iconeArquivo": "",
+      "visivel": true,
       "itens": [
         {
-          "visivel": true,
           "nome": "Adaptador de tomada universal",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/adaptador-tomada-universal.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Carregador Tipo C",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/carregador-tipo-c.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Chinelo Havaianas",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/chinelo-havaianas.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         },
         {
-          "visivel": true,
           "nome": "Fone de ouvido",
-          "preco": "",
+          "descricao": "",
+          "disponibilidade": "",
+          "preco": null,
           "foto": "uploads/fone-de-ouvido.png",
-          "selo": "wu7lucaf"
+          "etiquetas": [],
+          "selo": "wu7lucaf",
+          "aviso": "",
+          "visivel": true
         }
-      ],
-      "secao": "mix24"
+      ]
     }
   ]
 }
