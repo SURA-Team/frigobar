@@ -194,7 +194,9 @@ diferentes e confirmar que ambos abrem a página pública.
   Sem lactose, Vegano, Novo — exibidas no card e no detalhe do item com texto e ícone. Itens com
   a etiqueta "Alcoólico" MUST exibir o aviso "Venda proibida para menores de 18 anos. Beba com
   moderação." no detalhe do item, e categorias que contenham itens alcoólicos MUST exibir o mesmo
-  aviso uma vez na lista, sem que o administrador precise digitá-lo. Criar etiquetas novas está
+  aviso uma vez na lista, sem que o administrador precise digitá-lo. Quando só parte dos itens da
+  categoria é alcoólica, o aviso da lista começa com "Alguns itens são alcoólicos." (ajuste de
+  2026-12-30). Criar etiquetas novas está
   fora do escopo.
 - **FR-004b**: Ao tocar em um item, o sistema MUST abrir o detalhe do item com foto ampliada,
   nome, preço, etiquetas, descrição completa e o aviso legal quando aplicável. O detalhe MUST
