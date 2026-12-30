@@ -21,6 +21,21 @@ test('itens em grade de várias colunas, com cards da mesma linha alinhados', as
   expect(b!.height).toBe(a!.height);
 });
 
+test('colunas da grade dividem os 6 itens iniciais sem sobra; lista em 2 colunas', async ({
+  page,
+}) => {
+  const colunas = (seletor: string) =>
+    page
+      .locator(seletor)
+      .first()
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  const grade = '.categoria--grade .categoria__itens';
+  expect(await colunas(grade)).toBe(6);
+  expect(await colunas('.categoria--lista .categoria__itens')).toBe(2);
+  await page.setViewportSize({ width: 900, height: 800 });
+  expect(await colunas(grade)).toBe(3);
+});
+
 test('conteúdo com largura máxima e sem rolagem horizontal', async ({ page }) => {
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(largura).toBeLessThanOrEqual(1280);

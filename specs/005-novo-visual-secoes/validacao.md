@@ -45,8 +45,8 @@ Testes novos da 005:
   "branco"`), por decisão do hotel. O contraste é 4,45:1, logo abaixo do AA (4,5:1) para o texto
   pequeno da faixa, do chip ativo e da pílula; a pré-visualização do painel mostra o aviso. Os
   testes de acessibilidade (axe) rodam sobre o conteúdo de teste, que segue o AA.
-- **Grade no computador**: `minmax(200px, 1fr)` em vez dos 160 px da T016, para as fotos não
-  ficarem pequenas demais em 1280 px.
+- **Grade no computador**: colunas fixas (3 a partir de 720 px, 6 a partir de 1120 px) em vez do
+  `auto-fill` da T016, que deixava o 6º item sozinho na segunda linha. A lista usa 2 colunas.
 
 ## Pendências manuais
 
