@@ -4,19 +4,18 @@
       "id": "loja",
       "nome": "Loja Parceira",
       "apresentacao": "grade",
-      "titulo": "Conveniência parceira",
-      "descricao": "Bebidas e petiscos. Consulte a recepção.",
       "logo": "uploads/logo.svg",
       "cor": "#E62429",
       "corApoio": "#F37B20",
-      "aviso": "Valores e disponibilidade: consulte a recepção.",
+      "aviso": {
+        "padrao": "recepcao"
+      },
       "selo": "mix24abc"
     },
     {
       "id": "quarto",
       "nome": "No quarto",
-      "apresentacao": "lista",
-      "destaque": "No seu quarto"
+      "apresentacao": "lista"
     }
   ],
   "selos": [
@@ -29,6 +28,19 @@
       "id": "parceiro2",
       "nome": "Parceiro Dois",
       "imagem": "uploads/selo-quadrado.svg"
+    }
+  ],
+  "avisos": [
+    {
+      "id": "recepcao",
+      "nome": "Pago na recepção",
+      "texto": "Valores e disponibilidade: consulte a recepção."
+    },
+    {
+      "id": "autoatendimento",
+      "nome": "Autoatendimento",
+      "titulo": "Pagamento",
+      "texto": "Autoatendimento com pagamento antecipado, antes da retirada do produto."
     }
   ],
   "categorias": [
@@ -54,7 +66,11 @@
             "zero-acucar",
             "cafeina"
           ],
-          "visivel": true
+          "visivel": true,
+          "aviso": {
+            "titulo": "Como pagar",
+            "texto": "Pago na hora, no balcão do café da manhã."
+          }
         },
         {
           "nome": "Água com gás 500 ml",
@@ -122,11 +138,15 @@
             "sem-lactose"
           ],
           "selo": "parceiro2",
-          "visivel": true
+          "visivel": true,
+          "aviso": {
+            "padrao": "autoatendimento"
+          }
         }
       ],
       "secao": "quarto",
-      "descricao": "Itens que já estão no seu quarto."
+      "descricao": "Itens que já estão no seu quarto.",
+      "iconeArquivo": "uploads/icone-categoria.svg"
     },
     {
       "nome": "Chocolates",

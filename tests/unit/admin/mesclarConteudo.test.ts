@@ -142,6 +142,42 @@ describe('selos no rascunho (feature 002)', () => {
   });
 });
 
+describe('avisos de pagamento no rascunho (feature 007)', () => {
+  it('aviso-padrão incompleto fica fora da lista; o item com { padrao } resolve no detalhe', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.avisos.push({ id: 'semtexto', nome: 'Sem texto', texto: '  ' });
+    catalogo.avisos.push({ nome: 'Sem id', texto: 'Algum texto' });
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.avisos.map((a) => a.id)).toEqual(['recepcao', 'autoatendimento']);
+    const castanhas = resultado.catalogo.categorias
+      .flatMap((c) => c.itens)
+      .find((i) => i.nome.startsWith('Mix de castanhas'))!;
+    expect(castanhas.aviso).toEqual({ padrao: 'autoatendimento' });
+  });
+
+  it('texto puro da seção vira { texto }; aviso vazio ou incompleto vira "sem aviso"', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.secoes[0].aviso = ' Consulte a recepção. ';
+    const itens = catalogo.categorias[0].itens;
+    itens[0].aviso = '';
+    itens[1].aviso = { padrao: '' };
+    itens[2].aviso = { titulo: 'Só título', texto: '' };
+    itens[3].aviso = { titulo: ' Pagamento ', texto: ' No balcão. ' };
+    const resultado = mesclarConteudo(conteudoPublicado, catalogo, 'catalogo');
+    expect(resultado.catalogo.secoes[0]!.aviso).toEqual({ texto: 'Consulte a recepção.' });
+    const [a, b, c, d] = resultado.catalogo.categorias[0]!.itens;
+    expect([a!.aviso, b!.aviso, c!.aviso]).toEqual([undefined, undefined, undefined]);
+    expect(d!.aviso).toEqual({ titulo: 'Pagamento', texto: 'No balcão.' });
+  });
+
+  it('texto próprio vazio é o erro que o painel mostra (o campo também bloqueia)', () => {
+    const catalogo = lerFixture<Json>('catalog.json');
+    catalogo.avisos[0].texto = '';
+    const erros = errosDoRascunho('catalogo', catalogo);
+    expect(erros.map((e) => e.mensagem)).toContain('Escreva o texto do aviso.');
+  });
+});
+
 describe('ícone e título no rascunho (feature 003)', () => {
   it('repassa título e ícone preenchidos', () => {
     const rascunho = {
@@ -194,11 +230,9 @@ describe('ícone e título no rascunho (feature 003)', () => {
     };
     const { catalogo } = mesclarConteudo(conteudoPublicado, rascunho, 'catalogo');
     expect(catalogo.secoes.map((s) => s.id)).toEqual(['frigo001', 'mix24001']);
-    expect(catalogo.secoes[0]).toMatchObject({
-      nome: 'Frigobar',
-      apresentacao: 'lista',
-      destaque: 'No seu quarto',
-    });
+    // Feature 007: a pílula da faixa saiu das seções (agora em Textos → Textos das seções).
+    expect(catalogo.secoes[0]).toMatchObject({ nome: 'Frigobar', apresentacao: 'lista' });
+    expect('destaque' in catalogo.secoes[0]!).toBe(false);
     expect(catalogo.secoes[1]).toMatchObject({
       apresentacao: 'grade',
       corApoio: '#F37B20',
@@ -212,5 +246,37 @@ describe('ícone e título no rascunho (feature 003)', () => {
       descricao: 'No quarto',
     });
     expect(catalogo.categorias[0]!.itens[0]!.disponibilidade).toBe('Só no Rio');
+  });
+});
+
+describe('textos no rascunho de Textos e contatos (feature 007)', () => {
+  it('textos preenchidos valem na pré-visualização; vazios e inválidos usam o padrão', () => {
+    const site = lerFixture<Json>('site.json');
+    site.textos = {
+      contagemVarios: 'Achamos {n}',
+      verTodos: 'Ver todos', // sem {n}: inválido, a pré-visualização usa o padrão
+      fechar: '   ',
+      etiquetas: { vegano: 'Plant-based' },
+    };
+    site.textosSecoes = [{ secao: 'loja', titulo: 'Loja nova' }, { titulo: 'sem seção escolhida' }];
+    const { site: resultado } = mesclarConteudo(conteudoPublicado, site, 'site');
+    expect(resultado.textos.contagemVarios).toBe('Achamos {n}');
+    expect(resultado.textos.verTodos).toBe('Ver os {n} itens');
+    expect(resultado.textos.fechar).toBe('Fechar');
+    expect(resultado.textos.etiquetas.vegano).toBe('Plant-based');
+    expect(resultado.textosSecoes).toEqual([
+      { secao: 'loja', titulo: 'Loja nova', descricao: undefined, destaque: undefined },
+    ]);
+  });
+
+  it('erro de marcador aparece com o rótulo do painel', () => {
+    const site = lerFixture<Json>('site.json');
+    site.textos = { verTodos: 'Ver todos' };
+    const erros = errosDoRascunho('site', site);
+    expect(erros).toHaveLength(1);
+    expect(campoAmigavel(erros[0]!.campo!)).toBe(
+      'Textos da página › Catálogo · Botão para ver todos os itens da categoria',
+    );
+    expect(erros[0]!.mensagem).toBe('Inclua {n} onde entra o número, ex.: Ver os {n} itens');
   });
 });

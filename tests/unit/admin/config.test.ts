@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { criarConfig } from '../../../src/admin/config';
+import { criarConfig, PUBLICAR_COM_RASCUNHO } from '../../../src/admin/config';
+import {
+  CAMPOS_TEXTO,
+  LIMITES_TEXTOS,
+  MARCADORES_OBRIGATORIOS,
+} from '../../../src/content/textosPadrao';
 import { LIMITES, MENSAGENS, PADROES } from '../../../src/content/schema';
 import { ICONE_IDS } from '../../../src/icons/registry';
 import { ETIQUETA_IDS, ETIQUETAS } from '../../../src/icons/tags';
@@ -14,16 +19,20 @@ function campo(campos: Json[], nome: string): Json {
 
 function camposDoArquivo(config: Json, colecao: string, arquivo: string): Json[] {
   const c = config.collections.find((x: Json) => x.name === colecao);
-  return c.files.find((f: Json) => f.name === arquivo).fields;
+  const f = c.files.find((x: Json) => x.name === arquivo);
+  // Arquivo com abas (`field_groups`): os campos de todas as abas, na ordem.
+  return f.fields ?? f.field_groups.flatMap((g: Json) => g.fields);
 }
 
 describe('configuração do CMS', () => {
-  const config = criarConfig({ local: false, urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
 
-  it('usa editorial workflow, GitHub e o Worker de login', () => {
+  it('usa editorial workflow, GitHub e o Worker de login (Sveltia, feature 007)', () => {
+    expect(PUBLICAR_COM_RASCUNHO).toBe(true);
     expect(config.publish_mode).toBe('editorial_workflow');
     expect(config.load_config_file).toBe(false);
-    expect(config.locale).toBe('pt');
+    // O Sveltia segue o idioma do navegador (FR-005); `locale` do Decap não existe mais.
+    expect(config.locale).toBeUndefined();
     expect(config.backend).toMatchObject({
       name: 'github',
       repo: 'SURA-Team/frigobar',
@@ -34,9 +43,31 @@ describe('configuração do CMS', () => {
     expect(config.local_backend).toBeUndefined();
   });
 
+  it('nome e logotipo do hotel na tela de login e no topo do painel', () => {
+    const comIdentidade = criarConfig({
+      urlAuth: 'https://exemplo.workers.dev',
+      identidade: { nomeHotel: 'Hotel Teste', logo: 'https://exemplo.com/uploads/logo.png' },
+    }) as Json;
+    expect(comIdentidade.app_title).toBe('Frigobar · Hotel Teste');
+    expect(comIdentidade.logo).toEqual({
+      src: 'https://exemplo.com/uploads/logo.png',
+      show_in_header: true,
+    });
+    expect(config.app_title).toBeUndefined();
+  });
+
+  it('as coleções dizem onde ficam os textos e não avisam "publica na hora" com rascunho', () => {
+    const catalogo = config.collections.find((c: Json) => c.name === 'catalogo');
+    expect(catalogo.description).toContain('Textos das seções');
+    for (const colecao of config.collections) {
+      expect(colecao.description).not.toContain('Salvar publica na hora');
+    }
+  });
+
   it('grava mídia em public/uploads com caminho relativo uploads/', () => {
     expect(config.media_folder).toBe('public/uploads');
     expect(config.public_folder).toBe('uploads');
+    expect(config.media_libraries).toEqual({ stock_assets: false });
   });
 
   it('catálogo: foto com limite de 10 MB e extensões do schema; ícones e etiquetas do código', () => {
@@ -70,15 +101,12 @@ describe('configuração do CMS', () => {
       'id',
       'nome',
       'apresentacao',
-      'destaque',
-      'titulo',
-      'descricao',
       'logo',
       'cor',
       'corApoio',
       'textoSobreCor',
-      'aviso',
       'selo',
+      'aviso',
     ]);
     expect(campo(secoes.fields, 'id').widget).toBe('identificador');
     expect(campo(secoes.fields, 'apresentacao')).toMatchObject({
@@ -92,18 +120,11 @@ describe('configuração do CMS', () => {
     });
     expect(campo(secoes.fields, 'logo').pattern[0]).toBe(PADROES.logo);
     expect(campo(secoes.fields, 'selo')).toMatchObject({ widget: 'selo', required: false });
-    const limites: Record<string, number> = {
-      nome: 30,
-      destaque: 24,
-      titulo: 60,
-      descricao: 200,
-      aviso: 300,
-    };
-    for (const [nome, max] of Object.entries(limites)) {
-      const regex = new RegExp(campo(secoes.fields, nome).pattern[0]);
-      expect(regex.test('x'.repeat(max)), nome).toBe(true);
-      expect(regex.test('x'.repeat(max + 1)), nome).toBe(false);
-    }
+    const nomeSecao = campo(secoes.fields, 'nome');
+    expect(nomeSecao.maxlength).toBe(30);
+    const regex = new RegExp(nomeSecao.pattern[0]);
+    expect(regex.test('x'.repeat(30))).toBe(true);
+    expect(regex.test('x'.repeat(31))).toBe(false);
 
     const categorias = campo(campos, 'categorias');
     expect(campo(categorias.fields, 'secao')).toMatchObject({ widget: 'secao', required: false });
@@ -122,7 +143,7 @@ describe('configuração do CMS', () => {
 
   it('selos (feature 002): lista antes das categorias, até 10, nome de 40, imagem como logo', () => {
     const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
-    expect(campos.map((c) => c.name)).toEqual(['secoes', 'selos', 'categorias']);
+    expect(campos.map((c) => c.name)).toEqual(['secoes', 'selos', 'avisos', 'categorias']);
     const selos = campo(campos, 'selos');
     expect(selos).toMatchObject({ widget: 'list', max: 10 });
     expect(campo(selos.fields, 'id').widget).toBe('identificador');
@@ -145,6 +166,53 @@ describe('configuração do CMS', () => {
     });
   });
 
+  it('avisos de pagamento (feature 007): lista antes das categorias e campo aviso na seção e no item', () => {
+    const campos = camposDoArquivo(config, 'catalogo', 'catalogo');
+    const avisos = campo(campos, 'avisos');
+    expect(avisos).toMatchObject({ widget: 'list', max: 20, required: false });
+    expect(avisos.hint).toContain('muda em todos os itens que o usam');
+    expect(avisos.fields.map((c: { name: string }) => c.name)).toEqual([
+      'id',
+      'nome',
+      'titulo',
+      'texto',
+    ]);
+    expect(campo(avisos.fields, 'id').widget).toBe('identificador');
+    const limites = { nome: 40, titulo: 40, texto: 300 };
+    for (const [nome, limite] of Object.entries(limites)) {
+      const c = campo(avisos.fields, nome);
+      expect(c.maxlength).toBe(limite);
+      const regex = new RegExp(c.pattern[0]);
+      expect(regex.test('x'.repeat(limite))).toBe(true);
+      expect(regex.test('x'.repeat(limite + 1))).toBe(false);
+    }
+    expect(campo(avisos.fields, 'nome').required).toBe(true);
+    expect(campo(avisos.fields, 'texto')).toMatchObject({ required: true, widget: 'text' });
+    expect(campo(avisos.fields, 'titulo').required).toBe(false);
+
+    const secoes = campo(campos, 'secoes');
+    expect(campo(secoes.fields, 'aviso')).toMatchObject({
+      widget: 'aviso',
+      nivel: 'secao',
+      required: false,
+    });
+    const itens = campo(campo(campos, 'categorias').fields, 'itens');
+    const doItem = campo(itens.fields, 'aviso');
+    expect(doItem).toMatchObject({ widget: 'aviso', required: false });
+    expect(doItem.nivel).toBeUndefined();
+  });
+
+  it('ícone próprio (feature 007): SVG ou PNG até 200 KB, opcional, depois do ícone da lista', () => {
+    const categorias = campo(camposDoArquivo(config, 'catalogo', 'catalogo'), 'categorias');
+    const nomes = categorias.fields.map((c: { name: string }) => c.name);
+    expect(nomes.indexOf('iconeArquivo')).toBe(nomes.indexOf('icone') + 1);
+    const icone = campo(categorias.fields, 'iconeArquivo');
+    expect(icone).toMatchObject({ widget: 'image', required: false, accept: '.svg,.png' });
+    expect(icone.pattern).toEqual([PADROES.iconeArquivo, MENSAGENS.iconeArquivo]);
+    expect(icone.media_library.config.max_file_size).toBe(LIMITES.iconeBytes);
+    expect(icone.hint).toContain('Substitui o ícone da lista');
+  });
+
   it('limites de texto seguem o data-model', () => {
     const categorias = campo(camposDoArquivo(config, 'catalogo', 'catalogo'), 'categorias');
     const nomeCategoria = campo(categorias.fields, 'nome');
@@ -154,15 +222,11 @@ describe('configuração do CMS', () => {
     expect(regex.test('')).toBe(false);
   });
 
-  it('identidade visual: paleta, fontes com limite de 2 MB', () => {
+  it('identidade visual: paleta e fontes (o limite de 2 MB é conferido no próprio campo)', () => {
     const campos = camposDoArquivo(config, 'identidade-visual', 'identidade-visual');
     expect(campo(campos, 'cores').widget).toBe('paleta');
     const fontes = campo(campos, 'fontes').fields as Json[];
-    for (const nome of ['titulos', 'textos']) {
-      const f = campo(fontes, nome);
-      expect(f.widget).toBe('fonte');
-      expect(f.media_library.config.max_file_size).toBe(LIMITES.fonteBytes);
-    }
+    for (const nome of ['titulos', 'textos']) expect(campo(fontes, nome).widget).toBe('fonte');
     expect(LIMITES.fonteBytes).toBe(2 * 1024 * 1024);
   });
 
@@ -187,16 +251,15 @@ describe('configuração do CMS', () => {
     expect(PADROES.email.test('recepcao@')).toBe(false);
   });
 
-  it('modo local usa decap-server sem rascunhos', () => {
-    const local = criarConfig({ local: true }) as Json;
-    expect(local.local_backend).toBe(true);
-    expect(local.publish_mode).not.toBe('editorial_workflow');
+  it('sem o endereço do login só a edição local funciona (sem base_url)', () => {
+    const local = criarConfig() as Json;
+    expect(local.local_backend).toBeUndefined();
     expect(local.backend.base_url).toBeUndefined();
   });
 });
 
 describe('ícone e título da página no painel (feature 003)', () => {
-  const config = criarConfig({ local: false, urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
   const campos = camposDoArquivo(config, 'textos-contatos', 'textos-contatos');
   const nomes = campos.map((c) => c.name);
 
@@ -217,5 +280,80 @@ describe('ícone e título da página no painel (feature 003)', () => {
     expect(icone.pattern).toEqual([PADROES.logo, MENSAGENS.icone]);
     expect(icone.media_library.config.max_file_size).toBe(LIMITES.imagemBytes);
     expect(icone.hint).toContain('512×512');
+  });
+});
+
+describe('Textos editáveis no painel (feature 007)', () => {
+  const config = criarConfig({ urlAuth: 'https://exemplo.workers.dev' }) as Json;
+  const arquivo = config.collections
+    .find((c: Json) => c.name === 'textos-contatos')
+    .files.find((f: Json) => f.name === 'textos-contatos');
+
+  it('três abas: hotel e contatos, textos da página e textos das seções', () => {
+    expect(arquivo.fields).toBeUndefined();
+    expect(arquivo.field_groups.map((g: Json) => g.label)).toEqual([
+      'Hotel e contatos',
+      'Textos da página',
+      'Textos das seções',
+    ]);
+  });
+
+  it('cada texto é opcional, com o limite da data-model e a dica do padrão', () => {
+    const textos = campo(camposDoArquivo(config, 'textos-contatos', 'textos-contatos'), 'textos');
+    expect(textos.fields.map((c: Json) => c.name)).toEqual([...CAMPOS_TEXTO, 'etiquetas']);
+    for (const nome of CAMPOS_TEXTO) {
+      const c = campo(textos.fields, nome);
+      expect(c, nome).toMatchObject({ widget: 'string', required: false });
+      expect(c.maxlength, nome).toBe(LIMITES_TEXTOS[nome]);
+      expect(c.hint, nome).toMatch(/^Vazio = /);
+    }
+    expect(campo(textos.fields, 'contagemVarios').label).toBe(
+      'Busca · Resultado com 2 ou mais itens',
+    );
+    const etiquetas = campo(textos.fields, 'etiquetas');
+    expect(etiquetas.fields).toHaveLength(11);
+    expect(campo(etiquetas.fields, 'vegano')).toMatchObject({ maxlength: 24, required: false });
+  });
+
+  it('marcador obrigatório: o pattern aceita vazio ou texto com o marcador e recusa sem ele', () => {
+    const textos = campo(camposDoArquivo(config, 'textos-contatos', 'textos-contatos'), 'textos');
+    const comMarcador = Object.keys(MARCADORES_OBRIGATORIOS);
+    for (const nome of CAMPOS_TEXTO) {
+      const c = campo(textos.fields, nome);
+      if (!comMarcador.includes(nome)) {
+        expect(c.pattern, nome).toBeUndefined();
+      }
+    }
+    const contagem = campo(textos.fields, 'contagemVarios');
+    const regex = new RegExp(contagem.pattern[0]);
+    expect(regex.test('')).toBe(true);
+    expect(regex.test('{n} itens achados')).toBe(true);
+    expect(regex.test('itens achados')).toBe(false);
+    expect(contagem.pattern[1]).toBe('Inclua {n} onde entra o número, ex.: {n} itens encontrados');
+    const acessivel = new RegExp(campo(textos.fields, 'verTodosAcessivel').pattern[0]);
+    expect(acessivel.test('Ver {n} de {categoria}')).toBe(true);
+    expect(acessivel.test('Ver {n}')).toBe(false);
+    const ramal = new RegExp(campo(textos.fields, 'textoRamal').pattern[0]);
+    expect(ramal.test('Ramal\n{ramal}')).toBe(true);
+  });
+
+  it('textos das seções: seção por relação com o catálogo, título, descrição e pílula', () => {
+    const lista = campo(
+      camposDoArquivo(config, 'textos-contatos', 'textos-contatos'),
+      'textosSecoes',
+    );
+    expect(lista).toMatchObject({ widget: 'list', max: 10, required: false });
+    expect(lista.hint).toContain('depois que o catálogo é publicado');
+    expect(campo(lista.fields, 'secao')).toMatchObject({
+      widget: 'relation',
+      collection: 'catalogo',
+      file: 'catalogo',
+      value_field: 'secoes.*.id',
+      display_fields: ['secoes.*.nome'],
+      required: true,
+    });
+    expect(campo(lista.fields, 'titulo').maxlength).toBe(60);
+    expect(campo(lista.fields, 'descricao')).toMatchObject({ widget: 'text', maxlength: 200 });
+    expect(campo(lista.fields, 'destaque').maxlength).toBe(24);
   });
 });

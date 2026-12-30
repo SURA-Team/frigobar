@@ -12,7 +12,7 @@ import {
   resolverCoresTema,
   verificarContrasteTema,
 } from '../../theme/contrast';
-import { erroDecap, estilos, paraObjeto, type PropsWidget } from './comum';
+import { erroCms, estilos, paraObjeto, type PropsWidget } from './comum';
 
 export const CHAVES_COR = ['principal', 'secundaria', 'fundo', 'texto', 'destaque'] as const;
 type ChaveBase = (typeof CHAVES_COR)[number];
@@ -111,9 +111,9 @@ export class PaletteControl extends Component<PropsWidget> {
     if (this.coresValidas()) return true;
     const v = this.valor();
     if (!intensidadeValida(v.intensidadeVeu)) {
-      return erroDecap('A intensidade do véu deve ser um número inteiro de 0 a 100.');
+      return erroCms('A intensidade do véu deve ser um número inteiro de 0 a 100.');
     }
-    return erroDecap('Use cores no formato #RRGGBB, ex.: #1F3A5F.');
+    return erroCms('Use cores no formato #RRGGBB, ex.: #1F3A5F.');
   };
 
   private alterar(chave: keyof Cores, valor: string | number | undefined) {

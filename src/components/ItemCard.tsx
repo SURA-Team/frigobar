@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react';
 import type { Ref } from 'react';
-import type { ItemComSlug } from '../content/derive';
+import type { IconeArquivo, ItemComSlug } from '../content/derive';
 import { formatarPreco } from '../content/format';
+import { useTextos } from './TextosContext';
 import type { IconeId } from '../icons/registry';
 import { Picture } from '../images/Picture';
 import { IconeCategoria } from './IconeCategoria';
@@ -12,6 +13,8 @@ export type VarianteCard = 'linha' | 'grade';
 export interface ItemCardProps {
   item: ItemComSlug;
   iconeCategoria: IconeId;
+  /** Ícone próprio da categoria (feature 007), no lugar da foto que falta. */
+  iconeArquivo?: IconeArquivo;
   onAbrir: (slug: string, origem: HTMLElement) => void;
   /** `linha`: seção em lista (Frigobar); `grade`: seção em grade (feature 005). */
   variante?: VarianteCard;
@@ -25,10 +28,12 @@ export interface ItemCardProps {
 export function ItemCard({
   item,
   iconeCategoria,
+  iconeArquivo,
   onAbrir,
   variante = 'grade',
   refBotao,
 }: ItemCardProps) {
+  const { precoCortesia } = useTextos();
   const idDescricao = `desc-${item.slug}`;
   const linha = variante === 'linha';
   const comDescricao = linha && !!item.descricao;
@@ -52,7 +57,11 @@ export function ItemCard({
         />
       ) : (
         <span className="card__sem-foto" data-testid="sem-foto">
-          <IconeCategoria icone={iconeCategoria} tamanho={linha ? 24 : 36} />
+          <IconeCategoria
+            icone={iconeCategoria}
+            iconeArquivo={iconeArquivo}
+            tamanho={linha ? 24 : 36}
+          />
         </span>
       )}
       <span className="card__corpo">
@@ -63,12 +72,12 @@ export function ItemCard({
           </span>
         )}
         {!linha && item.preco !== undefined && (
-          <span className="preco">{formatarPreco(item.preco)}</span>
+          <span className="preco">{formatarPreco(item.preco, precoCortesia)}</span>
         )}
         {!linha && <TagList etiquetas={item.etiquetas} inline />}
       </span>
       {linha && item.preco !== undefined && (
-        <span className="preco">{formatarPreco(item.preco)}</span>
+        <span className="preco">{formatarPreco(item.preco, precoCortesia)}</span>
       )}
       {linha && <ChevronRight className="card__seta" size={16} aria-hidden="true" />}
     </button>

@@ -679,6 +679,21 @@ a {
   color: var(--cor-secao-apoio);
 }
 
+/* Ícone próprio da categoria (feature 007): o SVG vira máscara pintada com a cor do texto, como
+   os ícones da lista; o PNG mantém as cores do arquivo. */
+.icone-proprio {
+  display: inline-block;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: var(--icone-url) center / contain no-repeat;
+  mask: var(--icone-url) center / contain no-repeat;
+}
+
+.icone-proprio-imagem {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
 .card__corpo {
   display: flex;
   flex-direction: column;

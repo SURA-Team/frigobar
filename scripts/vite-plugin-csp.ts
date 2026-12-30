@@ -1,6 +1,6 @@
 /**
  * Content-Security-Policy da página pública, injetada só no build (no `vite dev` o React
- * Refresh usa script inline). O painel (/admin/) não recebe a CSP: o Decap carrega recursos
+ * Refresh usa script inline). O painel (/admin/) não recebe a CSP: o Sveltia CMS carrega recursos
  * do GitHub e do Worker de login.
  */
 import path from 'node:path';

@@ -3,6 +3,7 @@
  * JSON pronto (módulo `virtual:conteudo`). Assim o Zod não entra no bundle da página pública:
  * o conteúdo já foi validado por `npm run validate` e é reparseado aqui, em Node.
  * Também preenche título, ícones, descrição e theme-color do HTML (nada fixo no código).
+ * Ícone próprio de categoria ausente ou grande é retirado aqui (o `validate` já avisou).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,7 @@ import {
 } from '../src/content/schema';
 import type { ArquivoIconesPagina } from '../src/images/icones';
 import type { ImageManifest } from '../src/images/manifest';
+import { semIconesInvalidos } from './validate-content';
 
 const ID_VIRTUAL = 'virtual:conteudo';
 const ID_RESOLVIDO = `\0${ID_VIRTUAL}`;
@@ -29,7 +31,11 @@ function escaparHtml(texto: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function carregarConteudo(dirConteudo: string): Conteudo {
+/**
+ * Lê e valida o conteúdo. Com `dirUploads`, retira os ícones próprios de categoria cujo arquivo
+ * falta ou passa de 200 KB (FR-026).
+ */
+export function carregarConteudo(dirConteudo: string, dirUploads?: string): Conteudo {
   const ler = (nome: string): unknown =>
     JSON.parse(readFileSync(path.join(dirConteudo, nome), 'utf8'));
   const partes = [
@@ -51,7 +57,7 @@ export function carregarConteudo(dirConteudo: string): Conteudo {
     Conteudo['tema'],
     Conteudo['catalogo'],
   ];
-  return { site, tema, catalogo };
+  return { site, tema, catalogo: dirUploads ? semIconesInvalidos(catalogo, dirUploads) : catalogo };
 }
 
 const ARQUIVO_MANIFESTO = path.resolve('src/generated/image-manifest.json');
@@ -104,7 +110,7 @@ const MARCADORES = [
   '<!-- %ICONES_PAGINA% -->',
 ];
 
-export function conteudoPlugin(dirConteudo: string): Plugin {
+export function conteudoPlugin(dirConteudo: string, dirUploads?: string): Plugin {
   const arquivos = ['site.json', 'theme.json', 'catalog.json'].map((n) =>
     path.join(dirConteudo, n),
   );
@@ -120,7 +126,7 @@ export function conteudoPlugin(dirConteudo: string): Plugin {
     load(id) {
       if (id !== ID_RESOLVIDO) return undefined;
       for (const arquivo of arquivos) this.addWatchFile(arquivo);
-      return `export default ${JSON.stringify(carregarConteudo(dirConteudo))};`;
+      return `export default ${JSON.stringify(carregarConteudo(dirConteudo, dirUploads))};`;
     },
     handleHotUpdate({ file, server }) {
       if (arquivos.includes(path.resolve(file))) {

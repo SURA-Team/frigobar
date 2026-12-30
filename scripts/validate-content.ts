@@ -1,6 +1,8 @@
 /**
  * Gate de conteúdo do build e do CI: schema, existência e tamanho dos arquivos. Contraste de
- * cores só gera aviso no log, sem falhar (constituição v2.0.0, feature 006).
+ * cores só gera aviso no log, sem falhar (constituição v2.0.0, feature 006). Ícone próprio de
+ * categoria ausente ou acima de 200 KB também só avisa: a categoria usa o ícone da lista
+ * (feature 007, FR-026).
  * Uso: `npm run validate` (lê FRIGOBAR_CONTENT_DIR e FRIGOBAR_UPLOADS_DIR).
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -35,6 +37,49 @@ function formatarMB(bytes: number): string {
 /** Resolve `uploads/x.jpg` para o arquivo dentro da pasta de uploads. */
 export function resolverUpload(dirUploads: string, caminho: string): string {
   return path.join(dirUploads, caminho.slice(PREFIXO_UPLOADS.length));
+}
+
+export interface ProblemaIcone {
+  categoria: string;
+  caminho: string;
+  motivo: 'ausente' | 'grande';
+}
+
+/** Ícones próprios de categoria cujo arquivo falta ou passa de 200 KB (feature 007). */
+export function problemasIconesProprios(
+  catalogo: Pick<Catalogo, 'categorias'>,
+  dirUploads: string,
+): ProblemaIcone[] {
+  return catalogo.categorias.flatMap((categoria): ProblemaIcone[] => {
+    const caminho = categoria.iconeArquivo;
+    if (!caminho) return [];
+    const arquivo = resolverUpload(dirUploads, caminho);
+    if (!existsSync(arquivo)) return [{ categoria: categoria.nome, caminho, motivo: 'ausente' }];
+    if (statSync(arquivo).size > LIMITES.iconeBytes) {
+      return [{ categoria: categoria.nome, caminho, motivo: 'grande' }];
+    }
+    return [];
+  });
+}
+
+export function mensagemProblemaIcone(problema: ProblemaIcone): string {
+  const motivo = problema.motivo === 'ausente' ? 'não encontrado' : 'maior que 200 KB';
+  return `Ícone próprio de "${problema.categoria}" ${motivo} ("${problema.caminho}"); usando o ícone da lista.`;
+}
+
+/** Retira do catálogo os ícones próprios com problema: a categoria usa o `icone` da lista. */
+export function semIconesInvalidos<C extends Pick<Catalogo, 'categorias'>>(
+  catalogo: C,
+  dirUploads: string,
+): C {
+  const invalidos = new Set(problemasIconesProprios(catalogo, dirUploads).map((p) => p.caminho));
+  if (invalidos.size === 0) return catalogo;
+  return {
+    ...catalogo,
+    categorias: catalogo.categorias.map(({ iconeArquivo, ...categoria }) =>
+      iconeArquivo && !invalidos.has(iconeArquivo) ? { ...categoria, iconeArquivo } : categoria,
+    ),
+  };
 }
 
 export interface ResultadoValidacao {
@@ -84,7 +129,15 @@ export function analisarConteudo({ dirConteudo, dirUploads }: OpcoesValidacao): 
     }
   }
 
+  if (validos.catalogo) {
+    for (const problema of problemasIconesProprios(validos.catalogo, dirUploads)) {
+      avisos.push(`Aviso (catalog.json): ${mensagemProblemaIcone(problema)}`);
+    }
+  }
+
   for (const ref of listarMidias(validos)) {
+    // Ícone próprio com problema já virou aviso acima (FR-026).
+    if (ref.tipo === 'iconeCategoria') continue;
     const arquivo = resolverUpload(dirUploads, ref.caminho);
     if (!existsSync(arquivo)) {
       erros.push({

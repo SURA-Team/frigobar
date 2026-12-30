@@ -1,4 +1,4 @@
-/** Validações puras dos widgets (testáveis sem o Decap). */
+/** Validações puras dos campos próprios (testáveis sem o painel). */
 import { LIMITES, MENSAGENS, PADROES } from '../../content/schema';
 import { FONTE_PADRAO_IDS, type FontePadraoId } from '../../theme/fonts';
 
@@ -25,7 +25,10 @@ export function validarFonte(valor: ValorFonte, tamanhoBytes?: number): string |
     if (nome.length === 0) return 'Informe o nome da fonte.';
     if (nome.length > 60) return 'O nome da fonte deve ter até 60 caracteres.';
     if (!valor.arquivo) return 'Envie o arquivo da fonte.';
-    if (!PADROES.fonte.test(valor.arquivo)) return MENSAGENS.fonte;
+    // Arquivo recém-enviado é um blob temporário (o formato foi conferido no envio).
+    if (!valor.arquivo.startsWith('blob:') && !PADROES.fonte.test(valor.arquivo)) {
+      return MENSAGENS.fonte;
+    }
     if (tamanhoBytes !== undefined && tamanhoBytes > LIMITES.fonteBytes) {
       return 'O arquivo da fonte deve ter até 2 MB.';
     }

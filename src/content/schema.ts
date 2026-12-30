@@ -1,11 +1,24 @@
 /**
  * Schema do conteúdo (contrato entre CMS e site). Qualquer mudança exige atualizar juntos:
  * este arquivo, `src/admin/config.ts` e `specs/001-pagina-publica-frigobar/contracts/content-files.md`.
+ *
+ * Feature 007: `site.json` ganhou `textos` (textos de interface, com padrão) e `textosSecoes`
+ * (título, descrição e pílula das faixas, que saíram de `secoes[]`); `catalog.json` ganhou
+ * `avisos` (avisos-padrão), o campo `aviso` no item e na seção e `iconeArquivo` na categoria.
  */
 import { z } from 'zod';
 import { ETIQUETA_IDS } from '../icons/tags';
 import { ICONE_IDS } from '../icons/registry';
 import { FONTE_PADRAO_IDS } from '../theme/fonts';
+import {
+  CAMPOS_TEXTO,
+  LIMITE_ETIQUETA,
+  LIMITES_TEXTOS,
+  marcadoresFaltando,
+  mensagemMarcadorFaltando,
+  resolverTextos,
+  type CampoTexto,
+} from './textosPadrao';
 
 z.config(z.locales.ptBR());
 
@@ -24,8 +37,10 @@ export const PADROES = {
   ramal: /^\d{1,6}$/,
   urlHttps: /^https:\/\/\S+$/,
   corHex: /^#[0-9A-Fa-f]{6}$/,
-  /** Identificador do selo ou da seção, gerado pelo painel (widget `identificador`). */
+  /** Identificador do selo, da seção ou do aviso-padrão, gerado pelo painel (widget `identificador`). */
   idSelo: /^[a-z0-9]{1,40}$/,
+  /** Ícone próprio de categoria (feature 007). */
+  iconeArquivo: /\.(svg|png)$/i,
 } as const;
 
 export const MENSAGENS = {
@@ -44,6 +59,9 @@ export const MENSAGENS = {
     'Identificador do selo inválido (use de 1 a 40 letras minúsculas ou números). Remova o selo e cadastre de novo.',
   idSecao:
     'Identificador da seção inválido (use de 1 a 40 letras minúsculas ou números). Remova a seção e cadastre de novo.',
+  idAviso:
+    'Identificador do aviso-padrão inválido (use de 1 a 40 letras minúsculas ou números). Remova o aviso e cadastre de novo.',
+  iconeArquivo: 'Use ícone SVG ou PNG.',
 } as const;
 
 /** Todo caminho de mídia no conteúdo é relativo e começa com esta pasta (`public_folder` do CMS). */
@@ -52,6 +70,8 @@ export const PREFIXO_UPLOADS = 'uploads/';
 export const LIMITES = {
   imagemBytes: 10 * 1024 * 1024,
   fonteBytes: 2 * 1024 * 1024,
+  /** Ícone próprio de categoria (feature 007): acima disso, o build avisa e usa o da lista. */
+  iconeBytes: 200 * 1024,
 } as const;
 
 /** Campos opcionais vazios (`""`) significam "não preenchido". */
@@ -79,6 +99,8 @@ function caminhoMidia(padrao: RegExp, mensagem: string) {
   return z
     .string('Envie um arquivo.') // campo ainda vazio no painel chega como `undefined`
     .min(1, 'Envie um arquivo.')
+    // Salvaguarda (feature 007): caminho gravado com barra no início vira relativo.
+    .transform((v) => (v.startsWith(`/${PREFIXO_UPLOADS}`) ? v.slice(1) : v))
     .refine((v) => v.startsWith(PREFIXO_UPLOADS) && !v.includes('..') && !v.includes('\\'), {
       message: 'O arquivo deve estar na pasta uploads/ (envie pelo painel), ex.: uploads/foto.jpg.',
     })
@@ -96,6 +118,58 @@ export const contatosSchema = z.strictObject({
   whatsapp: opcional(telefone),
   email: opcional(z.email(MENSAGENS.email)),
   ramal: opcional(z.string().regex(PADROES.ramal, MENSAGENS.ramal)),
+});
+
+/** Texto de interface opcional, com limite e marcadores obrigatórios (feature 007). */
+function campoTexto(campo: CampoTexto) {
+  const limite = LIMITES_TEXTOS[campo];
+  return textoOpcional(
+    z
+      .string()
+      .max(limite, `Este texto deve ter até ${limite} caracteres.`)
+      .superRefine((texto, ctx) => {
+        for (const marcador of marcadoresFaltando(campo, texto)) {
+          ctx.addIssue({ code: 'custom', message: mensagemMarcadorFaltando(campo, marcador) });
+        }
+      }),
+  );
+}
+
+/**
+ * Textos da página (feature 007). Todos opcionais: vazio = padrão de `textosPadrao.ts`. O
+ * resultado é o objeto completo, já resolvido (a página nunca recebe texto vazio).
+ */
+export const textosSchema = z
+  .preprocess(
+    (v) => v ?? {},
+    z.strictObject({
+      ...(Object.fromEntries(CAMPOS_TEXTO.map((campo) => [campo, campoTexto(campo)])) as Record<
+        CampoTexto,
+        ReturnType<typeof campoTexto>
+      >),
+      etiquetas: z.preprocess(
+        (v) => v ?? {},
+        z.partialRecord(
+          z.enum(ETIQUETA_IDS, 'Etiqueta desconhecida.'),
+          textoOpcional(
+            z
+              .string()
+              .max(LIMITE_ETIQUETA, `O nome da etiqueta deve ter até ${LIMITE_ETIQUETA} caracteres.`),
+          ),
+        ),
+      ),
+    }),
+  )
+  .transform((preenchidos) => resolverTextos(preenchidos));
+
+/** Textos da faixa de uma seção (feature 007; antes em `catalog.json` → `secoes[]`). */
+export const textosSecaoSchema = z.strictObject({
+  secao: z.string('Escolha a seção.').trim().min(1, 'Escolha a seção.'),
+  titulo: textoOpcional(z.string().max(60, 'O título da faixa deve ter até 60 caracteres.')),
+  descricao: textoOpcional(
+    z.string().max(200, 'A descrição da faixa deve ter até 200 caracteres.'),
+  ),
+  destaque: textoOpcional(z.string().max(24, 'A pílula de destaque deve ter até 24 caracteres.')),
 });
 
 export const siteSchema = z.strictObject({
@@ -129,6 +203,21 @@ export const siteSchema = z.strictObject({
       message: 'O endereço da página deve começar com https://.',
     }),
   enderecoDefinitivo: z.boolean(),
+  textos: textosSchema,
+  textosSecoes: z
+    .preprocess(
+      (v) => v ?? [],
+      z.array(textosSecaoSchema).max(10, 'Os textos das seções podem ter até 10 itens.'),
+    )
+    .superRefine((lista, ctx) => {
+      const vistas = new Set<string>();
+      lista.forEach((textos, indice) => {
+        if (vistas.has(textos.secao)) {
+          ctx.addIssue({ code: 'custom', path: [indice, 'secao'], message: 'Esta seção já tem textos.' });
+        }
+        vistas.add(textos.secao);
+      });
+    }),
 });
 
 // ---------------------------------------------------------------------------
@@ -209,6 +298,80 @@ export const seloSchema = z.strictObject({
   imagem: caminhoMidia(PADROES.logo, MENSAGENS.logo),
 });
 
+/**
+ * Aviso-padrão (feature 007): aviso de pagamento reutilizável, escolhido em itens e seções.
+ * `nome` só aparece no painel; `titulo` e `texto`, na caixa do detalhe do item.
+ */
+export const avisoPadraoSchema = z.strictObject({
+  id: z.string(MENSAGENS.idAviso).regex(PADROES.idSelo, MENSAGENS.idAviso),
+  nome: z
+    .string('Informe o nome do aviso-padrão.')
+    .trim()
+    .min(1, 'Informe o nome do aviso-padrão.')
+    .max(40, 'O nome do aviso-padrão deve ter até 40 caracteres.'),
+  titulo: textoOpcional(z.string().max(40, 'O título do aviso deve ter até 40 caracteres.')),
+  texto: z
+    .string('Escreva o texto do aviso.')
+    .trim()
+    .min(1, 'Escreva o texto do aviso.')
+    .max(300, 'O texto do aviso deve ter até 300 caracteres.'),
+});
+
+/** Aviso de pagamento em uso: um aviso-padrão (pelo `id`) ou um texto próprio. */
+export type Aviso = { padrao: string } | { titulo?: string; texto: string };
+
+/**
+ * Aviso de pagamento de um item ou seção (feature 007). Aceita `{ padrao }`,
+ * `{ titulo?, texto }` ou, na seção, o texto puro de antes (vira `{ texto }`). Vazio = sem
+ * aviso próprio (o item usa o da seção).
+ */
+export const avisoSchema = z
+  .preprocess(
+    (v) => (typeof v === 'string' ? { texto: v } : v === null ? undefined : v),
+    z
+      .strictObject({
+        padrao: textoOpcional(z.string()),
+        titulo: textoOpcional(z.string().max(40, 'O título do aviso deve ter até 40 caracteres.')),
+        texto: textoOpcional(z.string().max(300, 'O texto do aviso deve ter até 300 caracteres.')),
+      })
+      .optional(),
+  )
+  .superRefine((aviso, ctx) => {
+    if (!aviso) return;
+    if (aviso.padrao && (aviso.texto || aviso.titulo)) {
+      ctx.addIssue({ code: 'custom', message: 'Escolha aviso-padrão ou texto próprio.' });
+    } else if (!aviso.padrao && aviso.titulo && !aviso.texto) {
+      ctx.addIssue({ code: 'custom', path: ['texto'], message: 'Escreva o texto do aviso.' });
+    }
+  })
+  .transform((aviso): Aviso | undefined => {
+    if (aviso?.padrao) return { padrao: aviso.padrao };
+    if (aviso?.texto) return { ...(aviso.titulo ? { titulo: aviso.titulo } : {}), texto: aviso.texto };
+    return undefined;
+  });
+
+/** Campos da faixa que foram para Textos → Textos das seções (feature 007). */
+const CAMPOS_FAIXA = {
+  titulo: 'O título da faixa agora fica em Textos → Textos das seções.',
+  descricao: 'A descrição da faixa agora fica em Textos → Textos das seções.',
+  destaque: 'A pílula de destaque agora fica em Textos → Textos das seções.',
+} as const;
+
+/** Recusa (com mensagem clara) os campos da faixa no catálogo; vazios são só descartados. */
+function semCamposDaFaixa(valor: unknown, ctx: z.RefinementCtx): unknown {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return valor;
+  const resto: Record<string, unknown> = { ...(valor as Record<string, unknown>) };
+  for (const [campo, mensagem] of Object.entries(CAMPOS_FAIXA)) {
+    if (!(campo in resto)) continue;
+    const conteudo = resto[campo];
+    delete resto[campo];
+    if (typeof conteudo === 'string' ? conteudo.trim() !== '' : conteudo != null) {
+      ctx.addIssue({ code: 'custom', path: [campo], message: mensagem });
+    }
+  }
+  return resto;
+}
+
 /** Apresentações possíveis de uma seção (feature 005). */
 export const APRESENTACOES = ['lista', 'grade'] as const;
 /** Cor do texto sobre a cor da seção: automática (contraste) ou escolhida no painel. */
@@ -218,7 +381,7 @@ export const TEXTOS_SOBRE_COR = ['auto', 'branco', 'preto'] as const;
  * Seção da página (feature 005): agrupa categorias com identidade visual própria (ex.: Frigobar,
  * MIX 24). As categorias apontam para a seção pelo `id`; ids órfãos são aceitos e ignorados.
  */
-export const secaoSchema = z.strictObject({
+export const secaoSchema = z.preprocess(semCamposDaFaixa, z.strictObject({
   id: z.string(MENSAGENS.idSecao).regex(PADROES.idSelo, MENSAGENS.idSecao),
   nome: z
     .string('Informe o nome da seção.')
@@ -231,11 +394,6 @@ export const secaoSchema = z.strictObject({
       z.enum(APRESENTACOES, 'Escolha lista ou grade.').optional(),
     )
     .transform((v) => v ?? 'grade'),
-  destaque: textoOpcional(z.string().max(24, 'A pílula de destaque deve ter até 24 caracteres.')),
-  titulo: textoOpcional(z.string().max(60, 'O título da faixa deve ter até 60 caracteres.')),
-  descricao: textoOpcional(
-    z.string().max(200, 'A descrição da faixa deve ter até 200 caracteres.'),
-  ),
   logo: opcional(caminhoMidia(PADROES.logo, MENSAGENS.logo)),
   cor: opcional(cor),
   corApoio: opcional(cor),
@@ -245,10 +403,11 @@ export const secaoSchema = z.strictObject({
       z.enum(TEXTOS_SOBRE_COR, 'Escolha automático, branco ou preto.').optional(),
     )
     .transform((v) => v ?? 'auto'),
-  aviso: textoOpcional(z.string().max(300, 'O aviso do detalhe deve ter até 300 caracteres.')),
+  /** Aviso de pagamento dos itens da seção (feature 007: aviso-padrão ou texto próprio). */
+  aviso: avisoSchema.optional(),
   /** `id` do selo da marca da seção: itens com esse selo não o repetem no detalhe. */
   selo: opcional(z.string()),
-});
+}));
 
 export const itemSchema = z.strictObject({
   nome: z
@@ -275,6 +434,8 @@ export const itemSchema = z.strictObject({
   disponibilidade: textoOpcional(
     z.string().max(200, 'A disponibilidade deve ter até 200 caracteres.'),
   ),
+  /** Aviso de pagamento próprio (feature 007). Ausente = o da seção. */
+  aviso: avisoSchema.optional(),
   visivel: z.boolean().default(true),
 });
 
@@ -290,6 +451,11 @@ export const categoriaSchema = z.strictObject({
     z.string().max(200, 'A descrição da categoria deve ter até 200 caracteres.'),
   ),
   icone: z.enum(ICONE_IDS, 'Escolha um ícone da lista.'),
+  /**
+   * Ícone próprio (feature 007), SVG ou PNG. Substitui `icone`, que continua obrigatório e serve
+   * de reserva se o arquivo faltar ou passar de 200 KB (o build avisa e o retira).
+   */
+  iconeArquivo: opcional(caminhoMidia(PADROES.iconeArquivo, MENSAGENS.iconeArquivo)),
   /** `id` da seção (feature 005). Ausente, vazio ou órfão = grupo final sem seção. */
   secao: opcional(z.string()),
   visivel: z.boolean().default(true),
@@ -305,6 +471,10 @@ export const catalogoSchema = z
   .strictObject({
     secoes: z.array(secaoSchema).max(10, 'O catálogo pode ter até 10 seções.').default([]),
     selos: z.array(seloSchema).max(10, 'O catálogo pode ter até 10 selos.').default([]),
+    avisos: z
+      .array(avisoPadraoSchema)
+      .max(20, 'O catálogo pode ter até 20 avisos-padrão.')
+      .default([]),
     categorias: z
       .array(categoriaSchema)
       .max(30, 'O catálogo pode ter até 30 categorias.')
@@ -361,6 +531,31 @@ export const catalogoSchema = z
       }
     });
 
+    const nomesAviso = new Map<string, number>();
+    const idsAviso = new Set<string>();
+    catalogo.avisos.forEach((aviso, indice) => {
+      const chave = normalizarNome(aviso.nome);
+      const anterior = nomesAviso.get(chave);
+      if (anterior !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['avisos', indice, 'nome'],
+          message: `Já existe um aviso-padrão chamado "${catalogo.avisos[anterior]?.nome}". Use outro nome.`,
+        });
+      } else {
+        nomesAviso.set(chave, indice);
+      }
+      if (idsAviso.has(aviso.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['avisos', indice, 'id'],
+          message: 'Dois avisos-padrão com o mesmo identificador; remova um deles e cadastre de novo.',
+        });
+      } else {
+        idsAviso.add(aviso.id);
+      }
+    });
+
     const vistos = new Map<string, number>();
     catalogo.categorias.forEach((categoria, indice) => {
       const chave = normalizarNome(categoria.nome);
@@ -387,6 +582,8 @@ export type Categoria = z.infer<typeof categoriaSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type Selo = z.infer<typeof seloSchema>;
 export type Secao = z.infer<typeof secaoSchema>;
+export type AvisoPadrao = z.infer<typeof avisoPadraoSchema>;
+export type TextosSecao = z.infer<typeof textosSecaoSchema>;
 export type Apresentacao = (typeof APRESENTACOES)[number];
 export type TextoSobreCor = (typeof TEXTOS_SOBRE_COR)[number];
 

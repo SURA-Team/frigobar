@@ -13,7 +13,12 @@ preciso saber programar.
    e-mail, crie uma senha e um nome de usuário.
 2. **Peça acesso** à pessoa responsável pelo site, informando seu nome de usuário do GitHub.
    Você vai receber um convite por e-mail: clique em **Aceitar**.
-3. Abra o endereço do painel e clique em **Entrar com GitHub**.
+3. Abra o endereço do painel e clique em **Entrar com GitHub**. A tela de entrada mostra o
+   ícone e o nome do hotel ("Frigobar · Andrade Hotéis"), que também aparecem no topo do painel.
+
+O painel funciona no computador e no celular. Ele abre no idioma do navegador. Para trocar, use o
+menu da sua conta, no canto superior direito → **Configurações** → **Idioma** → **Idioma da
+Interface do Usuário**. No mesmo lugar, em **Aparência**, dá para escolher o tema claro ou escuro.
 
 > 📷 *Espaço para captura de tela: tela de entrada do painel.*
 
@@ -27,6 +32,9 @@ preciso saber programar.
   fica numa tela grande.
 - Quando estiver tudo certo, você **publica**. Em até 10 minutos a mudança aparece para os
   hóspedes.
+- O painel tem três áreas: **Catálogo** (seções, selos, avisos de pagamento, categorias e
+  itens), **Identidade visual** (cores e fontes) e **Textos e contatos** (dados do hotel e todos
+  os textos que o hóspede lê).
 
 ---
 
@@ -37,8 +45,9 @@ preciso saber programar.
 3. Altere o que precisar:
    - **Preço**: use ponto para os centavos, ex.: `12.50`. Preço `0` aparece como "Cortesia".
      Deixe **em branco** para não mostrar o preço ao hóspede.
-   - **Foto**: clique em *Escolher uma imagem* e envie do celular ou do computador (JPEG, PNG ou
-     WebP, até 10 MB; fotos do iPhone funcionam normalmente). Prefira foto **horizontal** e
+   - **Foto**: clique em **Procurar**, depois em **Enviar**, escolha o arquivo do celular ou do
+     computador e clique em **Inserir** (JPEG, PNG ou WebP, até 10 MB; fotos do iPhone funcionam
+     normalmente). Prefira foto **horizontal** e
      **bem iluminada**.
    - **Mostrar para o hóspede**: desligue para esconder o item sem apagá-lo.
    - **Etiquetas**: marque as que se aplicam ao item (pode marcar várias):
@@ -62,6 +71,9 @@ preciso saber programar.
      hóspede abre o item. Ex.: `Apenas nas unidades do Rio de Janeiro`.
    - **Selo**: escolha o logotipo do parceiro, ou *Nenhum*. Cada item tem no máximo um selo. Veja
      "Selos de parceiros", abaixo.
+   - **Aviso de pagamento**: a caixa no fim do detalhe do item. *Usar o aviso da seção* (o
+     normal), um **aviso-padrão** da lista ou um **texto próprio** só deste item. Veja "Avisos de
+     pagamento", abaixo.
 4. Confira a pré-visualização à direita.
 5. Clique em **Salvar**. Isso cria o rascunho.
 
@@ -75,6 +87,11 @@ Em cada **categoria** também dá para preencher:
   "Seções da página", abaixo. Sem seção, a categoria vai para o fim da página.
 - **Descrição** (até 200 caracteres): uma frase logo abaixo do título da categoria. Ex.: `Itens
   que já estão no frigobar do seu quarto.`
+- **Ícone** e **Ícone próprio**: o ícone aparece ao lado do nome da categoria, na barra do topo e
+  no lugar da foto que falta. Escolha um da lista ou, em **Ícone próprio**, envie um arquivo
+  **SVG** ou **PNG** de até 200 KB, quadrado e com desenho simples. O SVG de uma cor só segue a
+  cor da seção (como os ícones da lista); o PNG aparece com as cores dele. Para voltar ao ícone da
+  lista, clique em **Remover**.
 
 > 📷 *Espaço para captura de tela: edição de um item com a pré-visualização.*
 
@@ -96,11 +113,10 @@ Campos de cada seção:
     poucos itens (ex.: o Frigobar).
   - *Grade*: duas colunas de fotos grandes. Cada categoria mostra 6 itens e o botão "Ver os N
     itens"; na busca, todos aparecem.
-- **Pílula de destaque** (até 24 caracteres): etiqueta ao lado do título das categorias em lista.
-  Ex.: `No seu quarto`.
-- **Título**, **Descrição** e **Logotipo da faixa**: preencha qualquer um deles para a seção
-  ganhar uma faixa colorida no início (ex.: a faixa vermelha da MIX 24). Use o logotipo na
-  versão que fica legível sobre a cor da seção (ex.: branco).
+- **Logotipo da faixa**: com logotipo, ou com título ou descrição (que ficam em **Textos e
+  contatos** → **Textos das seções**), a seção ganha uma faixa colorida no início (ex.: a faixa
+  vermelha da MIX 24). Use o logotipo na versão que fica legível sobre a cor da seção (ex.:
+  branco).
 - **Cor da seção** e **Cor de apoio**: clique no quadradinho para escolher a cor ou digite o
   código (ex.: `#E82429`). A cor da seção pinta o fundo da faixa, o botão da categoria
   selecionada na barra do topo (ex.: *Bebidas* fica vermelho na MIX 24), o nome da seção na
@@ -113,14 +129,71 @@ Campos de cada seção:
   legível. *Branco* ou *Preto* seguem a marca (a MIX 24 usa branco, como no Figma). Se o
   contraste ficar abaixo do mínimo de leitura, a pré-visualização mostra um aviso amarelo, mas dá
   para publicar assim.
-- **Aviso no detalhe do item** (até 300 caracteres): caixa no fim do detalhe de todos os itens da
-  seção. Ex.: `Valores e disponibilidade: consulte a recepção.`
+- **Aviso de pagamento**: caixa no fim do detalhe de todos os itens da seção (ex.: o aviso-padrão
+  *Pago na recepção*). *Sem aviso* deixa a seção sem caixa. Um item pode ter o seu.
 - **Selo da marca**: o selo cadastrado em "Selos" que representa a seção (ex.: o da *mix24*).
   Itens da seção com esse selo não o repetem no detalhe, porque a seção já mostra a marca.
 
 Depois, abra cada categoria e escolha a **Seção** dela. Se uma seção for apagada, as categorias
 dela vão para o fim da página e o campo *Seção* mostra "Seção removida — escolha outra ou
 Nenhuma"; a publicação continua funcionando.
+
+---
+
+## Avisos de pagamento
+
+É a caixa no fim do detalhe do item, que explica como o item é pago. Hoje há dois
+**avisos-padrão**: *Pago na recepção* (cobrado no check-out) e *Autoatendimento* (MIX 24, pago
+antes da retirada).
+
+**Cadastrar ou alterar um aviso-padrão** (até 20): em **Catálogo** → **Catálogo do frigobar**,
+abra **Avisos de pagamento**, antes de *Categorias*, e clique em *Adicionar aviso*.
+
+- **Nome do aviso** (até 40 caracteres): só aparece no painel, para escolher o aviso. Não repita
+  nomes.
+- **Título** (opcional, até 40): aparece no topo da caixa, ex.: `Pagamento`.
+- **Texto** (até 300): o que o hóspede lê.
+
+Mudar o texto de um aviso-padrão muda em **todos** os itens e seções que o usam.
+
+**Escolher o aviso**: na seção (vale para todos os itens dela) ou no item (vale só para ele),
+em **Aviso de pagamento**:
+
+- *Usar o aviso da seção* (no item) ou *Sem aviso* (na seção);
+- *Aviso-padrão*: escolha um da lista. Um aviso cadastrado no mesmo rascunho já aparece, sem
+  precisar salvar antes;
+- *Texto próprio*: escreva o texto (e, se quiser, o título) só para aquele item.
+
+Se um aviso-padrão em uso for apagado, os itens voltam a mostrar o aviso da seção, e o campo
+mostra "(aviso-padrão excluído)". A publicação continua funcionando.
+
+---
+
+## Textos da página
+
+Todo texto que o hóspede lê pode ser trocado em **Textos e contatos** → **Textos, logotipo e
+contatos**, que tem três abas:
+
+- **Hotel e contatos**: nome do hotel, título da página, boas-vindas, logotipo, ícone, foto de
+  capa, informações gerais, rodapé e contatos.
+- **Textos da página**: os textos dos botões e das mensagens, separados por parte da página
+  (*Busca*, *Barra de categorias*, *Catálogo*, *Detalhe do item*, *Informações*, *Contatos*) e
+  os **nomes das etiquetas** (ex.: trocar *Vegano* por *Plant-based*). Cada campo mostra, na
+  dica, o texto padrão. **Campo vazio usa o texto padrão**, então a página nunca fica sem texto.
+- **Textos das seções**: título e descrição da faixa e a pílula de destaque de cada seção (ex.:
+  `Conveniência MIX 24`, `No seu quarto`). Escolha a seção e preencha. Uma seção nova só aparece
+  na lista depois que o catálogo com ela for publicado.
+
+**Marcadores**: alguns textos têm uma parte que muda, escrita entre chaves. Ela é trocada na
+página pelo valor certo:
+
+- `{n}`: um número. Ex.: `{n} itens encontrados` vira "3 itens encontrados".
+- `{termo}`: o que o hóspede digitou na busca. Ex.: `Nada encontrado para “{termo}”`.
+- `{categoria}`: o nome da categoria. Ex.: `Ver os {n} itens de {categoria}`.
+- `{ramal}`: o ramal da recepção.
+
+Quando o marcador é obrigatório, o painel não deixa salvar sem ele e mostra um exemplo. O aviso
+de venda de bebida alcoólica é fixo e não pode ser alterado.
 
 ---
 
@@ -147,6 +220,21 @@ pré-visualização, com o contraste atual e o mínimo. **Dá para salvar e publ
 exemplo para seguir a cor de uma marca. Só lembre que alguns hóspedes podem ter dificuldade para
 ler. Cor digitada em formato errado (ex.: `vermelho` em vez de `#E82429`) continua impedindo
 salvar.
+
+---
+
+## Fonte da marca
+
+Em **Identidade visual** → **Fontes**, escolha uma fonte da lista para os títulos e outra para os
+textos, ou use a **fonte própria** do hotel:
+
+1. Marque **Fonte própria (arquivo da marca)** e escreva o **Nome da fonte**.
+2. Clique em **Enviar arquivo da fonte**, depois em **Enviar**, escolha o arquivo e clique em
+   **Inserir**. Formatos: **WOFF2**, WOFF, TTF ou OTF, até 2 MB. Prefira o WOFF2, que é menor e
+   deixa a página mais rápida.
+3. A amostra no campo e a pré-visualização já aparecem na fonte enviada. Salve e publique.
+
+Use só fontes que o hotel tem direito de usar na internet (veja a licença da fonte).
 
 ---
 
@@ -180,7 +268,7 @@ publicação continua funcionando normalmente.
 
 ## Ícone e título da página
 
-Os dois ficam em **Textos e contatos**. Eles aparecem na aba do navegador, no histórico, nos
+Os dois ficam em **Textos e contatos**, na aba **Hotel e contatos**. Eles aparecem na aba do navegador, no histórico, nos
 favoritos e no atalho que o hóspede cria com "Adicionar à tela inicial". A pré-visualização do
 painel não mostra o ícone nem o título da aba. Para conferir, publique e abra a página.
 
@@ -217,7 +305,8 @@ O hóspede pode buscar itens digitando no campo do topo da página, sempre à vi
 computador. Não há nada a configurar: a busca usa o que já está publicado.
 
 A busca procura no **nome**, na **descrição** e na **disponibilidade** do item, nas **etiquetas**
-(ex.: "Sem glúten"), no **nome** e no **nome curto** da categoria e no **nome da seção**. Acentos e maiúsculas não importam: "agua" encontra "Água". Buscar o nome
+(ex.: "Sem glúten", ou o nome que você deu à etiqueta em **Textos da página**), no **nome** e no
+**nome curto** da categoria e no **nome da seção**. Acentos e maiúsculas não importam: "agua" encontra "Água". Buscar o nome
 de uma categoria mostra todos os itens dela. Preço e selo não entram na busca, e itens ocultos
 nunca aparecem.
 
@@ -230,10 +319,10 @@ não "AG C/G 500") e use a descrição para detalhes que alguém poderia buscar,
 
 1. Confira que **não há aviso vermelho** no topo da pré-visualização. Se houver, ele diz
    exatamente o que corrigir (ex.: "Já existe uma categoria chamada Bebidas").
-2. No topo, mude o status para **Pronto**.
+2. Depois de **Salvar**, use **Marcar como Pronto** (o status do rascunho fica *Pronto*).
 3. **Aguarde 1 a 2 minutos**: depois de salvar, o sistema faz uma verificação automática do
-   rascunho. Enquanto ela roda, "Publicar" mostra erro — basta esperar e tentar de novo.
-4. Clique em **Publicar** → **Publicar agora**.
+   rascunho. Enquanto ela roda, publicar mostra erro — basta esperar e tentar de novo.
+4. Clique em **Publicar Entrada** e confirme.
 5. Em até **10 minutos** a página dos hóspedes mostra a mudança.
 
 > 📷 *Espaço para captura de tela: botões de status e Publicar.*
@@ -244,7 +333,7 @@ não "AG C/G 500") e use a descrição para detalhes que alguém poderia buscar,
 |---|---|
 | Aviso vermelho na pré-visualização | Corrija o que o aviso lista, salve e tente de novo. |
 | Erro logo depois de salvar | A verificação automática ainda está rodando: espere 1–2 minutos e tente de novo. |
-| Erro de **conflito** | Outra pessoa publicou uma alteração no mesmo conteúdo antes de você. Clique em **Excluir alterações não publicadas**, abra o catálogo de novo e refaça a sua alteração. |
+| Erro de **conflito** | Outra pessoa publicou uma alteração no mesmo conteúdo antes de você. Clique em **Descartar Alterações**, abra o catálogo de novo e refaça a sua alteração. |
 
 ---
 
@@ -265,8 +354,8 @@ Se algo foi publicado por engano, dá para voltar à versão anterior em poucos 
 ### Recuperar um salvamento anterior do mesmo rascunho
 
 Cada vez que você clica em **Salvar**, o sistema guarda uma versão. Se outra pessoa salvou por
-cima do seu rascunho, abra o rascunho no GitHub (link *Ver no GitHub* no painel), aba
-**Commits**, e peça ajuda à pessoa responsável para restaurar a versão desejada.
+cima do seu rascunho, peça ajuda à pessoa responsável: ela abre o rascunho no GitHub (aba
+**Commits**) e restaura a versão desejada.
 
 ---
 
@@ -276,6 +365,8 @@ cima do seu rascunho, abra o rascunho no GitHub (link *Ver no GitHub* no painel)
 - Use nomes curtos e claros (até 60 caracteres para itens, 40 para categorias).
 - Não repita nomes de categoria.
 - Fotos: horizontais, fundo limpo, boa luz, até 10 MB.
+- Rascunho que ainda não foi salvo fica guardado só no navegador em que você está editando. Salve
+  antes de trocar de computador ou de celular.
 - O QR code dos quartos **não muda** quando você altera itens ou preços.
 - Em **Informações gerais** (Dados do hotel), destaque palavras em negrito com dois asteriscos:
   `**frigobar**` aparece como **frigobar**.

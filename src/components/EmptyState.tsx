@@ -1,9 +1,10 @@
-import { CATALOGO_VAZIO } from './textos';
+import { useTextos } from './TextosContext';
 
 export function EmptyState() {
+  const textos = useTextos();
   return (
     <p className="vazio" role="status">
-      {CATALOGO_VAZIO}
+      {textos.catalogoVazio}
     </p>
   );
 }

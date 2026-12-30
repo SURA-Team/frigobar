@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import {
   ehAlcoolico,
   variaveisSecao,
+  type AvisoExibido,
   type CategoriaComSlug,
   type GrupoExibido,
   type ItemComSlug,
@@ -13,7 +14,7 @@ import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
 import { SeloItem } from './SeloItem';
 import { TagList } from './TagBadge';
-import { FECHAR, ROTULO_DISPONIBILIDADE } from './textos';
+import { useTextos } from './TextosContext';
 
 export interface ItemAberto {
   item: ItemComSlug;
@@ -29,11 +30,33 @@ export interface ItemDetailProps {
 }
 
 /**
+ * Caixa do aviso de pagamento (feature 007, FR-018 a FR-021). O título é o do aviso em uso,
+ * senão o texto "Título do aviso" (vazio por padrão: só o texto, como antes da 007).
+ */
+function AvisoPagamento({ aviso, tituloPadrao }: { aviso: AvisoExibido; tituloPadrao: string }) {
+  const titulo = aviso.titulo || tituloPadrao;
+  return (
+    <div className="detalhe__caixa detalhe__aviso-secao">
+      <ConciergeBell size={20} aria-hidden="true" focusable="false" />
+      {titulo ? (
+        <p>
+          <span className="detalhe__rotulo">{titulo}</span>
+          <span>{aviso.texto}</span>
+        </p>
+      ) : (
+        <p>{aviso.texto}</p>
+      )}
+    </div>
+  );
+}
+
+/**
  * Detalhe do item em <dialog> nativo (FR-004b da 001): painel que sobe da base no celular e
  * janela centralizada em tela larga (feature 005, R5). O histórico é controlado por
  * `useItemAberto`.
  */
 export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
+  const textos = useTextos();
   const ref = useRef<HTMLDialogElement>(null);
   const item = aberto?.item ?? null;
 
@@ -83,7 +106,7 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             <button
               type="button"
               className="detalhe__fechar"
-              aria-label={FECHAR}
+              aria-label={textos.fechar}
               onClick={onFechar}
               autoFocus
             >
@@ -100,14 +123,20 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             />
           ) : (
             <div className="detalhe__sem-foto" aria-hidden="true">
-              <IconeCategoria icone={aberto.categoria.icone} tamanho={64} />
+              <IconeCategoria
+                icone={aberto.categoria.icone}
+                iconeArquivo={aberto.categoria.iconeArquivo}
+                tamanho={64}
+              />
             </div>
           )}
           <h2 id={idTitulo} className="detalhe__nome">
             {item.nome}
           </h2>
           {item.preco !== undefined && (
-            <span className="preco detalhe__preco">{formatarPreco(item.preco)}</span>
+            <span className="preco detalhe__preco">
+              {formatarPreco(item.preco, textos.precoCortesia)}
+            </span>
           )}
           {(item.etiquetas.length > 0 || item.seloExibido) && (
             // Etiquetas à esquerda e selo à direita (FR-006 da 002); o selo só quando não é o
@@ -121,18 +150,15 @@ export function ItemDetail({ aberto, onFechar }: ItemDetailProps) {
             <div className="detalhe__caixa detalhe__disponibilidade">
               <MapPin size={20} aria-hidden="true" focusable="false" />
               <p>
-                <span className="detalhe__rotulo">{ROTULO_DISPONIBILIDADE}</span>
+                <span className="detalhe__rotulo">{textos.rotuloDisponibilidade}</span>
                 <span className="detalhe__valor">{item.disponibilidade}</span>
               </p>
             </div>
           )}
           {item.descricao && <p className="detalhe__descricao">{item.descricao}</p>}
           {ehAlcoolico(item) && <AlcoholNotice />}
-          {secao?.aviso && (
-            <div className="detalhe__caixa detalhe__aviso-secao">
-              <ConciergeBell size={20} aria-hidden="true" focusable="false" />
-              <p>{secao.aviso}</p>
-            </div>
+          {item.avisoExibido && (
+            <AvisoPagamento aviso={item.avisoExibido} tituloPadrao={textos.tituloAviso} />
           )}
         </div>
       )}

@@ -19,7 +19,7 @@ import { catalogoSchema, siteSchema, temaSchema } from '../src/content/schema';
 import type { ArquivoIconesPagina } from '../src/images/icones';
 import type { ImageManifest, ImagemOtimizada } from '../src/images/manifest';
 import { gerarIconesPagina } from './icones-pagina';
-import { resolverUpload } from './validate-content';
+import { resolverUpload, semIconesInvalidos } from './validate-content';
 
 const DIR_SAIDA = path.resolve('public/_img');
 const ARQUIVO_MANIFESTO = path.resolve('src/generated/image-manifest.json');
@@ -34,6 +34,8 @@ const LARGURAS: Record<TipoOtimizado, number[]> = {
   capa: [400, 800, 1600],
   // Exibido com 24px de altura e até 96px de largura (research R5 da feature 002).
   selo: [160, 320],
+  // Ícone próprio de categoria (feature 007): exibido com até 64px.
+  iconeCategoria: [128],
 };
 
 function hashArquivo(conteudo: Buffer): string {
@@ -80,7 +82,8 @@ async function main(): Promise<void> {
   const dirUploads = path.resolve(process.env.FRIGOBAR_UPLOADS_DIR ?? 'public/uploads');
   const ler = (nome: string) => JSON.parse(readFileSync(path.join(dirConteudo, nome), 'utf8'));
   const site = siteSchema.parse(ler('site.json'));
-  const catalogo = catalogoSchema.parse(ler('catalog.json'));
+  // Ícone próprio ausente ou grande fica de fora (FR-026); o `validate` já avisou.
+  const catalogo = semIconesInvalidos(catalogoSchema.parse(ler('catalog.json')), dirUploads);
   const tema = temaSchema.parse(ler('theme.json'));
 
   mkdirSync(DIR_SAIDA, { recursive: true });

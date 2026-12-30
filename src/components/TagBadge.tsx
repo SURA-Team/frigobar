@@ -1,7 +1,10 @@
 import { ETIQUETAS, type EtiquetaId } from '../icons/tags';
+import { useTextos } from './TextosContext';
 
+/** Ícone e cor vêm do registro; o nome, de Textos → Etiquetas (feature 007). */
 export function TagBadge({ etiqueta, inline = false }: { etiqueta: EtiquetaId; inline?: boolean }) {
-  const { rotulo, icone: Icone, cor } = ETIQUETAS[etiqueta];
+  const { icone: Icone, cor } = ETIQUETAS[etiqueta];
+  const rotulo = useTextos().etiquetas[etiqueta];
   const Tag = inline ? 'span' : 'li';
   return (
     <Tag className={cor === 'principal' ? 'etiqueta etiqueta--principal' : 'etiqueta'}>
@@ -22,6 +25,7 @@ export function TagList({
   etiquetas: EtiquetaId[];
   inline?: boolean;
 }) {
+  const textos = useTextos();
   if (etiquetas.length === 0) return null;
   const badges = etiquetas.map((etiqueta) => (
     <TagBadge key={etiqueta} etiqueta={etiqueta} inline={inline} />
@@ -29,7 +33,7 @@ export function TagList({
   return inline ? (
     <span className="etiquetas">{badges}</span>
   ) : (
-    <ul className="etiquetas" aria-label="Etiquetas">
+    <ul className="etiquetas" aria-label={textos.rotuloEtiquetas}>
       {badges}
     </ul>
   );

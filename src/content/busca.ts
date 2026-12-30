@@ -8,8 +8,9 @@
  * nome da categoria faz parte do texto, buscar a categoria traz todos os itens dela. Preço e
  * selo ficam fora.
  */
-import { ETIQUETAS } from '../icons/tags';
+import type { EtiquetaId } from '../icons/tags';
 import { semAcentos, type CategoriaComSlug } from './derive';
+import { ETIQUETAS_PADRAO } from './textosPadrao';
 
 export function normalizarParaBusca(texto: string): string {
   return semAcentos(texto)
@@ -33,6 +34,7 @@ export type IndiceBusca = ReadonlyMap<string, string>;
 export function criarIndiceBusca(
   categorias: CategoriaComSlug[],
   nomeDaSecao: ReadonlyMap<string, string> = new Map(),
+  nomesEtiquetas: Readonly<Record<EtiquetaId, string>> = ETIQUETAS_PADRAO,
 ): IndiceBusca {
   const indice = new Map<string, string>();
   for (const categoria of categorias) {
@@ -41,7 +43,7 @@ export function criarIndiceBusca(
         item.nome,
         item.descricao ?? '',
         item.disponibilidade ?? '',
-        ...item.etiquetas.map((id) => ETIQUETAS[id].rotulo),
+        ...item.etiquetas.map((id) => nomesEtiquetas[id]),
         categoria.nome,
         categoria.nomeCurto ?? '',
         nomeDaSecao.get(categoria.slug) ?? '',

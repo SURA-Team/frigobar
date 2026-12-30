@@ -3,10 +3,14 @@ import { formatarPreco, linkEmail, linkTelefone, linkWhatsapp } from '../../src/
 
 describe('formatação', () => {
   it('formata preços em reais', () => {
-    expect(formatarPreco(12.5)).toBe('R$ 12,50');
-    expect(formatarPreco(14.5)).toBe('R$ 14,50');
-    expect(formatarPreco(1234.5)).toBe('R$ 1.234,50');
-    expect(formatarPreco(0)).toBe('Cortesia');
+    expect(formatarPreco(12.5, 'Cortesia')).toBe('R$ 12,50');
+    expect(formatarPreco(14.5, 'Cortesia')).toBe('R$ 14,50');
+    expect(formatarPreco(1234.5, 'Cortesia')).toBe('R$ 1.234,50');
+    expect(formatarPreco(0, 'Cortesia')).toBe('Cortesia');
+  });
+
+  it('preço zero usa o texto de cortesia de Textos (feature 007)', () => {
+    expect(formatarPreco(0, 'Grátis')).toBe('Grátis');
   });
 
   it('gera links de contato a partir de números com máscara', () => {

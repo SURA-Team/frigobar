@@ -12,5 +12,16 @@
     "ramal": "9"
   },
   "urlPublica": "https://sura-team.github.io/frigobar/",
-  "enderecoDefinitivo": false
+  "enderecoDefinitivo": false,
+  "textosSecoes": [
+    {
+      "secao": "loja",
+      "titulo": "Conveniência parceira",
+      "descricao": "Bebidas e petiscos. Consulte a recepção."
+    },
+    {
+      "secao": "quarto",
+      "destaque": "No seu quarto"
+    }
+  ]
 }

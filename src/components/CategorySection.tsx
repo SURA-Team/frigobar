@@ -11,7 +11,8 @@ import { AlcoholNotice } from './AlcoholNotice';
 import { IconeCategoria } from './IconeCategoria';
 import { ItemCard } from './ItemCard';
 import { idCategoria } from './rolagem';
-import { textoQuantidade, textoVerTodos, textoVerTodosDe } from './textos';
+import { textoQuantidade, textoVerTodos, textoVerTodosDe } from '../content/textos';
+import { useTextos } from './TextosContext';
 
 export interface CategorySectionProps {
   categoria: CategoriaComSlug;
@@ -37,6 +38,7 @@ export function CategorySection({
   itemAberto = null,
   nivelTitulo = 2,
 }: CategorySectionProps) {
+  const textos = useTextos();
   const idTitulo = `titulo-${categoria.slug}`;
   const lista = grupo.apresentacao === 'lista';
   const [expandida, setExpandida] = useState(false);
@@ -74,13 +76,17 @@ export function CategorySection({
     >
       <div className="categoria__cabeca">
         <Titulo id={idTitulo} className="categoria__titulo">
-          <IconeCategoria icone={categoria.icone} tamanho={22} />
+          <IconeCategoria
+            icone={categoria.icone}
+            iconeArquivo={categoria.iconeArquivo}
+            tamanho={22}
+          />
           {categoria.nome}
         </Titulo>
         {lista ? (
           grupo.secao?.destaque && <span className="pilula">{grupo.secao.destaque}</span>
         ) : (
-          <span className="categoria__quantidade">{textoQuantidade(total)}</span>
+          <span className="categoria__quantidade">{textoQuantidade(textos, total)}</span>
         )}
       </div>
       {categoria.descricao && <p className="categoria__descricao">{categoria.descricao}</p>}
@@ -91,6 +97,7 @@ export function CategorySection({
             <ItemCard
               item={item}
               iconeCategoria={categoria.icone}
+              iconeArquivo={categoria.iconeArquivo}
               onAbrir={onAbrir}
               variante={lista ? 'linha' : 'grade'}
               refBotao={indice === ITENS_INICIAIS_GRADE ? primeiroRevelado : undefined}
@@ -102,13 +109,13 @@ export function CategorySection({
         <button
           type="button"
           className="categoria__ver-todos"
-          aria-label={textoVerTodosDe(total, categoria.nome)}
+          aria-label={textoVerTodosDe(textos, total, categoria.nome)}
           onClick={() => {
             focarRevelado.current = true;
             setExpandida(true);
           }}
         >
-          {textoVerTodos(total)}
+          {textoVerTodos(textos, total)}
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       )}

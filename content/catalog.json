@@ -4,20 +4,21 @@
       "id": "frigobar",
       "nome": "Frigobar",
       "apresentacao": "lista",
-      "destaque": "No seu quarto",
-      "aviso": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out."
+      "aviso": {
+        "padrao": "recepcao"
+      }
     },
     {
       "id": "mix24",
       "nome": "MIX 24",
       "apresentacao": "grade",
-      "titulo": "Conveniência MIX 24",
-      "descricao": "Bebidas, snacks, higiene e mais. Consulte disponibilidade e valores na recepção.",
       "logo": "uploads/mix24-logo-branco.svg",
       "cor": "#E82429",
       "corApoio": "#F37B20",
       "textoSobreCor": "branco",
-      "aviso": "Os produtos MIX 24 são comercializados no formato de autoatendimento, com pagamento antecipado, realizado antes da retirada dos produtos.",
+      "aviso": {
+        "padrao": "autoatendimento"
+      },
       "selo": "wu7lucaf"
     }
   ],
@@ -26,6 +27,18 @@
       "id": "wu7lucaf",
       "nome": "MIX24",
       "imagem": "uploads/mix24_logo-1.jpg"
+    }
+  ],
+  "avisos": [
+    {
+      "id": "recepcao",
+      "nome": "Pago na recepção",
+      "texto": "Valores e disponibilidade: consulte a recepção. Os itens consumidos são cobrados no check-out."
+    },
+    {
+      "id": "autoatendimento",
+      "nome": "Autoatendimento",
+      "texto": "Os produtos MIX 24 são comercializados no formato de autoatendimento, com pagamento antecipado, realizado antes da retirada dos produtos."
     }
   ],
   "categorias": [

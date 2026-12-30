@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { variaveisSecao, type GrupoExibido } from '../content/derive';
 import { IconeCategoria } from './IconeCategoria';
+import { useTextos } from './TextosContext';
 import { preferirMovimentoReduzido, rolarParaCategoria } from './rolagem';
 import { useArrastarParaRolar } from './useArrastarParaRolar';
 import { useRolagemHorizontal } from './useRolagemHorizontal';
@@ -35,6 +36,7 @@ export interface CategoryNavProps {
  * atributos `data-*` do `<nav>` (contrato interface-publica.md §5 da 004).
  */
 export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
+  const textos = useTextos();
   const lista = useRef<HTMLUListElement>(null);
   const { antes, depois } = useRolagemHorizontal(lista, grupos);
   const { arrastando } = useArrastarParaRolar(lista);
@@ -83,7 +85,7 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
     <nav
       ref={refNav}
       className="atalhos"
-      aria-label="Categorias"
+      aria-label={textos.rotuloCategorias}
       data-antes={bool(antes)}
       data-depois={bool(depois)}
       data-arrastando={bool(arrastando)}
@@ -112,7 +114,11 @@ export function CategoryNav({ grupos, ativa, refNav }: CategoryNavProps) {
                       onClick={(e) => aoClicar(e, categoria.slug)}
                       onFocus={aoFocar}
                     >
-                      <IconeCategoria icone={categoria.icone} tamanho={16} />
+                      <IconeCategoria
+                        icone={categoria.icone}
+                        iconeArquivo={categoria.iconeArquivo}
+                        tamanho={16}
+                      />
                       {categoria.nomeCurto ?? categoria.nome}
                     </a>
                   </li>

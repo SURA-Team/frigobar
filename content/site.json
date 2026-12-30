@@ -11,5 +11,16 @@
     "ramal": ""
   },
   "urlPublica": "https://menu.andradehoteis.com.br/",
-  "enderecoDefinitivo": false
+  "enderecoDefinitivo": false,
+  "textosSecoes": [
+    {
+      "secao": "frigobar",
+      "destaque": "No seu quarto"
+    },
+    {
+      "secao": "mix24",
+      "titulo": "Conveniência MIX 24",
+      "descricao": "Bebidas, snacks, higiene e mais. Consulte disponibilidade e valores na recepção."
+    }
+  ]
 }

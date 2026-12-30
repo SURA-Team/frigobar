@@ -1,7 +1,8 @@
 /** Lista os arquivos de mídia referenciados pelo conteúdo (usado pela validação e pelas imagens). */
 import type { Catalogo, Site, Tema } from './schema';
 
-export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte' | 'selo' | 'icone';
+/** `iconeCategoria`: ícone próprio da categoria (feature 007); ausente ou grande só gera aviso. */
+export type TipoMidia = 'imagem' | 'logo' | 'capa' | 'fonte' | 'selo' | 'icone' | 'iconeCategoria';
 
 export interface ReferenciaMidia {
   /** Arquivo de conteúdo onde a referência está (ex.: `catalog.json`). */
@@ -73,6 +74,14 @@ export function listarMidias(partes: {
   });
 
   catalogo?.categorias.forEach((categoria, i) => {
+    if (categoria.iconeArquivo) {
+      refs.push({
+        arquivo: 'catalog.json',
+        campo: `categorias[${i}].iconeArquivo`,
+        caminho: categoria.iconeArquivo,
+        tipo: 'iconeCategoria',
+      });
+    }
     categoria.itens.forEach((item, j) => {
       if (item.foto) {
         refs.push({
