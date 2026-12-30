@@ -3,6 +3,8 @@
  * O snapshot `pagina-antes-007.html` foi gravado com as fixtures no formato antigo, antes da
  * migração. Depois dela, o teste lê a cópia congelada das fixtures migradas
  * (`tests/fixtures/equivalencia-007/`), que não recebe os casos novos das outras histórias.
+ * Única atualização do snapshot depois disso: o aviso de álcool da categoria mista ganhou "Alguns
+ * itens são alcoólicos." (PR #35, na `main`), mudança alheia à migração.
  * O manifesto de imagens é trocado por um vazio: ele é gerado no build (de `content/` no CI) e
  * mudaria o HTML conforme a máquina.
  */
