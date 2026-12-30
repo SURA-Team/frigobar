@@ -60,3 +60,6 @@ export const ETIQUETAS: Record<EtiquetaId, DefinicaoEtiqueta> = {
 
 /** Aviso legal fixo exibido para itens alcoólicos (não editável). Só `alcoolico` gera aviso. */
 export const AVISO_ALCOOL = 'Venda proibida para menores de 18 anos. Beba com moderação.';
+
+/** Abertura do aviso na categoria que mistura itens alcoólicos e não alcoólicos. */
+export const ALGUNS_ALCOOLICOS = 'Alguns itens são alcoólicos.';

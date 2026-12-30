@@ -40,10 +40,45 @@
           "descricao": "Copo",
           "preco": 3,
           "foto": "uploads/agua-mineral-copo-200ml.png"
+        },
+        {
+          "visivel": true,
+          "nome": "Coca-Cola",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
+          "preco": "",
+          "foto": "uploads/coca-cola-original-350ml.png",
+          "etiquetas": [
+            "algumas-unidades"
+          ]
+        },
+        {
+          "visivel": true,
+          "nome": "Coca-Cola zero",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
+          "preco": "",
+          "foto": "uploads/coca-cola-zero-350ml.png",
+          "etiquetas": [
+            "zero-acucar",
+            "algumas-unidades"
+          ]
+        },
+        {
+          "visivel": true,
+          "nome": "Cerveja",
+          "descricao": "Em caso de falta, confira na MIX 24.",
+          "disponibilidade": "Este item está no frigobar de apenas algumas unidades. Em caso de compra na MIX 24, confira o valor no local.",
+          "preco": "",
+          "foto": "uploads/cervejas.png",
+          "etiquetas": [
+            "alcoolico",
+            "algumas-unidades"
+          ]
         }
       ],
       "secao": "frigobar",
-      "descricao": "Itens que já estão no frigobar do seu quarto."
+      "descricao": "Itens do frigobar. Alguns estão disponíveis apenas em algumas unidades."
     },
     {
       "nome": "Bebidas não alcoólicas",
