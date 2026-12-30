@@ -52,6 +52,10 @@ test('aviso de álcool uma vez na categoria e também no detalhe (cenário 6)', 
   const aviso = 'Venda proibida para menores de 18 anos. Beba com moderação.';
   await expect(secao(page, 'bebidas').getByRole('note')).toHaveCount(1);
   await expect(page.locator('main').getByText(aviso)).toHaveCount(1);
+  // Categoria mista: o aviso deixa claro que só alguns itens são alcoólicos.
+  await expect(secao(page, 'bebidas').getByRole('note')).toHaveText(
+    `Alguns itens são alcoólicos. ${aviso}`,
+  );
   await expect(secao(page, 'snacks').getByRole('note')).toHaveCount(0);
 
   await page.getByRole('button', { name: /Cerveja long neck/ }).click();

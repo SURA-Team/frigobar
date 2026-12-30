@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ehAlcoolico,
   ITENS_INICIAIS_GRADE,
   temAlcoolico,
   type CategoriaComSlug,
@@ -89,7 +90,7 @@ export function CategorySection({
         )}
       </div>
       {categoria.descricao && <p className="categoria__descricao">{categoria.descricao}</p>}
-      {temAlcoolico(categoria) && <AlcoholNotice />}
+      {temAlcoolico(categoria) && <AlcoholNotice parcial={!categoria.itens.every(ehAlcoolico)} />}
       <ul className="categoria__itens">
         {itens.map((item, indice) => (
           <li key={item.slug}>

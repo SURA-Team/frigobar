@@ -1,11 +1,12 @@
 import { TriangleAlert } from 'lucide-react';
-import { AVISO_ALCOOL } from '../icons/tags';
+import { ALGUNS_ALCOOLICOS, AVISO_ALCOOL } from '../icons/tags';
 
-export function AlcoholNotice() {
+/** `parcial`: só parte dos itens da categoria é alcoólica, e o aviso começa dizendo isso. */
+export function AlcoholNotice({ parcial = false }: { parcial?: boolean }) {
   return (
     <p className="aviso-alcool" role="note">
       <TriangleAlert size={16} aria-hidden="true" focusable="false" />
-      <span>{AVISO_ALCOOL}</span>
+      <span>{parcial ? `${ALGUNS_ALCOOLICOS} ${AVISO_ALCOOL}` : AVISO_ALCOOL}</span>
     </p>
   );
 }
