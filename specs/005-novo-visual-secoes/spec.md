@@ -235,7 +235,8 @@ apagar um nome obrigatório e conferir o erro.
 - **Negrito malformado** (ex.: `**` sem fechar): o texto aparece como digitado, sem negrito e sem
   quebrar a página.
 - **Tela larga (computador)**: o conteúdo continua centralizado com a largura máxima de hoje; a
-  grade usa mais colunas quando couber (cards com no mínimo 160 px); o detalhe aparece como janela
+  grade usa 3 colunas ou, quando couber, 6 (cards com no mínimo 160 px), para os 6 itens iniciais
+  sempre fecharem a linha; a lista usa 2 colunas; o detalhe aparece como janela
   centralizada em vez de painel colado na base. Setas e arrasto da barra (004) continuam.
 - **Movimento reduzido**: o painel abre sem deslizar e a barra muda de chip sem animação.
 

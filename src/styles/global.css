@@ -750,6 +750,8 @@ a {
 }
 
 .card__seta {
+  /* Sempre na última coluna: sem preço, continua alinhada à dos outros cards. */
+  grid-column: 4;
   flex-shrink: 0;
 }
 
@@ -1154,13 +1156,15 @@ a {
     scroll-margin-top: 96px;
   }
 
+  /* Colunas fixas em divisores de ITENS_INICIAIS_GRADE (6): os itens iniciais sempre fecham a
+     linha, sem card sozinho antes de "Ver os N itens". */
   .categoria__itens {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
   .categoria--lista .categoria__itens {
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .secao__faixa {
@@ -1206,6 +1210,12 @@ a {
 
   .contatos__lista .botao {
     width: auto;
+  }
+}
+
+@container pagina (min-width: 1120px) {
+  .categoria--grade .categoria__itens {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
